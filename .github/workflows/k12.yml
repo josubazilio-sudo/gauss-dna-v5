@@ -1,6 +1,9 @@
 ﻿name: K12 Signal Bot (24h)
 
 on:
+  push:
+    paths:
+      - ".k12_trigger"
   schedule:
     - cron: "2 * * * *"
   workflow_dispatch:
@@ -35,6 +38,7 @@ jobs:
           BOT_TOKEN: ${{ secrets.TG_TOKEN }}
           ALLOWED_CHAT_IDS: ${{ secrets.TG_CHATID }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          K12_PAT: ${{ secrets.K12_PAT }}
           BANCA: "200"
           K12_LONG_CONTRATENDENCIA_ESTRUTURA: "true"
           PYTHONIOENCODING: utf-8
@@ -71,7 +75,11 @@ jobs:
             fi
             ELAPSED=$(( $(date +%s) - START ))
             if [ "$ELAPSED" -ge "$LIMIT" ]; then
-              echo "Limite de tempo do job atingido (${ELAPSED}s); encerrando para o proximo agendado assumir."
+              echo "Limite de tempo do job atingido (${ELAPSED}s); agendando o proximo ciclo."
               break
             fi
           done
+          date -u +%FT%TZ > .k12_trigger
+          git add .k12_trigger
+          git commit -m "chore(k12): agendar proximo ciclo continuo"
+          git push "https://x-access-token:${K12_PAT}@github.com/josubazilio-sudo/gauss-dna-v5.git" HEAD:master
