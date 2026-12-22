@@ -2,7 +2,7 @@
 
 on:
   schedule:
-    - cron: "2,7,12,17,22,27,32,37,42,47,52,57 * * * *"
+    - cron: "2 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -15,7 +15,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 355
     steps:
       - uses: actions/checkout@v4
         with:
@@ -30,7 +30,7 @@ jobs:
       - name: Instalar dependencias
         run: pip install -r k11-signal-bot/requirements.txt
 
-      - name: Rodar K12
+      - name: Rodar K12 continuamente
         env:
           BOT_TOKEN: ${{ secrets.TG_TOKEN }}
           ALLOWED_CHAT_IDS: ${{ secrets.TG_CHATID }}
@@ -40,30 +40,38 @@ jobs:
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: |
-          cd k11-signal-bot
-          python runner.py
-
-      - name: Persistir estado do bot
-        if: always()
-        run: |
+          set -u
           git config user.name "K12 Bot"
           git config user.email "k12-bot@users.noreply.github.com"
-          date -u +%Y-%m-%d > .k12_heartbeat
-          git add .k12_heartbeat
-          for f in \
-            k11-signal-bot/k11_trades.json \
-            k11-signal-bot/k11_cache.json \
-            k11-signal-bot/k11_dia.json \
-            k11-signal-bot/k11_c2_shadow.json \
-            k11-signal-bot/k11_long_gate_log.json \
-            k11-signal-bot/k11_trades_v2.json \
-            k11-signal-bot/short_early_state.json; do
-            if [ -f "$f" ]; then git add "$f"; fi
+          START=$(date +%s)
+          LIMIT=$((5*3600 + 10*60))
+          while :; do
+            echo "=== K12 ciclo $(date -u +%FT%TZ) ==="
+            (cd k11-signal-bot && python runner.py) || echo "K12 ciclo terminou com erro (exit $?)"
+            date -u +%Y-%m-%d > .k12_heartbeat
+            git add .k12_heartbeat
+            for f in \
+              k11-signal-bot/k11_trades.json \
+              k11-signal-bot/k11_cache.json \
+              k11-signal-bot/k11_dia.json \
+              k11-signal-bot/k11_c2_shadow.json \
+              k11-signal-bot/k11_long_gate_log.json \
+              k11-signal-bot/k11_trades_v2.json \
+              k11-signal-bot/short_early_state.json; do
+              if [ -f "$f" ]; then git add "$f"; fi
+            done
+            if git diff --cached --quiet; then
+              echo "Sem mudancas de estado."
+            else
+              git commit -m "chore(k12): estado $(date -u +%Y-%m-%dT%H:%MZ)"
+              if ! git push origin HEAD:master; then
+                sleep 5
+                git push origin HEAD:master || echo "Falha ao enviar estado; proximo ciclo continua"
+              fi
+            fi
+            ELAPSED=$(( $(date +%s) - START ))
+            if [ "$ELAPSED" -ge "$LIMIT" ]; then
+              echo "Limite de tempo do job atingido (${ELAPSED}s); encerrando para o proximo agendado assumir."
+              break
+            fi
           done
-          if git diff --cached --quiet; then
-            echo "Sem mudancas de estado."
-          else
-            git commit -m "chore(k12): estado $(date -u +%Y-%m-%dT%H:%MZ)"
-            git pull --rebase origin master
-            git push origin HEAD:master
-          fi
