@@ -5,6 +5,21 @@ Busca apenas pares realmente listados nos futuros da MEXC
 
 import ccxt
 
+from config import UNIVERSO_BLOQUEAR_STOCK
+
+
+def _is_universo_stock(symbol: str, market: dict) -> bool:
+    # Classe type-2 da MEXC = tokenizados de ação/ETF/índice (RFC auditoria 13/10).
+    # Fallback de sufixo cobre o caso de a API deixar de emitir "type".
+    base = symbol.split("/")[0]
+    if base.endswith("STOCK"):
+        return True
+    try:
+        return int((market.get("info") or {}).get("type", 0)) == 2
+    except (TypeError, ValueError):
+        return False
+
+
 def get_watchlist(min_volume_usdt: float = 500_000) -> list:
     try:
         exchange = ccxt.mexc({
@@ -26,10 +41,12 @@ def get_watchlist(min_volume_usdt: float = 500_000) -> list:
                 continue
             if not symbol.endswith("/USDT:USDT"):
                 continue
+            if UNIVERSO_BLOQUEAR_STOCK and _is_universo_stock(symbol, market):
+                continue
             futuros.append(symbol)
 
         if not futuros:
-            print("⚠️ Nenhum futuro encontrado, usando fallback")
+            print("Nenhum futuro encontrado, usando fallback")
             return WATCHLIST_FALLBACK
 
         # Filtra por volume mínimo
@@ -47,7 +64,7 @@ def get_watchlist(min_volume_usdt: float = 500_000) -> list:
             # Se fetch_tickers falhar, retorna todos os futuros sem filtro de volume
             result = futuros
 
-        print(f"✅ MEXC futuros reais encontrados: {len(result)}")
+        print(f"MEXC futuros reais encontrados: {len(result)}")
         return result
 
     except Exception as e:

@@ -225,6 +225,128 @@ def _dobrar_estado(eventos: list) -> dict:
     return estado
 
 
+# RFC_K12_LATENCIA_CICLO 01/10 — caminho quente.
+#
+# `shadow_candidates.jsonl` tem 265MB/118k linhas e cresce a cada ciclo.
+# `_carregar_eventos()` + `_dobrar_estado()` materializam TODOS os eventos em
+# dicts (~1GB de RAM), o que empenha os 957MB do VPS para o swap (95% iowait)
+# e infla o ciclo de ~10min para ~65min — o sinal acaba sendo validado 60-80min
+# depois da abertura do candle e cai em STALE_SIGNAL (EMITTED=0).
+#
+# `capturar_lote` precisa de um único dado: quais candidate_id já foram
+# capturados. `resolver_pendentes` precisa de um subconjunto pequeno de campos.
+# Aqui o arquivo é varrido em streaming guardando só isso: mesmo conteúdo lido,
+# pico de RAM ~20x menor, nenhum evento apagado ou alterado.
+#
+# Os relatórios usam `_dobrar_estado_resumo()` (streaming, RFC_K12_RELATORIOS_
+# STREAMING) e os testes seguem podendo usar `_carregar_eventos()`/
+# `_dobrar_estado()` (estado completo, com filters) — esta função é só o
+# caminho quente do ciclo.
+_CAMPOS_QUENTES = (
+    # candidate_id e obrigatorio: `resolver_pendentes` grava o evento
+    # `resolved` com `cand["candidate_id"]` — sem ele no estado compacto o
+    # append lancava KeyError e a fila inteira de resolucao era abortada.
+    # outcome_simulable tambem: e o primeiro filtro de `resolver_pendentes`,
+    # sem ele a fila ficava VAZIA e a funcao devolvia 0 em silencio.
+    # Regressoes da RFC_K12_LATENCIA_CICLO, corrigidas 01/10.
+    "candidate_id", "outcome_simulable",
+    "symbol", "timeframe", "direcao", "entrada", "stop", "tp1",
+    "candle_ts", "aprovado", "shadow",
+)
+
+
+def _iterar_eventos():
+    """Streaming de eventos: yield por linha válida, warning por linha corrompida."""
+    if not os.path.exists(ARQUIVO_SHADOW):
+        return
+    try:
+        with open(ARQUIVO_SHADOW, encoding="utf-8") as f:
+            for i, linha in enumerate(f, start=1):
+                linha = linha.strip()
+                if not linha:
+                    continue
+                try:
+                    yield json.loads(linha)
+                except Exception as e:
+                    logger.warning(
+                        f"shadow_tracker: {ARQUIVO_SHADOW} linha {i} corrompida, "
+                        f"pulando (histórico anterior preservado): {e}"
+                    )
+    except Exception as e:
+        logger.warning(f"shadow_tracker: falha ao abrir {ARQUIVO_SHADOW}: {e}")
+
+
+def _ids_capturados() -> set:
+    """candidate_id de todo evento `captured` — uso no dedupe de capturar_lote."""
+    return {
+        ev["candidate_id"]
+        for ev in _iterar_eventos()
+        if ev.get("evento") == "captured" and ev.get("candidate_id")
+    }
+
+
+def _dobrar_estado_compacto() -> dict:
+    """
+    Estado por candidate_id mantendo só os campos usados pelo caminho quente
+    (resolver_pendentes). `captured` é sticky: sobrevive ao evento `resolved`
+    posterior, preservando o mesmo dedupe do `_carregar_eventos()` completo.
+    """
+    estado = {}
+    for ev in _iterar_eventos():
+        cid = ev.get("candidate_id")
+        if not cid:
+            continue
+        st = estado.get(cid)
+        if st is None:
+            st = {}
+            estado[cid] = st
+        for campo in _CAMPOS_QUENTES:
+            if campo in ev:
+                st[campo] = ev[campo]
+        if ev.get("evento") == "captured":
+            st["captured"] = True
+    return estado
+
+
+# RFC_K12_RELATORIOS_STREAMING 01/10 — caminho dos relatórios (23:30 BRT).
+#
+# `relatorio_shadow`, `relatorio_por_motivo` e `relatorio_combinacoes` faziam
+# `_dobrar_estado(_carregar_eventos())` 3x na mesma noite: 265MB/118k linhas
+# materializados em dicts de ~1GB, pico de ~1.4GB contando o próprio runner
+# numa VPS de 957MB -> swap thrash e risco de OOM matar o processo (caso
+# real em 17/09). Os três relatórios leem apenas os campos abaixo; dobrar em
+# streaming guardando só esses campos devolve o MESMO resultado com pico de
+# dezenas de MB. `_carregar_eventos()`/`_dobrar_estado()` continuam intactos
+# para testes e para quem precisar do estado completo.
+_CAMPOS_RELATORIO = (
+    "candidate_id", "symbol", "aprovado", "block_reasons",
+    "outcome_simulable", "shadow",
+)
+
+
+def _dobrar_estado_resumo() -> dict:
+    """Estado por candidate_id com apenas os campos lidos pelos relatórios.
+
+    Semântica idêntica a `_dobrar_estado(_carregar_eventos())` restrita a
+    `_CAMPOS_RELATORIO`: mesma ordem de fold, mesmos eventos ignorados
+    (sem candidate_id) e o mesmo `estado.setdefault(cid, {})`, então o
+    `total = len(estado)` dos relatórios não muda.
+    """
+    estado = {}
+    for ev in _iterar_eventos():
+        cid = ev.get("candidate_id")
+        if not cid:
+            continue
+        st = estado.get(cid)
+        if st is None:
+            st = {}
+            estado[cid] = st
+        for campo in _CAMPOS_RELATORIO:
+            if campo in ev:
+                st[campo] = ev[campo]
+    return estado
+
+
 def _append_evento(evento: dict):
     """
     Append atômico de uma linha JSON. Escritas O_APPEND de uma linha curta
@@ -254,8 +376,7 @@ def capturar_lote(resultados: list) -> int:
     if not candidatos:
         return 0
 
-    eventos = _carregar_eventos()
-    ja_capturados = {ev["candidate_id"] for ev in eventos if ev.get("evento") == "captured"}
+    ja_capturados = _ids_capturados()
 
     novos = 0
     for r in candidatos:
@@ -366,8 +487,7 @@ def resolver_pendentes(limite: int = 50) -> int:
         logger.warning(f"shadow_tracker: ccxt indisponível para resolução: {e}")
         return 0
 
-    eventos = _carregar_eventos()
-    estado = _dobrar_estado(eventos)
+    estado = _dobrar_estado_compacto()
 
     pendentes = [
         c for c in estado.values()
@@ -408,7 +528,7 @@ def resolver_pendentes(limite: int = 50) -> int:
 # ── Relatórios ────────────────────────────────────────────────────────────
 
 def relatorio_shadow() -> str:
-    estado = _dobrar_estado(_carregar_eventos())
+    estado = _dobrar_estado_resumo()
     total = len(estado)
     aprovados = sum(1 for c in estado.values() if c.get("aprovado"))
     bloqueados = total - aprovados
@@ -454,7 +574,7 @@ def relatorio_shadow() -> str:
 
 
 def relatorio_por_motivo() -> str:
-    estado = _dobrar_estado(_carregar_eventos())
+    estado = _dobrar_estado_resumo()
     bloqueados = [c for c in estado.values() if not c.get("aprovado")]
 
     por_motivo = defaultdict(list)
@@ -493,7 +613,7 @@ def relatorio_por_motivo() -> str:
 
 
 def relatorio_combinacoes(min_freq: int = 5) -> str:
-    estado = _dobrar_estado(_carregar_eventos())
+    estado = _dobrar_estado_resumo()
     bloqueados = [c for c in estado.values() if not c.get("aprovado")]
 
     por_combo = defaultdict(list)

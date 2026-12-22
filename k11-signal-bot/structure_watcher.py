@@ -3,18 +3,20 @@ import numpy as np
 
 logger = logging.getLogger(__name__)
 
-TRADES_FILE = "/root/gauss-dna-v5/k11-signal-bot/k11_trades.json"
-WATCHER_LOG = "/root/gauss-dna-v5/k11-signal-bot/structure_watcher.log"
+import os
+from config import BOT_DIR
+TRADES_FILE = os.path.join(BOT_DIR, "k11_trades.json")
+WATCHER_LOG = os.path.join(BOT_DIR, "structure_watcher.log")
 MIN_CANDLES_WAIT = 1
 MAX_WATCH_SEC = {"5m": 1800, "15m": 3600, "30m": 14400, "1h": 21600, "4h": 57600}
 DEFAULT_MAX_WATCH = 21600
 
 def _load_trades():
-    try: return json.load(open(TRADES_FILE))
+    try: return json.load(open(TRADES_FILE, encoding="utf-8"))
     except: return []
 
 def _save_trades(trades):
-    with open(TRADES_FILE, "w") as f:
+    with open(TRADES_FILE, "w", encoding="utf-8") as f:
         json.dump(trades, f, indent=2, ensure_ascii=False)
 
 def _log(msg):

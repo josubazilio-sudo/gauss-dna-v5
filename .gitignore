@@ -10,3 +10,7 @@ build/
 *.egg-info/
 .venv/
 venv/
+k11-signal-bot/*.jsonl
+k11-signal-bot/k11_last_diag.json
+k11-signal-bot/k11_selector_state.json
+k11-signal-bot/k11_shadow_log.json

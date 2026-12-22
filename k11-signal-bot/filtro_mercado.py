@@ -35,14 +35,20 @@ def calcular_contexto_mercado(engine) -> dict:
         df1h = engine._calc(engine._fetch(BTC_SYMBOL, "1h", limit=60))
     except Exception as e:
         logger.warning(f"FILTRO_MERCADO: falha ao buscar BTC 1h ({e}) -- filtro inerte neste ciclo")
-        return {"ok": True, "motivo": "", "atr_pct": None}
+        return {"ok": True, "motivo": "", "atr_pct": None, "btc_preco": None}
 
     r = df1h.iloc[-1]
     atr_pct = round((r["atr"] / r["close"]) * 100, 2) if r["close"] else 0
+    try:
+        btc_preco = round(float(r["close"]), 2) if r["close"] else None
+    except Exception:
+        btc_preco = None
 
     if atr_pct > ATR_PCT_EXTREMO:
         motivo = f"BTC em volatilidade extrema (ATR1h {atr_pct}% > {ATR_PCT_EXTREMO}%) -- mercado fora do padrao, sinais suspensos neste ciclo"
         logger.warning(f"FILTRO_MERCADO: {motivo}")
-        return {"ok": False, "motivo": motivo, "atr_pct": atr_pct}
+        return {"ok": False, "motivo": motivo, "atr_pct": atr_pct,
+                "btc_preco": btc_preco}
 
-    return {"ok": True, "motivo": "", "atr_pct": atr_pct}
+    return {"ok": True, "motivo": "", "atr_pct": atr_pct,
+            "btc_preco": btc_preco}

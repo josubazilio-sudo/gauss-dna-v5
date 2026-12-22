@@ -4,8 +4,10 @@ K12 Runner — SMC Engine
 import asyncio, logging, os, httpx, traceback, json, time as t
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from formatter import formatar_cartao, formatar_cartao_operavel
-from config import BOT_TOKEN, ALLOWED_CHAT_IDS
+from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO
 from tradingview_webhook import enviar_multiplos_tradingview
+from final_emission_gate import bloquear_emissao
+import pipeline_funnel as _funnel
 
 logging.basicConfig(format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -18,6 +20,211 @@ async def enviar(texto: str):
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(url, json={"chat_id": CHAT_ID, "text": texto[:4096]})
         logger.info(f"TG: {r.status_code}")
+
+def _alertas_early_para_envio(alertas, envio_ativo: bool):
+    """RFC short-early-telegram 24/09. Coleta do SHORT EARLY roda sempre
+    (metricas e diagnostico); so o texto do cartao depende da flag.
+    Com a flag desligada o chat recebe apenas sinais aprovados."""
+    if not envio_ativo:
+        return []
+    return list(alertas or [])
+
+
+def _chave_sinal(sinal: dict) -> str:
+    """Chave anti-repetição: symbol + direcao + timeframe."""
+    return f"{sinal['symbol']}_{sinal['direcao']}_{sinal['timeframe']}"
+
+
+def _sinal_uid(sinal: dict) -> str:
+    """Identidade estavel do EVENTO de sinal: mesma chave + candle que o
+    originou (RFC_K12_CONSISTENCIA_RISCO §2)."""
+    ts = sinal.get("candle_ts")
+    try:
+        ts_txt = str(int(float(ts)))
+    except (TypeError, ValueError):
+        ts_txt = "n/a"
+    return f"{_chave_sinal(sinal)}@{ts_txt}"
+
+
+def _avaliar_cache(chave: str, cache: dict) -> str:
+    """Anti-repetição 2h do cartão operacional (RFC_K12_REAVALIACAO_EXPOSICAO).
+
+    Retorna:
+      "OPERACIONAL_BLOQUEADO" — trade real ja emitido na janela de 2h.
+      "LIBERADO"              — segue para signal_validator + modo_operavel.
+    RFC_K12_CARTAO_OPERACIONAL_V2: o cache/cooldown de cartao INFORMATIVO
+    foi eliminado junto com o proprio cartao informativo.
+    """
+    if chave in cache:
+        return "OPERACIONAL_BLOQUEADO"
+    return "LIBERADO"
+
+
+def _podar_cache_vencido(cache: dict, agora: float, ttl: float = 7200.0) -> dict:
+    """RFC_K12_CONSISTENCIA_RISCO — TTL 2h dos caches anti-repeticao, como
+    funcao pura testavel (antes era comprehension inline no carregamento).
+    Entradas com idade >= ttl saem; o dict original NAO e modificado."""
+    return {k: v for k, v in cache.items() if agora - v < ttl}
+
+
+def _registrar_cache(chave: str, cache: dict, agora: float) -> None:
+    """Registra o candidato como TRADE REAL emitido (janela de 2h)."""
+    cache[chave] = agora
+
+
+def _max_dia_sinais(livre: bool) -> int:
+    """Teto diário de sinais operacionais. MODO AVALIAÇÃO
+    (K12_EXPOSICAO_LIVRE_AVALIACAO=True): 50 — o teto de 5 também é trava
+    de quantidade e cortaria oportunidades elegíveis no período de
+    validação. False: teto operacional original de 5."""
+    return 50 if livre else 5
+
+
+def _registrar_e_estado(sinal: dict, registrar_fn) -> tuple:
+    """RFC K12_LIVRE (§5/§8) — regista ANTES de enviar o cartão e devolve
+    o estado REAL da operação. O cartão nunca pode afirmar registo/ordem
+    que não aconteceu: falha do tracker vira `NÃO REGISTRADO — <motivo>`
+    (logado), nunca silêncio nem "executado".
+
+    Retorna (trade_id | None, texto_de_estado, excecao | None).
+    """
+    try:
+        trade_id = registrar_fn(sinal)
+    except Exception as e:
+        return None, f"NÃO REGISTRADO — falha ao persistir: {e}", e
+    return trade_id, f"REGISTRADO — ABERTO (#{trade_id})", None
+
+
+def _rodar_short_early(wl, todos_resultados, aprovados):
+    """
+    SHORT EARLY (estágio 1) + diagnóstico de SHORT não-executável + métricas
+    EARLY→confirmação. Alerta é warning (⚠️), nunca card operacional.
+    Falha isolada nunca derruba o ciclo.
+    Retorna lista de textos de alerta a enviar.
+    """
+    alertas = []
+    try:
+        from short_early_engine import (
+            detectar_early,
+            formatar_short_early,
+            registrar_early,
+            registrar_confirmacao,
+            registrar_diagnostico,
+            diagnosticar_short_nao_executavel,
+            diagnosticar_motivo_exato,
+            resumo_metricas_texto,
+        )
+        from k10_engine import K10Engine
+    except Exception as e:
+        logger.warning(f"SHORT_EARLY import: {e}")
+        return alertas
+
+    try:
+        eng = K10Engine()
+        wl_early = wl[:120]
+        novos = 0
+
+        def _check(sym):
+            try:
+                df = eng._calc(eng._fetch(sym, "30m", limit=100))
+                return detectar_early(sym, df, "30m")
+            except Exception:
+                return None
+
+        with ThreadPoolExecutor(max_workers=6) as ex_e:
+            futs = {ex_e.submit(_check, s): s for s in wl_early}
+            for f_e in as_completed(futs):
+                r_e = f_e.result()
+                if not r_e or not r_e.get("early"):
+                    continue
+                if registrar_early(r_e):
+                    cartao = formatar_short_early(r_e)
+                    if cartao:
+                        alertas.append(cartao)
+                        novos += 1
+                    logger.info(
+                        f"K12 SHORT_EARLY: {r_e['symbol']} "
+                        f"n_sinais={r_e.get('n_sinais')} rvol={r_e.get('rvol')}"
+                    )
+        if novos:
+            logger.info(f"K12 SHORT_EARLY: {novos} alerta(s) novo(s)")
+
+        state_keys = set()
+        try:
+            from short_early_engine import _load_state
+            state_keys = set((_load_state().get("pendentes") or {}).keys())
+        except Exception:
+            pass
+
+        enviados_short = set()
+        for s in (aprovados or []):
+            if s.get("direcao") != "SHORT":
+                continue
+            enviados_short.add(f"{s.get('symbol')}|{s.get('timeframe')}")
+            try:
+                s["selector_ok"] = True
+                if registrar_confirmacao(s, price_at_confirm=s.get("entrada")):
+                    logger.info(
+                        f"K12 SHORT_EARLY confirmação: {s.get('symbol')} "
+                        f"EXECUTAVEL {resumo_metricas_texto()}"
+                    )
+            except Exception as e:
+                logger.warning(f"SHORT_EARLY confirmacao: {e}")
+
+        seen_chaves = set(enviados_short)
+        for cand in (todos_resultados or []):
+            if cand.get("direcao") != "SHORT":
+                continue
+            chave_c = f"{cand.get('symbol')}|{cand.get('timeframe')}"
+            if chave_c in enviados_short:
+                seen_chaves.add(chave_c)
+                continue
+            try:
+                early_previo = chave_c in state_keys
+                if early_previo:
+                    seen_chaves.add(chave_c)
+                    cand["selector_ok"] = chave_c in {
+                        f"{x.get('symbol')}|{x.get('timeframe')}" for x in (aprovados or [])
+                    }
+                    registrar_confirmacao(
+                        cand, price_at_confirm=cand.get("entrada") or cand.get("preco_atual")
+                    )
+                    if not cand.get("aprovado"):
+                        code = diagnosticar_short_nao_executavel(cand, early_previo=True)
+                        if code not in ("EARLY_DETECTED", "CONFIRMED_EXECUTABLE"):
+                            logger.info(
+                                f"SHORT_EARLY nao converteu {cand.get('symbol')}: "
+                                f"{diagnosticar_motivo_exato(cand, early_previo=True)}"
+                            )
+                else:
+                    code = registrar_diagnostico(cand, early_previo=False)
+                    if code != "OTHER":
+                        logger.debug(
+                            f"SHORT diag {cand.get('symbol')}: {code}"
+                        )
+            except Exception as e:
+                logger.warning(f"SHORT_EARLY diagnostico: {e}")
+
+        # Pendentes EARLY que NÃO apareceram como SHORT em todos_resultados
+        # (engine.analisar devolve 1 resultado por símbolo — pode virar LONG
+        # ou direcao:—). Motivo exato de não conversão por candidato.
+        for chave_p in (state_keys or set()):
+            if chave_p in seen_chaves:
+                continue
+            sym_p, tf_p = (chave_p.split("|", 1) + [""])[:2]
+            try:
+                _funnel.registrar_motivo_nao_conversao(
+                    sym_p,
+                    tf_p or "30m",
+                    "não apareceu em todos_resultados como SHORT (best TF/direção do ciclo)",
+                    "EARLY_TO_CONFIRMATION",
+                )
+            except Exception as e:
+                logger.warning(f"PIPELINE_FUNNEL pendente: {e}")
+    except Exception as e:
+        logger.warning(f"SHORT_EARLY: {e}")
+    return alertas
+
 
 def _rodar_short_shadow(wl):
     """
@@ -126,8 +333,13 @@ async def main():
 
         aprovados = []
         todos_resultados = []  # p/ Shadow Outcome Tracking (RFC 21/08) — inclui bloqueados
+        _engine_rejections = {}  # pipeline funnel counters
+        _total_analisados = 0
         def analisar(sym):
-            try: return engine.analisar(sym)
+            nonlocal _total_analisados
+            try:
+                _total_analisados += 1
+                return engine.analisar(sym)
             except: return None
 
         with ThreadPoolExecutor(max_workers=6) as ex:
@@ -136,11 +348,23 @@ async def main():
                 r = f.result()
                 if r:
                     todos_resultados.append(r)
-                if r and r.get("aprovado") and r.get("score",0) >= 70:
+                if r and r.get("aprovado") and r.get("score",0) >= 60:
                     aprovados.append(r)
 
-        aprovados.sort(key=lambda x: x.get("score",0), reverse=True)
-        logger.info(f"K12: {len(aprovados)} aprovados")
+        # Coletar contadores de rejeicao do engine
+        _engine_rejections = engine.get_rejection_counts()
+        engine.reset_rejection_counts()
+
+        # RFC_K12_REAVALIACAO_EXPOSICAO §10 — desempate DETERMINÍSTICO.
+        # Antes era key=lambda x: score com reverse=True sobre a ordem de
+        # as_completed() do ThreadPool: dois sinais com score igual eram
+        # ordenados pela ordem de conclusão de rede. O símbolo asc (ultima
+        # chave) resolve o empate de forma estável, sem mudar nenhum
+        # critério de prioridade.
+        aprovados.sort(key=lambda x: (-x.get("score", 0), x.get("symbol", "")))
+        logger.info(f"K12: {len(aprovados)} aprovados | {len(todos_resultados)} com resultado | {_total_analisados} analisados")
+        if _engine_rejections:
+            logger.info(f"K12 PIPELINE FUNNEL: {_engine_rejections}")
 
         # K11 SHADOW OUTCOME TRACKING — captura observacional (RFC 21/08).
         # So registra e le valores ja calculados pelo engine acima; nunca
@@ -152,6 +376,26 @@ async def main():
                 logger.info(f"K12 SHADOW: {novos_shadow} candidato(s) novo(s) capturado(s)")
         except Exception as e:
             logger.warning(f"SHADOW capturar_lote: {e}")
+
+        # MIMO V2 — TIMING GATE (RFC_TIMING_CLASSIFICATION_MIMO_V2).
+        # Mede o timing do ponto de entrada como dimensao independente do
+        # score/EQ. EARLY+GOOD seguem operaveis; LATE fica em shadow (sem
+        # card operacional); VERY_LATE sai do funil. Nenhum gate existente
+        # e alterado -- a lista `aprovados` so e particionada aqui.
+        try:
+            import timing_gate
+            _operaveis, _late, _muito_tarde = timing_gate.particionar(
+                aprovados,
+                registrar_motivo=_funnel.registrar_motivo_nao_conversao,
+            )
+            if _late or _muito_tarde:
+                logger.info(
+                    f"K12 TIMING GATE | operaveis:{len(_operaveis)} "
+                    f"shadow(LATE):{len(_late)} rejeitados(VERY_LATE):{len(_muito_tarde)}"
+                )
+            aprovados = _operaveis
+        except Exception as e:
+            logger.warning(f"TIMING GATE: {e}")
 
         # K11 APEX — snapshot da lista COMPLETA aprovada pelo engine, antes do
         # Final Selector reduzir/reordenar. O APEX e uma lente independente,
@@ -173,6 +417,25 @@ async def main():
                 f"Corr❌:{fs_contadores['correlation_rejected']}"
             )
             aprovados = fs_selecionados  # usar só os selecionados; sem fallback para rejeitados
+            for _s_sel in aprovados:
+                _s_sel["selector_ok"] = True
+                if _s_sel.get("direcao") == "SHORT":
+                    try:
+                        _funnel.incrementar("SELECTOR_OK")
+                    except Exception:
+                        pass
+            for _s_rej in (fs_rejeitados or []):
+                _sn = _s_rej.get("sinal") or {}
+                if _sn.get("direcao") == "SHORT":
+                    try:
+                        _funnel.registrar_motivo_nao_conversao(
+                            _sn.get("symbol") or "",
+                            _sn.get("timeframe") or "30m",
+                            str(_s_rej.get("motivo") or "selector rejeitou")[:200],
+                            "SELECTOR_OK",
+                        )
+                    except Exception:
+                        pass
         except Exception as e:
             logger.warning(f"Final Selector: {e}")
 
@@ -200,6 +463,15 @@ async def main():
             logger.warning(f"APEX: {e}")
             apex_resultado = None
 
+        # SHORT EARLY — alerta de estágio 1 (warning, não operacional).
+        # Roda após o scan principal; envio acontece abaixo nos dois ramos
+        # (com e sem aprovados).
+        try:
+            alertas_early = _rodar_short_early(wl, todos_resultados, aprovados)
+        except Exception as e:
+            logger.warning(f"SHORT_EARLY ciclo: {e}")
+            alertas_early = []
+
         # SHORT SHADOW movido para depois do envio real -- ver _rodar_short_shadow(wl)
         # chamada no final de main() (RFC pipeline-stale-signal 09/09).
 
@@ -207,12 +479,22 @@ async def main():
         logger.error(traceback.format_exc())
         return
 
+    for _txt_early in _alertas_early_para_envio(alertas_early, SHORT_EARLY_ENVIO_ATIVO):
+        try:
+            await enviar(_txt_early)
+            await asyncio.sleep(1)
+        except Exception as e:
+            logger.warning(f"SHORT_EARLY envio: {e}")
+
     if not aprovados:
-        logger.info("K12: nenhum sinal")
+        logger.info(f"K12: nenhum sinal | scan={_total_analisados} | com_resultado={len(todos_resultados)} | aprovados=0")
+        if _engine_rejections:
+            _top_rej = sorted(_engine_rejections.items(), key=lambda x: -x[1])[:3]
+            logger.info(f"K12 TOP BLOQUEIOS: {' | '.join(f'{k}={v}' for k,v in _top_rej)}")
 
         # Verificar se passou mais de 30 minutos sem sinal
-        cache_file = "/root/gauss-dna-v5/k11-signal-bot/k11_cache.json"
-        diag_file  = "/tmp/k11_last_diag.json"
+        cache_file = os.path.join(BOT_DIR, "k11_cache.json")
+        diag_file  = os.path.join(TMP_DIR, "k11_last_diag.json")
         try:
             now = t.time()
             # Último sinal enviado
@@ -267,8 +549,12 @@ async def main():
                     pass
 
                 todos = []
+                _mini_total = 0
                 def analisar2(sym):
-                    try: return engine2.analisar(sym)
+                    nonlocal _mini_total
+                    try:
+                        _mini_total += 1
+                        return engine2.analisar(sym)
                     except: return None
 
                 with ThreadPoolExecutor(max_workers=6) as ex2:
@@ -338,9 +624,32 @@ async def main():
                 n_rvol_ok   = sum(1 for a in _audits if a.get("RVOL") == "PASS")
                 n_tardia    = sum(1 for a in _audits if a.get("Entry Quality") == "FAIL")
 
+                # Pipeline funnel — contadores do scan principal (se disponivel)
+                _funnel_lines = []
+                if _engine_rejections:
+                    _funnel_lines.append(f"📊 FUNNEL (scan principal: {_total_analisados} pares):")
+                    for motivo, cnt in sorted(_engine_rejections.items(), key=lambda x: -x[1]):
+                        _funnel_lines.append(f"  → {motivo}: {cnt}")
+                else:
+                    _funnel_lines.append(f"📊 FUNNEL: scan principal não disponivel neste ciclo")
+                try:
+                    _funnel_lines.append(f"📊 EARLY→EMITTED: {_funnel.resumo_texto()}")
+                    _sn = _funnel.snapshot()
+                    _mot = _sn.get("motivos_nao_conversao") or {}
+                    for _k, _lista in list(_mot.items())[:5]:
+                        _ultimo = (_lista or [{}])[-1]
+                        _funnel_lines.append(
+                            f"  ⤷ {_k}: {_ultimo.get('motivo', '?')} [{_ultimo.get('etapa', '?')}]"
+                        )
+                except Exception:
+                    pass
+
                 linhas += [
                     "━━━━━━━━━━━━━━",
-                    f"📋 DIAGNÓSTICO ({n} candidatos analisados)",
+                    f"📋 DIAGNÓSTICO ({n} candidatos com score>0 de {_mini_total} escaneados no mini-scan)",
+                ]
+                linhas += _funnel_lines
+                linhas += [
                     f"Estrutura válida (BOS/Sweep): {n_estrutura}",
                     f"Sweep válido (com reclaim): {n_sweep}",
                     f"BOS/CHoCH: {n_bos}",
@@ -390,8 +699,12 @@ async def main():
         return
 
     # Anti-repetição 2h + limite diário + anti-correlação
-    cache_file = "/root/gauss-dna-v5/k11-signal-bot/k11_cache.json"
-    dia_file   = "/root/gauss-dna-v5/k11-signal-bot/k11_dia.json"
+    # cache -> ja foi um TRADE REAL registrado (so sai se o candidato
+    # puder virar operacao de novo). RFC_K12_CARTAO_OPERACIONAL_V2: o
+    # cache de cooldown do cartao informativo foi eliminado com o proprio
+    # cartao informativo.
+    cache_file = os.path.join(BOT_DIR, "k11_cache.json")
+    dia_file   = os.path.join(BOT_DIR, "k11_dia.json")
 
     def _salvar_cache_agora():
         # RFC anti-duplicata 24/08: antes o cache so era salvo em disco UMA
@@ -404,7 +717,7 @@ async def main():
         # dois cartoes pro mesmo candle). Agora salva imediatamente apos
         # cada envio, com escrita atomica (tmp+replace, igual trade_tracker).
         try:
-            tmp = cache_file + ".tmp"
+            tmp = cache_file + f".{os.getpid()}.tmp"
             with open(tmp, "w") as f:
                 json.dump(cache, f)
                 f.flush()
@@ -412,10 +725,11 @@ async def main():
             os.replace(tmp, cache_file)
         except Exception as e:
             logger.warning(f"Cache anti-repeticao: falha ao salvar imediatamente ({e})")
+
     try:
         cache = json.load(open(cache_file)) if os.path.exists(cache_file) else {}
         now = t.time()
-        cache = {k:v for k,v in cache.items() if now-v < 7200}
+        cache = _podar_cache_vencido(cache, now)
     except:
         cache = {}
 
@@ -429,7 +743,15 @@ async def main():
     except:
         dia_data = {"data": hoje, "count": 0, "ativos": []}
 
-    MAX_DIA = 5
+    # MODO AVALIAÇÃO (config.K12_EXPOSICAO_LIVRE_AVALIACAO): teto diário
+    # acompanha a flag (50 na avaliação / 5 operacional). O limite por
+    # ciclo (aprovados[:3]) permanece: é throughput, não exclusão (não
+    # emitidos são reavaliados no próximo ciclo).
+    try:
+        from config import K12_EXPOSICAO_LIVRE_AVALIACAO as _K12_LIVRE
+    except Exception:
+        _K12_LIVRE = False
+    MAX_DIA = _max_dia_sinais(_K12_LIVRE)
 
     # STRUCTURE WATCHER
     try:
@@ -447,6 +769,8 @@ async def main():
                 # inclusive antes desta linha — foi exatamente isso que
                 # causou o UnboundLocalError no envio normal (linha ~350),
                 # assim que o primeiro sinal real desde 13/08 chegou lá.
+                if bloquear_emissao(rev, "REVERSAO_ESTRUTURA", logger=logger):
+                    continue
                 cartao_rev = formatar_cartao(rev, bot_name="K12")
                 if cartao_rev:
                     await enviar(cartao_rev)
@@ -471,11 +795,11 @@ async def main():
             logger.info(f"K12: limite diário {MAX_DIA} atingido")
             break
 
-        chave = f"{sinal['symbol']}_{sinal['direcao']}_{sinal['timeframe']}"
+        chave = _chave_sinal(sinal)
         sym_base = sinal['symbol'].replace("/USDT:USDT","")
 
-        # Anti-repetição 2h
-        if chave in cache:
+        # Anti-repetição 2h (operacional — trade real ja emitido)
+        if _avaliar_cache(chave, cache) == "OPERACIONAL_BLOQUEADO":
             continue
 
         # Anti-correlação — não enviar LONG e SHORT do mesmo ativo no mesmo dia
@@ -499,15 +823,24 @@ async def main():
         # Módulo FINAL de liberação. Roda depois de motor+Final
         # Selector+signal_validator já terem aprovado — se bloquear aqui,
         # o sinal NÃO é enviado nem registrado, só logado (motivos_bloqueio).
+        # RFC_K12_CARTAO_OPERACIONAL_V2: bloqueio por exposição cheia também
+        # é só log — nenhum sinal não executável vira notificação.
         avaliacao = None
         try:
             import modo_operavel
             avaliacao = modo_operavel.avaliar(sinal, contexto_mercado=contexto_mercado)
             if not avaliacao["operar"]:
-                logger.info(
-                    f"MODO_OPERAVEL: {sinal['symbol']} {sinal['direcao']} NAO OPERAVEL — "
-                    + "; ".join(avaliacao["motivos_bloqueio"])
-                )
+                motivos_txt = "; ".join(avaliacao["motivos_bloqueio"])
+                if avaliacao.get("apenas_exposicao"):
+                    logger.info(
+                        f"MODO_OPERAVEL: {sinal['symbol']} {sinal['direcao']} "
+                        f"EXPOSICAO CHEIA — sinal não emitido | {motivos_txt}"
+                    )
+                else:
+                    logger.info(
+                        f"MODO_OPERAVEL: {sinal['symbol']} {sinal['direcao']} NAO OPERAVEL — "
+                        + motivos_txt
+                    )
                 continue
         except Exception as e:
             logger.warning(f"MODO_OPERAVEL: erro na avaliação ({e}) — sinal bloqueado por segurança")
@@ -516,10 +849,56 @@ async def main():
         # Sobrescreve os campos de risco do sinal com o risco% do modo
         # operavel (RFC 29/08), ANTES de registrar() — assim o trade
         # persistido reflete o risco real usado, nao o adaptativo antigo.
+        # `risco_pct_perfil` guarda o valor TEORICO do tier e
+        # `risco_escopo` diz se o numero do card e teorico ou efetivo
+        # (RFC_K12_CONSISTENCIA_RISCO).
         sinal["risco_pct_aplicado"] = avaliacao["risco_pct_final"]
+        sinal["risco_pct_perfil"] = avaliacao.get(
+            "risco_pct_perfil", avaliacao["risco_pct_final"]
+        )
+        sinal["risco_escopo"] = avaliacao.get("risco_escopo", "EFETIVO")
         sinal["risco_usdt"] = avaliacao["risco_usdt_final"]
         sinal["posicao"] = avaliacao["posicao_final"]
         sinal["classificacao_operavel"] = avaliacao["classificacao"]
+        sinal["long_contratendencia"] = bool(
+            avaliacao.get("long_contratendencia", False)
+        )
+        if sinal["long_contratendencia"]:
+            logger.info(
+                f"MODO_OPERAVEL: {sinal['symbol']} LONG contra-tendencia "
+                f"liberado por estrutura forte | risco {avaliacao['risco_pct_final']}%"
+            )
+        sinal["sinal_uid"] = _sinal_uid(sinal)
+        # Telemetria (pre-deploy): preco de BTC no momento da abertura,
+        # reaproveitando o fetch ja feito pelo filtro de mercado do ciclo.
+        sinal["btc_preco"] = (contexto_mercado or {}).get("btc_preco")
+
+        # HARD GATE FINAL — recalcula RR, valida geometria (direção/stop/
+        # entrada/TP1/TP2) e a coerência do dimensionamento (risco% → USDT →
+        # posição). Qualquer incoerência -> card NÃO é emitido. Nenhum módulo
+        # posterior pode sobrescrever esta rejeição.
+        if bloquear_emissao(sinal, "OPERACIONAL", logger=logger):
+            continue
+
+        # REGISTO ANTES DO ENVIO (RFC K12_LIVRE §5/§8): o cartão só pode
+        # afirmar "REGISTRADO" se a linha já existir no tracker. Falha de
+        # registo nunca é apresentada como execução — vira estado honesto
+        # no cartão + motivo real no log. `registrar()` é idempotente por
+        # sinal_uid (mesmo candle nunca vira duas linhas).
+        trade_id, estado_txt, reg_erro = _registrar_e_estado(sinal, registrar)
+        if reg_erro is not None:
+            logger.warning(f"Tracker: registo de {sinal['symbol']} falhou — {reg_erro}")
+        else:
+            logger.info(
+                f"K12 #{trade_id}: {sinal['symbol']} {sinal['direcao']} "
+                f"score={sinal['score']}"
+            )
+            try:
+                import shadow_tracker
+                shadow_tracker.marcar_aprovado_real(sinal, trade_id)
+            except Exception as e:
+                logger.warning(f"SHADOW marcar_aprovado_real: {e}")
+        sinal["estado_operacao"] = estado_txt
 
         cartao = formatar_cartao_operavel(sinal, avaliacao)
         if cartao:
@@ -527,32 +906,34 @@ async def main():
             try:
                 from datetime import datetime, timezone
                 aud = sinal.get("audit_10of10") or {}
+                kind = sinal.get("audit_10of10_kind") or {}
                 linhas = ["===== GATE 10/10 =====", sinal.get("symbol",""), "="*21]
+                linhas.append(
+                    "VALORES score=%s rvol=%.2f eq=%s rr=%s"
+                    % (sinal.get("score"), sinal.get("rvol") or 0,
+                       sinal.get("entry_quality"), sinal.get("rr"))
+                )
                 if aud:
                     for k, v in aud.items():
-                        linhas.append(f"{k:<18} {v}")
+                        linhas.append(f"{kind.get(k, 'GATE'):<8} {k:<18} {v}")
                 else:
                     linhas.append("(auditoria indisponivel)")
                 linhas.append("=====================")
-                with open("/root/gauss-dna-v5/k11-signal-bot/gate_audit.log", "a", encoding="utf-8") as fa:
+                with open(os.path.join(BOT_DIR, "gate_audit.log"), "a", encoding="utf-8") as fa:
                     fa.write(datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC") + "\n" + "\n".join(linhas) + "\n\n")
             except Exception as e:
                 logger.warning(f"Audit log: {e}")
 
             await enviar(cartao)
-            cache[chave] = t.time()
+            # Anti-duplicata gravada de forma síncrona, logo após o envio,
+            # para não perder a janela de 2h se o processo morrer no meio.
+            _registrar_cache(chave, cache, t.time())
             _salvar_cache_agora()
             chaves_enviadas_normal.add(chave)
             try:
-                trade_id = registrar(sinal)
-                logger.info(f"K12 #{trade_id}: {sinal['symbol']} {sinal['direcao']} score={sinal['score']}")
-                try:
-                    import shadow_tracker
-                    shadow_tracker.marcar_aprovado_real(sinal, trade_id)
-                except Exception as e:
-                    logger.warning(f"SHADOW marcar_aprovado_real: {e}")
-            except Exception as e:
-                logger.warning(f"Tracker: {e}")
+                _funnel.incrementar("EMITTED")
+            except Exception:
+                pass
             enviados += 1
             await asyncio.sleep(2)
 
@@ -565,6 +946,7 @@ async def main():
         apex_sinal = apex_resultado["sinal"]
         sym_apex_base = apex_sinal['symbol'].replace("/USDT:USDT", "").replace("/USDT", "")
         chave_apex = f"{apex_sinal['symbol']}_{apex_sinal['direcao']}_{apex_sinal['timeframe']}"
+        apex_sinal["sinal_uid"] = _sinal_uid(apex_sinal)
 
         # Anti-repetição do APEX: um mesmo symbol+direção não deve ser
         # reenviado enquanto já existir uma posição ABERTA registrada, nem
@@ -588,34 +970,118 @@ async def main():
         elif chave_apex in cache:
             logger.info(f"K12 APEX: {sym_apex_base} já enviado nas últimas 2h — não reenviando")
         else:
+            # RFC_APEX_EMISSAO_VALIDATOR — o lente APEX emitia o card SEM
+            # validar() (frescor do candle/preço) e SEM modo_operavel, ao
+            # contrário do fluxo normal (runner.py:729 e :745). Caso real:
+            # trade 59 (MAGIC) saiu com candle de 81.6min (limite 75min) 1s
+            # depois de DRAM ser bloqueado como STALE no mesmo ciclo.
+            # Reaproveita os gates já existentes — nenhum threshold novo.
+            apex_pode_emitir = True
             try:
-                import apex_formatter
-                cartao_apex = apex_formatter.formatar_apex_cartao(apex_sinal, apex_resultado)
-                await enviar(cartao_apex)
-                cache[chave_apex] = t.time()
-                _salvar_cache_agora()
-                if chave_apex not in chaves_enviadas_normal:
-                    trade_id_apex = registrar(apex_sinal)
-                    logger.info(
-                        f"K12 APEX #{trade_id_apex}: {apex_sinal['symbol']} "
-                        f"{apex_resultado['apex_tipo']} score={apex_resultado['apex_score']}"
+                from signal_validator import validar as _validar_apex
+                apex_sinal = _validar_apex(apex_sinal)
+                if not apex_sinal.get("valido", True):
+                    logger.warning(
+                        f"SIGNAL_VALIDATOR(APEX): {apex_sinal['symbol']} "
+                        f"BLOQUEADO — {apex_sinal.get('block_reason') or 'UNKNOWN'}"
                     )
-                    try:
-                        import shadow_tracker
-                        shadow_tracker.marcar_aprovado_real(apex_sinal, trade_id_apex)
-                    except Exception as e:
-                        logger.warning(f"SHADOW marcar_aprovado_real (apex): {e}")
-                else:
-                    logger.info(
-                        f"K12 APEX: {apex_sinal['symbol']} já registrado pelo fluxo normal deste ciclo"
-                    )
+                    apex_pode_emitir = False
             except Exception as e:
-                logger.warning(f"APEX envio: {e}")
+                logger.warning(
+                    f"SIGNAL_VALIDATOR(APEX): erro na validação ({e}) — sinal liberado por fallback"
+                )
+
+            if apex_pode_emitir:
+                try:
+                    import modo_operavel
+                    avaliacao_apex = modo_operavel.avaliar(
+                        apex_sinal, contexto_mercado=contexto_mercado
+                    )
+                    if not avaliacao_apex["operar"]:
+                        logger.info(
+                            f"MODO_OPERAVEL(APEX): {apex_sinal['symbol']} "
+                            f"{apex_sinal['direcao']} NAO OPERAVEL — "
+                            + "; ".join(avaliacao_apex["motivos_bloqueio"])
+                        )
+                        apex_pode_emitir = False
+                    else:
+                        # Só a classificação: risco/posicao do APEX permanecem
+                        # os do engine (nenhuma mudança de dimensionamento —
+                        # RFC_APEX_EMISSAO_VALIDATOR). Guardamos apenas o
+                        # risco TEORICO do tier para deixar a divergência
+                        # visível no registro (RFC_K12_CONSISTENCIA_RISCO).
+                        apex_sinal["classificacao_operavel"] = avaliacao_apex["classificacao"]
+                        apex_sinal["risco_pct_perfil"] = avaliacao_apex.get(
+                            "risco_pct_perfil", avaliacao_apex["risco_pct_final"]
+                        )
+                        apex_sinal["risco_escopo"] = "EFETIVO"
+                except Exception as e:
+                    logger.warning(
+                        f"MODO_OPERAVEL(APEX): erro na avaliação ({e}) — sinal bloqueado por segurança"
+                    )
+                    apex_pode_emitir = False
+
+            # HARD GATE FINAL APEX — último ponto antes do card "SETUP PREMIUM".
+            # RR real recalculado de entry/stop/tp2; fora de [2.0, 3.0] bloqueia
+            # com RR_OUT_OF_RANGE. Também exige EQ>=75, BOS/CHoCH, liquidez/zona
+            # institucional e timeframe principal 30m. SOFT_FILTERS_MODE não
+            # bypassa este gate (módulo puro, não lê flags de modo).
+            if not apex_pode_emitir:
+                pass
+            elif bloquear_emissao(apex_sinal, "APEX_PREMIUM", logger=logger):
+                pass
+            else:
+                try:
+                    import apex_formatter
+                    # REGISTO ANTES DO ENVIO (RFC K12_LIVRE §5/§8) — mesmo
+                    # caminho do fluxo normal: estado real no cartão, falha
+                    # de tracker nunca vira "executado". Se o sinal já foi
+                    # registrado pelo fluxo normal deste ciclo, reaproveita
+                    # o trade existente (registrar() é idempotente por uid).
+                    trade_id_apex, estado_apex, reg_erro_apex = _registrar_e_estado(
+                        apex_sinal, registrar
+                    )
+                    if reg_erro_apex is not None:
+                        logger.warning(
+                            f"Tracker(APEX): registo de {apex_sinal['symbol']} falhou — {reg_erro_apex}"
+                        )
+                    elif chave_apex in chaves_enviadas_normal:
+                        logger.info(
+                            f"K12 APEX: {apex_sinal['symbol']} já registrado pelo fluxo normal deste ciclo"
+                        )
+                    else:
+                        logger.info(
+                            f"K12 APEX #{trade_id_apex}: {apex_sinal['symbol']} "
+                            f"{apex_resultado['apex_tipo']} score={apex_resultado['apex_score']}"
+                        )
+                        try:
+                            import shadow_tracker
+                            shadow_tracker.marcar_aprovado_real(apex_sinal, trade_id_apex)
+                        except Exception as e:
+                            logger.warning(f"SHADOW marcar_aprovado_real (apex): {e}")
+                    apex_sinal["estado_operacao"] = estado_apex
+
+                    cartao_apex = apex_formatter.formatar_apex_cartao(apex_sinal, apex_resultado)
+                    await enviar(cartao_apex)
+                    cache[chave_apex] = t.time()
+                    _salvar_cache_agora()
+                    if chave_apex not in chaves_enviadas_normal:
+                        try:
+                            _funnel.incrementar("EMITTED")
+                        except Exception:
+                            pass
+                        enviados += 1
+                except Exception as e:
+                    logger.warning(f"APEX envio: {e}")
 
     # Escrita final removida — agora _salvar_cache_agora() ja persiste
     # imediatamente apos cada envio (ver comentario acima da funcao).
 
     logger.info(f"K12: {enviados} sinais enviados")
+    try:
+        logger.info(f"K12 PIPELINE FUNNEL: {_funnel.resumo_texto()}")
+    except Exception as e:
+        logger.warning(f"PIPELINE_FUNNEL log: {e}")
 
     _rodar_short_shadow(wl)
 

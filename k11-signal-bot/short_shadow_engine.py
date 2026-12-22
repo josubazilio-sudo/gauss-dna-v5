@@ -308,6 +308,65 @@ def _carregar_eventos() -> list:
     return eventos
 
 
+# RFC_K12_LATENCIA_CICLO 01/10 — caminho quente. Mesmo racional do
+# shadow_tracker: short_shadow_candidates.jsonl tem 91MB e o ciclo pagava o
+# custo de materializar tudo em dicts (swap thrash na VPS de 1GB) duas vezes
+# por ciclo. Só os campos usados por capturar_lote/resolver_pendentes são
+# mantidos; _carregar_eventos() continua intacto para quem precisa do estado
+# completo. Nenhum evento é apagado ou alterado.
+_CAMPOS_QUENTES = (
+    # candidate_id e obrigatorio: `resolver_pendentes` grava o evento
+    # `resolved` com `cand["candidate_id"]` — sem ele no estado compacto o
+    # append lancava KeyError, o except de `_rodar_short_shadow` abortava o
+    # bloco e o short shadow parava de capturar/resolver (regressao da
+    # RFC_K12_LATENCIA_CICLO, corrigida 01/10).
+    "candidate_id",
+    "symbol", "timeframe", "entrada", "stop", "tp1",
+    "candle_ts", "aprovado_shadow", "shadow",
+)
+
+
+def _iterar_eventos():
+    if not os.path.exists(ARQUIVO_SHADOW):
+        return
+    try:
+        with open(ARQUIVO_SHADOW, encoding="utf-8") as f:
+            for i, linha in enumerate(f, start=1):
+                linha = linha.strip()
+                if not linha:
+                    continue
+                try:
+                    yield json.loads(linha)
+                except Exception as e:
+                    logger.warning(f"SHORT_SHADOW: {ARQUIVO_SHADOW} linha {i} corrompida: {e}")
+    except Exception as e:
+        logger.warning(f"SHORT_SHADOW: falha ao abrir {ARQUIVO_SHADOW}: {e}")
+
+
+def _ids_capturados() -> set:
+    return {
+        ev["candidate_id"]
+        for ev in _iterar_eventos()
+        if ev.get("evento") == "captured" and ev.get("candidate_id")
+    }
+
+
+def _dobrar_estado_compacto() -> dict:
+    estado = {}
+    for ev in _iterar_eventos():
+        cid = ev.get("candidate_id")
+        if not cid:
+            continue
+        st = estado.get(cid)
+        if st is None:
+            st = {}
+            estado[cid] = st
+        for campo in _CAMPOS_QUENTES:
+            if campo in ev:
+                st[campo] = ev[campo]
+    return estado
+
+
 def _append_evento(evento: dict):
     linha = json.dumps(evento, ensure_ascii=False, default=str) + "\n"
     with open(ARQUIVO_SHADOW, "a", encoding="utf-8") as f:
@@ -323,8 +382,7 @@ def capturar_lote(candidatos: list) -> int:
     if not validos:
         return 0
 
-    eventos = _carregar_eventos()
-    ja_capturados = {ev["candidate_id"] for ev in eventos if ev.get("evento") == "captured"}
+    ja_capturados = _ids_capturados()
 
     novos = 0
     for c in validos:
@@ -387,14 +445,7 @@ def resolver_pendentes(limite: int = 30) -> int:
         logger.warning(f"SHORT_SHADOW: ccxt indisponivel: {e}")
         return 0
 
-    eventos = _carregar_eventos()
-    estado = {}
-    for ev in eventos:
-        cid = ev.get("candidate_id")
-        if not cid:
-            continue
-        estado.setdefault(cid, {})
-        estado[cid].update(ev)
+    estado = _dobrar_estado_compacto()
 
     pendentes = [c for c in estado.values() if (c.get("shadow") or {}).get("status") == "PENDING"]
     # RFC prompt-mestre 01/09: mesmo bug ja achado/corrigido no shadow_tracker

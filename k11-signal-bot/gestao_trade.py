@@ -7,6 +7,8 @@ e não altera nada na lógica de entrada do K12.
 """
 import logging
 
+import pandas as pd
+
 from config import (BE_TRIGGER_R, BE_EXIGE_H1_FECHADO, BOS_AGE_MAX_CANDLES,
                     TRAILING_ATR_MULT, TRAILING_SETUPS)
 
@@ -78,15 +80,42 @@ def calcular_r(entrada, stop, preco, lado) -> float:
     return (entrada - preco) / risco
 
 
+def candle_fechado_apos(df, entrada_ts, tf_ms=3_600_000):
+    """Último candle já FECHADO cujo fecho é posterior a `entrada_ts`.
+
+    Regra temporal idêntica à de `avaliacao_saida.velas_fechadas` (`ts + tf > av`):
+    um candle inteiramente anterior à entrada não descreve o trade e não pode
+    alimentar MFE/MAE/BE. `df` precisa ter a coluna `ts` e trazer o candle em
+    formação na última linha (padrão de `K10Engine._fetch`). Sem `entrada_ts`
+    mantém o comportamento legado (`iloc[-2]`); com `entrada_ts` mas sem coluna
+    `ts` não há como provar a ordem temporal, então não mede (None)."""
+    if df is None or len(df) < 2:
+        return None
+    fechados = df.iloc[:-1]
+    if not len(fechados):
+        return None
+    if not entrada_ts:
+        return fechados.iloc[-1]
+    if "ts" not in getattr(df, "columns", ()):
+        return None
+    limite = pd.Timestamp(float(entrada_ts), unit="s")
+    validos = fechados[fechados["ts"] + pd.Timedelta(milliseconds=tf_ms) > limite]
+    if not len(validos):
+        return None
+    return validos.iloc[-1]
+
+
 def tf_display(tf) -> str:
     if not tf:
         return ""
     return "H1" if str(tf).lower().startswith("1h") else str(tf).upper()
 
 
-def avaliar_be(engine, symbol, direcao, entrada, stop, df=None):
+def avaliar_be(engine, symbol, direcao, entrada, stop, df=None, entrada_ts=None):
     """BE V58.1: só ativa com R >= BE_TRIGGER_R calculado sobre o candle
     H1 JÁ FECHADO (confirmação de fechamento H1 quando BE_EXIGE_H1_FECHADO).
+    `entrada_ts` restringe o candle a fechos posteriores à entrada — sem ele o
+    comportamento é o legado (último H1 fechado, `iloc[-2]`).
     Retorna (ativar, r, motivo)."""
     if df is None:
         try:
@@ -95,7 +124,10 @@ def avaliar_be(engine, symbol, direcao, entrada, stop, df=None):
             return False, 0.0, f"erro fetch: {e}"
     if df is None or len(df) < 3:
         return False, 0.0, "df insuficiente"
-    r_h1 = float(df.iloc[-2]["close"])
+    vela = candle_fechado_apos(df, entrada_ts)
+    if vela is None:
+        return False, 0.0, "sem H1 posterior a entrada"
+    r_h1 = float(vela["close"])
     r = calcular_r(entrada, stop, r_h1, direcao)
     if not BE_EXIGE_H1_FECHADO:
         if r >= BE_TRIGGER_R:

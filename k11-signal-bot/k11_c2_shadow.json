@@ -1,0 +1,436 @@
+[
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 57 < 75"
+    ],
+    "quality_final": 57,
+    "timeframe": "30m",
+    "ts": 1796081496.0872104,
+    "trade_id": 7,
+    "symbol": "ARKM",
+    "direcao": "LONG",
+    "score": 82,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 80,
+    "timeframe": "1h",
+    "ts": 1796161922.9444973,
+    "trade_id": 8,
+    "symbol": "ZKSYNC",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 80,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 80,
+    "timeframe": "30m",
+    "ts": 1796501923.604327,
+    "trade_id": 9,
+    "symbol": "MOVR",
+    "direcao": "SHORT",
+    "score": 88,
+    "entry_quality": 75,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 56 < 75"
+    ],
+    "quality_final": 56,
+    "timeframe": "30m",
+    "ts": 1796503817.0602334,
+    "trade_id": 10,
+    "symbol": "MOVE",
+    "direcao": "SHORT",
+    "score": 74,
+    "entry_quality": 75,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 79,
+    "timeframe": "1h",
+    "ts": 1796506612.3279629,
+    "trade_id": 11,
+    "symbol": "KIMCHI",
+    "direcao": "SHORT",
+    "score": 87,
+    "entry_quality": 75,
+    "risco_pct": 1.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 56 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 56,
+    "timeframe": "1h",
+    "ts": 1796509545.7472646,
+    "trade_id": 12,
+    "symbol": "ICNT",
+    "direcao": "SHORT",
+    "score": 81,
+    "entry_quality": 75,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 90,
+    "timeframe": "1h",
+    "ts": 1796559478.206091,
+    "trade_id": 13,
+    "symbol": "AGLD",
+    "direcao": "SHORT",
+    "score": 100,
+    "entry_quality": 65,
+    "risco_pct": 1.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 72 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 72,
+    "timeframe": "1h",
+    "ts": 1796561226.0461087,
+    "trade_id": 14,
+    "symbol": "FOGO",
+    "direcao": "SHORT",
+    "score": 90,
+    "entry_quality": 65,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 82,
+    "timeframe": "30m",
+    "ts": 1796564595.452011,
+    "trade_id": 15,
+    "symbol": "ZEC",
+    "direcao": "SHORT",
+    "score": 90,
+    "entry_quality": 70,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 80,
+    "timeframe": "30m",
+    "ts": 1796566299.7023954,
+    "trade_id": 16,
+    "symbol": "LISTA",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 85,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 82,
+    "timeframe": "1h",
+    "ts": 1796567897.4836621,
+    "trade_id": 17,
+    "symbol": "LYN",
+    "direcao": "SHORT",
+    "score": 100,
+    "entry_quality": 75,
+    "risco_pct": 1.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 54 < 75"
+    ],
+    "quality_final": 54,
+    "timeframe": "30m",
+    "ts": 1796569509.4136913,
+    "trade_id": 18,
+    "symbol": "BR",
+    "direcao": "SHORT",
+    "score": 79,
+    "entry_quality": 85,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 39 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 39,
+    "timeframe": "1h",
+    "ts": 1796634926.2233155,
+    "trade_id": 19,
+    "symbol": "SSV",
+    "direcao": "SHORT",
+    "score": 64,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 79,
+    "timeframe": "1h",
+    "ts": 1796674125.797486,
+    "trade_id": 20,
+    "symbol": "CRV",
+    "direcao": "SHORT",
+    "score": 94,
+    "entry_quality": 95,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 57 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 57,
+    "timeframe": "1h",
+    "ts": 1796674133.6028335,
+    "trade_id": 21,
+    "symbol": "AAVE",
+    "direcao": "LONG",
+    "score": 72,
+    "entry_quality": 75,
+    "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 53 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 53,
+    "timeframe": "1h",
+    "ts": 1796674137.2784622,
+    "trade_id": 22,
+    "symbol": "DOGE",
+    "direcao": "LONG",
+    "score": 68,
+    "entry_quality": 75,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 45 < 75"
+    ],
+    "quality_final": 45,
+    "timeframe": "30m",
+    "ts": 1796683030.0531974,
+    "trade_id": 23,
+    "symbol": "YB",
+    "direcao": "SHORT",
+    "score": 70,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 87,
+    "timeframe": "30m",
+    "ts": 1796687648.071385,
+    "trade_id": 24,
+    "symbol": "AR",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 75,
+    "risco_pct": 1.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 73 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 73,
+    "timeframe": "1h",
+    "ts": 1796689609.3362112,
+    "trade_id": 25,
+    "symbol": "FLOAT",
+    "direcao": "SHORT",
+    "score": 73,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 42 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 42,
+    "timeframe": "1h",
+    "ts": 1796859972.6940238,
+    "trade_id": 26,
+    "symbol": "OP",
+    "direcao": "LONG",
+    "score": 67,
+    "entry_quality": 75,
+    "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 69 < 75"
+    ],
+    "quality_final": 69,
+    "timeframe": "30m",
+    "ts": 1796938433.7050955,
+    "trade_id": 27,
+    "symbol": "BEAMX",
+    "direcao": "LONG",
+    "score": 84,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 72 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 72,
+    "timeframe": "1h",
+    "ts": 1796938447.1336465,
+    "trade_id": 28,
+    "symbol": "BTR",
+    "direcao": "LONG",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 69 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 69,
+    "timeframe": "1h",
+    "ts": 1796938455.8355584,
+    "trade_id": 29,
+    "symbol": "LUNANEW",
+    "direcao": "SHORT",
+    "score": 69,
+    "entry_quality": 75,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 85,
+    "timeframe": "1h",
+    "ts": 1797694511.7939305,
+    "trade_id": 30,
+    "symbol": "RESOLV",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 55 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 55,
+    "timeframe": "1h",
+    "ts": 1797694516.8938332,
+    "trade_id": 31,
+    "symbol": "SNX",
+    "direcao": "SHORT",
+    "score": 80,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 87,
+    "timeframe": "30m",
+    "ts": 1797694521.010162,
+    "trade_id": 32,
+    "symbol": "IO",
+    "direcao": "LONG",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 92,
+    "timeframe": "30m",
+    "ts": 1797700718.5300622,
+    "trade_id": 33,
+    "symbol": "STRN",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 65 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 65,
+    "timeframe": "1h",
+    "ts": 1797774034.5978036,
+    "trade_id": 34,
+    "symbol": "LPT",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 69 < 75"
+    ],
+    "quality_final": 69,
+    "timeframe": "30m",
+    "ts": 1797774040.5831733,
+    "trade_id": 35,
+    "symbol": "AKT",
+    "direcao": "SHORT",
+    "score": 87,
+    "entry_quality": 95,
+    "risco_pct": 1.5
+  }
+]

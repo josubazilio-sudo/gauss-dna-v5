@@ -1,0 +1,21 @@
+{
+  "pesos": {
+    "Estrutura": 0.3028,
+    "Timing": 0.2019,
+    "Institucional": 0.2523,
+    "Liquidez": 0.1514,
+    "Risco": 0.0303,
+    "Momentum": 0.0411,
+    "Volatilidade": 0.0202
+  },
+  "ultima_atualizacao": "2026-08-05T18:56:48",
+  "ultima_mudanca": {
+    "peso": "Momentum",
+    "componente": "Momentum",
+    "peso_antes": 0.0306,
+    "peso_depois": 0.0416,
+    "correlacao": 0.1100978589642251,
+    "n_amostra": 1407,
+    "timestamp": "2026-08-05T18:56:48"
+  }
+}

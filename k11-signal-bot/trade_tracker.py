@@ -9,9 +9,181 @@ from datetime import datetime, timezone, timedelta
 
 logger = logging.getLogger(__name__)
 
-ARQUIVO   = "/root/gauss-dna-v5/k11-signal-bot/k11_trades.json"
+import os
+from config import BOT_DIR, BANCA
+try:
+    from config import taxa_pct_padrao
+except ImportError:  # config anterior a esta RFC (deploy parcial)
+    taxa_pct_padrao = None
+ARQUIVO   = os.path.join(BOT_DIR, "k11_trades.json")
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 CHAT_ID   = os.getenv("ALLOWED_CHAT_IDS", "").split(",")[0].strip()
+
+# RFC_CONTABILIDADE_K12 (M5) — risco usado quando o registro nao tem nenhum
+# dado (compatibilidade com os registros antigos; novos persistem o risco
+# efetivo em `risco_financeiro_usdt`).
+RISCO_FALLBACK_LEGADO = 2.70
+try:
+    import contabilidade_v2 as _contab
+except Exception as _erro:
+    _contab = None
+    logger.warning(f"contabilidade_v2 indisponivel — PnL usa o risco legado: {_erro}")
+try:
+    from metricas_liquidas import metricas_liquidas
+except Exception as _erro:
+    metricas_liquidas = None
+    logger.warning(f"metricas_liquidas indisponivel — bloco liquido omitido: {_erro}")
+
+# Avaliação de saída por faixa de candle (toques entre dois polls de
+# ticker.last). Sem o módulo o monitor cai 100% no caminho legado.
+try:
+    import avaliacao_saida as _av
+except Exception as _erro:
+    _av = None
+    logger.warning(f"avaliacao_saida indisponivel — avaliação só via ticker: {_erro}")
+
+_MAX_CANDLES = 500   # janela máxima de velas por avaliação (> 168h em 30m)
+
+
+def _pnl_do_fechamento(t, rr):
+    """M5 — PnL pelo risco efetivo do proprio trade (sem hardcode 2.70).
+    TP1 usa a fracao parcial de volume; demais saidas usam 100%."""
+    if _contab is not None:
+        return _contab.pnl_fechamento(t, rr, t.get("resultado", ""))
+    return round(float(rr) * RISCO_FALLBACK_LEGADO, 2)
+
+
+def _frac_tp1():
+    """C1 — fracao de volume realizada no TP1 (fonte: config)."""
+    try:
+        from config import TP1_FRACAO_VOLUME
+        return float(TP1_FRACAO_VOLUME)
+    except Exception:
+        return 0.30
+
+
+def _pnl_parcial_tp1(t, rr):
+    """C1 — PnL ja realizado (frac_tp1) creditado no momento do TP1."""
+    if _contab is not None:
+        return _contab.pnl_fechamento(t, rr, "TP1")
+    return round(float(rr) * _frac_tp1() * RISCO_FALLBACK_LEGADO, 2)
+
+
+def _taxa_pct_abertura():
+    """RFC_K12_TAXA_REAL_CONTABILIDADE — taxa por lado congelada na abertura."""
+    if taxa_pct_padrao is None:
+        return 0.0
+    try:
+        return float(taxa_pct_padrao())
+    except Exception as erro:
+        logger.warning(f"taxa_pct_padrao indisponivel (registro sem taxa): {erro}")
+        return 0.0
+
+
+def _perfil_real_de(perfil=None, ordem=None):
+    """Pre-deploy — maker/taker REAL da saida.
+
+    Aceita o perfil ja normalizado ("maker"/"taker") ou infere do objeto da
+    ordem quando existe (`type`/`orderType` com limit/market). Sem nenhuma
+    fonte, devolve None: a taxa congelada na abertura (taker, conservadora)
+    continua valendo — nada muda para trades antigos."""
+    if isinstance(perfil, str) and perfil.lower() in ("maker", "taker"):
+        return perfil.lower()
+    if ordem is not None:
+        try:
+            if isinstance(ordem, dict):
+                tipo = (ordem.get("type") or ordem.get("orderType")
+                        or ordem.get("marketType"))
+            else:
+                tipo = (getattr(ordem, "type", None)
+                        or getattr(ordem, "orderType", None))
+            if isinstance(tipo, str):
+                t = tipo.lower()
+                if "limit" in t:
+                    return "maker"
+                if "market" in t:
+                    return "taker"
+        except Exception:
+            pass
+    return None
+
+
+def _taxa_pct_saida_por(perfil):
+    """Taxa por lado do perfil real (config maker/taker); fallback taker."""
+    if taxa_pct_padrao is None:
+        return None
+    try:
+        return float(taxa_pct_padrao(perfil))
+    except Exception as erro:
+        logger.warning(f"taxa_pct_padrao({perfil}) indisponivel: {erro}")
+        return None
+
+
+def _marcar_perfil_real(t, perfil=None, ordem=None):
+    """Pre-deploy — grava `perfil_real`/`taxa_pct_saida` antes do
+    recálculo de taxas. Sem fonte: grava None e mantém o default."""
+    real = _perfil_real_de(perfil, ordem)
+    t["perfil_real"] = real
+    t["taxa_pct_saida"] = (_taxa_pct_saida_por(real) if real else None)
+    return real
+
+
+def _gravar_taxas(t):
+    """Grava `taxas_usdt`/`pnl_liq_usdt`/`r_liquido` no momento da realizacao.
+
+    Snapshot (nunca acumula): recalculado a cada evento, entao o total fecha
+    certo quer o trade pare no TP1 ou vá ate a saida final."""
+    if _contab is None:
+        return
+    try:
+        taxas = _contab.taxas_trade(t)
+        t["taxas_usdt"] = round(taxas, 6)
+        if t.get("pnl_usdt") is not None:
+            t["pnl_liq_usdt"] = round(float(t["pnl_usdt"]) - taxas, 2)
+            risco = _contab.risco_para_pnl(t)
+            if risco > 0:
+                t["r_liquido"] = round(t["pnl_liq_usdt"] / risco, 4)
+    except Exception as erro:
+        logger.warning(f"taxas do trade {t.get('id')} nao calculadas: {erro}")
+
+
+def _pnl_liq(t):
+    """PnL liquido publicado (fallback para o bruto quando nao calculavel)."""
+    if _contab is not None:
+        valor = _contab.pnl_liq_do(t)
+        if valor is not None:
+            return float(valor)
+    return float(t.get("pnl_usdt") or 0)
+
+
+def _taxas_de(t):
+    """Taxa paga pelo trade (persistida; senao calculada dos campos gravados)."""
+    if t.get("taxas_usdt") is not None:
+        return float(t["taxas_usdt"])
+    if _contab is None:
+        return 0.0
+    try:
+        return _contab.taxas_trade(t)
+    except Exception as erro:
+        logger.debug(f"taxas do trade {t.get('id')} indisponiveis: {erro}")
+        return 0.0
+
+
+def _risco_efetivo_abertura(sinal):
+    """M5 — risco financeiro persistido na abertura (None quando invalido)."""
+    if _contab is None:
+        return None
+    return _contab.risco_financeiro(
+        float(sinal.get("entrada") or 0),
+        float(sinal.get("stop") or 0),
+        float(sinal.get("posicao") or 0),
+    ) or None
+
+
+# RFC_K12_RESTAURACAO_EMISSAO 01/10 — "REVOKADO" marca uma entrada aberta por
+# bypass (sem signal_validator/modo_operavel). Nao e win, nao e loss, nao e
+# ABERTO: sai das metricas e da contagem de exposicao sem apagar o registro.
+RESULTADOS_NAO_FECHADOS = ("ABERTO", "REVOKADO")
 
 def brt_now():
     return datetime.now(timezone.utc) - timedelta(hours=3)
@@ -19,7 +191,7 @@ def brt_now():
 def _carregar():
     if os.path.exists(ARQUIVO):
         try:
-            with open(ARQUIVO) as f: return json.load(f)
+            with open(ARQUIVO, encoding="utf-8") as f: return json.load(f)
         except Exception as e:
             logger.warning(f"k11_trades.json ilegivel neste ciclo: {e}")
             return []
@@ -34,19 +206,44 @@ def _salvar(trades):
     Isso elimina a janela em que um leitor concorrente veria o arquivo
     truncado/parcial — o arquivo real nunca fica num estado intermediário.
     """
-    tmp = ARQUIVO + ".tmp"
-    with open(tmp, "w") as f:
+    tmp = ARQUIVO + f".{os.getpid()}.tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(trades, f, indent=2, ensure_ascii=False)
         f.flush()
         os.fsync(f.fileno())
     os.replace(tmp, ARQUIVO)
 
+def _diverge_perfil(perfil, aplicado) -> bool:
+    """True quando o risco EFETIVAMENTE aplicado difere do risco TEORICO
+    do tier (RFC_K12_CONSISTENCIA_RISCO)."""
+    try:
+        return abs(float(perfil) - float(aplicado)) > 0.01
+    except (TypeError, ValueError):
+        return False
+
 def registrar(sinal: dict) -> int:
     trades = _carregar()
+    # RFC K12_LIVRE (§2.5/§7.3) — idempotencia por IDENTIDADE DO EVENTO.
+    # `sinal_uid` = symbol+direcao+timeframe+candle_ts (runner._sinal_uid):
+    # o mesmo candle nunca pode virar duas linhas no livro, mesmo que o
+    # runner chame registrar() duas vezes (restart no meio do ciclo, retry,
+    # duplicidade entre fluxo normal e APEX). Sem sinal_uid (trades antigos)
+    # o comportamento antigo e preservado.
+    uid = sinal.get("sinal_uid")
+    if uid:
+        for t in trades:
+            if t.get("sinal_uid") == uid:
+                logger.info(
+                    f"Tracker: sinal_uid {uid} ja registrado como #{t.get('id')} "
+                    f"— deduplicado (sem nova linha)"
+                )
+                return int(t.get("id") or 0)
     now_brt = brt_now()
     eq_det = sinal.get("eq_detalhes", {})
     entry = {
-        "id":           len(trades) + 1,
+        # max(id)+1 em vez de len+1: com dois processos concorrentes (janela
+        # teorica do cron watchdog) o len+1 geraria id repetido. RFC §10.4.
+        "id":           max([t.get("id", 0) for t in trades], default=0) + 1,
         "data":         now_brt.strftime("%d/%m/%Y"),
         "hora":         now_brt.strftime("%H:%M"),
         "symbol":       sinal.get("symbol","").replace("/USDT:USDT",""),
@@ -108,6 +305,29 @@ def registrar(sinal: dict) -> int:
         "atr":                 sinal.get("atr"),
         "saude_mercado":       sinal.get("saude_mercado"),
         "risco_pct_aplicado":  sinal.get("risco_pct_aplicado"),
+        # RFC_CONTABILIDADE_K12 (M5) — aditivo. Banca e risco financeiro no
+        # momento da abertura: e deles que o PnL passa a ser calculado.
+        "banca_no_momento":     BANCA,
+        "risco_financeiro_usdt": _risco_efetivo_abertura(sinal),
+        # RFC_K12_TAXA_REAL_CONTABILIDADE — taxa POR LADO (taker MEXC futures)
+        # congelada na abertura: e dela que `taxas_usdt`/`pnl_liq_usdt` saem.
+        "taxa_pct":             _taxa_pct_abertura(),
+        # Pre-deploy (telemetria) — preco de BTC no momento da abertura,
+        # vindo do fetch ja feito pelo filtro de mercado do runner. None
+        # quando a fonte nao estava disponivel (nunca quebra o registro).
+        "btc_preco_abertura":   sinal.get("btc_preco"),
+        "conta_v":              2,
+        # RFC_K12_CONSISTENCIA_RISCO — aditivo. `risco_pct_perfil` e o valor
+        # TEORICO do tier; `risco_escopo` diz se o risco do card era teorico
+        # (informativo, sem trade) ou efetivo; `sinal_uid` liga o cartao
+        # informativo ao operavel do mesmo setup; `risco_diverge_perfil`
+        # marca quando o aplicado difere do perfil (ex.: APEX BOM com 3.0).
+        "risco_pct_perfil":     sinal.get("risco_pct_perfil"),
+        "risco_escopo":         sinal.get("risco_escopo"),
+        "sinal_uid":            sinal.get("sinal_uid"),
+        "risco_diverge_perfil": _diverge_perfil(
+            sinal.get("risco_pct_perfil"), sinal.get("risco_pct_aplicado")
+        ),
         "posicao_usdt":        sinal.get("posicao"),
         "liquidez_relevante":  sinal.get("liquidez_relevante"),
         "sweep_extremo":       sinal.get("sweep_extremo"),
@@ -125,6 +345,11 @@ def registrar(sinal: dict) -> int:
         "be_tocado":    False,
         "r_obtido":     None,
         "pnl_usdt":     None,
+        # RFC_K12_TAXA_REAL_CONTABILIDADE — liquido publicado (aditivo;
+        # `pnl_usdt` permanece BRUTO, ver RFC D1).
+        "taxas_usdt":   None,
+        "pnl_liq_usdt": None,
+        "r_liquido":    None,
         "duracao_h":    None,
         # Gestão de Posição (2026-08-10) — ver verificar_gestao_avancada().
         "stop_trailing":             None,
@@ -134,6 +359,15 @@ def registrar(sinal: dict) -> int:
         "r_be_momento":     None,   # R no momento em que o BE ativou
         "r_tp1":            None,   # R quando o TP1 é atingido
         "r_devolvido":      None,   # R devolvido = max_r_favoravel - r_final
+        # RFC C1 (contabilidade 30/70) — aditivo. No TP1 so os 30% sao
+        # realizados: `resultado` permanece ABERTO e os 70% so saem em
+        # TP2/STOP/BE/TRAIL/TIMEOUT (nenhum resultado inventado).
+        "tp1_atingido":         False,
+        "parcial_tp1_r":        None,   # 0,30 x r_tp1 — R ja realizado
+        "parcial_tp1_pnl_usdt": None,   # PnL ja realizado no TP1
+        "parcial_tp1_ts":       None,   # timestamp do TP1
+        "volume_realizado_pct": 0,      # 30 apos o TP1
+        "r_runner":             None,   # R do resto (70%) na saida final
         # RFC operacao-rapida 24/08 — instrumentacao de tempo (pre-requisito
         # pra medir R/hora, tempo ate TP1/STOP, MFE/MAE com timestamp).
         # `duracao_h` acima existia no schema desde sempre mas NUNCA era
@@ -141,6 +375,9 @@ def registrar(sinal: dict) -> int:
         # (medir duracao dos trades atuais). Aditivo, zero impacto em
         # gates/entrada/stop/TP.
         "entrada_ts":       time.time(),
+        # Avaliação de saída por faixa de candle (aditivo): marco a partir do
+        # qual as velas ainda NÃO foram avaliadas. None = começa na entrada.
+        "avaliacao_desde_ts": None,
         "fechado_ts":       None,
         "tempo_ate_tp1_h":  None,
         "tempo_ate_stop_h": None,
@@ -149,10 +386,26 @@ def registrar(sinal: dict) -> int:
     }
     trades.append(entry)
     _salvar(trades)
+    _registrar_sombra_c2(entry)
     return entry["id"]
 
+
+def _registrar_sombra_c2(entry):
+    """RFC C2 — sombra: registra o que o gate C2 teria feito para este trade.
+    Nunca pode quebrar a abertura do trade (aditivo; se o modulo nao existir
+    na VPS, apenas avisa e segue)."""
+    try:
+        import c2_shadow
+    except Exception as e:
+        logger.debug(f"c2_shadow indisponivel (sem C2 em sombra): {e}")
+        return
+    try:
+        c2_shadow.registrar(entry)
+    except Exception as e:
+        logger.warning(f"C2 shadow: falha ao registrar trade {entry.get('id')}: {e}")
+
 def metricas(trades):
-    fechados = [t for t in trades if t["resultado"] != "ABERTO"]
+    fechados = [t for t in trades if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
     abertos  = [t for t in trades if t["resultado"] == "ABERTO"]
     wins  = [t for t in fechados if t["resultado"] in ("TP1","TP2")]
     losses= [t for t in fechados if t["resultado"] == "STOP"]
@@ -185,21 +438,28 @@ def relatorio_2h() -> str:
     now_brt = brt_now()
     sep = "━━━━━━━━━━━━━━━━━━━━"
 
-    # Sinais das últimas 2h
-    cutoff = now_brt - timedelta(hours=2)
+    # Sinais das últimas 2h. `data`/`hora` são gravados em BRT (runner.py) e
+    # `brt_now()` também devolve relógio BRT, então a comparação é naive x
+    # naive. Marcar `dt` como UTC e tirar o tz de `cutoff` gerava TypeError em
+    # TODOS os registros — engolido pelo `except` — e o contador ficava 0 para
+    # sempre ("Nenhum sinal nas últimas 2h").
+    cutoff = (now_brt - timedelta(hours=2)).replace(tzinfo=None)
     recentes = []
     for t in trades:
         try:
             dt = datetime.strptime(f"{t['data']} {t['hora']}", "%d/%m/%Y %H:%M")
-            dt = dt.replace(tzinfo=timezone.utc) - timedelta(hours=0)
-            if dt >= cutoff.replace(tzinfo=None if cutoff.tzinfo else timezone.utc):
-                recentes.append(t)
-        except: pass
+        except (KeyError, ValueError, TypeError):
+            logger.debug("relatorio_2h: registro sem data/hora valida: %s", t.get("id"))
+            continue
+        if dt >= cutoff:
+            recentes.append(t)
 
-    fechados = [t for t in trades if t["resultado"] != "ABERTO"]
+    fechados = [t for t in trades if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
     abertos  = [t for t in trades if t["resultado"] == "ABERTO"]
     wins     = [t for t in fechados if t["resultado"] in ("TP1","TP2")]
     losses   = [t for t in fechados if t["resultado"] == "STOP"]
+    bes      = [t for t in fechados if t["resultado"] == "BE"]
+    timeouts = [t for t in fechados if t["resultado"] == "TIMEOUT"]
 
     linhas = [
         f"📊 K12 — RELATÓRIO 2H",
@@ -211,7 +471,13 @@ def relatorio_2h() -> str:
     if fechados:
         wr = len(wins)/len(fechados)*100
         r_vals = [t["r_obtido"] for t in fechados if t.get("r_obtido") is not None]
-        linhas.append(f"Wins: {len(wins)} | Losses: {len(losses)} | WR: {wr:.1f}%")
+        # RFC_K12_RECONCILIACAO_WR — BE/TIMEOUT entram no denominador do WR
+        # (e no PF), mas nao contam como win; sem exibi-los a linha parece
+        # divergir ("43W+104L != 25,6%"). W+L+BE+TO = Fechados = denominador.
+        linhas.append(
+            f"Wins: {len(wins)} | Losses: {len(losses)} | BE: {len(bes)} | "
+            f"Timeout: {len(timeouts)} | Fechados: {len(fechados)} | WR: {wr:.1f}%"
+        )
         if r_vals:
             r_pos = sum(r for r in r_vals if r > 0)
             r_neg = abs(sum(r for r in r_vals if r < 0))
@@ -238,11 +504,11 @@ def relatorio_diario() -> str:
     sep = "━━━━━━━━━━━━━━━━━━━━"
 
     de_hoje   = [t for t in trades if t.get("data") == hoje]
-    fechados  = [t for t in de_hoje if t["resultado"] != "ABERTO"]
+    fechados  = [t for t in de_hoje if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
     abertos   = [t for t in de_hoje if t["resultado"] == "ABERTO"]
     wins      = [t for t in fechados if t["resultado"] in ("TP1","TP2")]
     losses    = [t for t in fechados if t["resultado"] == "STOP"]
-    todos_f   = [t for t in trades if t["resultado"] != "ABERTO"]
+    todos_f   = [t for t in trades if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
 
     linhas = [
         f"🌙 K12 — RESUMO DO DIA",
@@ -254,11 +520,20 @@ def relatorio_diario() -> str:
 
     if fechados:
         wr = len(wins)/len(fechados)*100
-        linhas += [f"Wins: {len(wins)} | Losses: {len(losses)} | WR hoje: {wr:.1f}%"]
+        _bes_hoje    = [t for t in fechados if t["resultado"] == "BE"]
+        _timeouts_hoje = [t for t in fechados if t["resultado"] == "TIMEOUT"]
+        linhas += [
+            f"Wins: {len(wins)} | Losses: {len(losses)} | BE: {len(_bes_hoje)} | "
+            f"Timeout: {len(_timeouts_hoje)} | Fechados: {len(fechados)} | "
+            f"WR hoje: {wr:.1f}%"
+        ]
         r_vals = [t["r_obtido"] for t in fechados if t.get("r_obtido") is not None]
         if r_vals:
-            pnl = sum(t.get("pnl_usdt",0) or 0 for t in fechados)
-            linhas.append(f"PnL hoje: {pnl:+.2f} USDT")
+            pnl = sum(_pnl_liq(t) for t in fechados)
+            taxas = sum(_taxas_de(t) for t in fechados)
+            linhas.append(
+                f"PnL líquido hoje: {pnl:+.2f} USDT (bruto - taxas {taxas:.2f})"
+            )
 
     linhas += [sep, "TODOS OS SINAIS DE HOJE:"]
     for t in de_hoje:
@@ -270,6 +545,42 @@ def relatorio_diario() -> str:
     if todos_f:
         wr_total = len([t for t in todos_f if t["resultado"] in ("TP1","TP2")])/len(todos_f)*100
         linhas.append(f"Total fechados: {len(todos_f)} | WR geral: {wr_total:.1f}%")
+        pnl_liq = sum(_pnl_liq(t) for t in todos_f)
+        taxas   = sum(_taxas_de(t) for t in todos_f)
+        linhas.append(
+            f"PnL líquido geral: {pnl_liq:+.2f} USDT "
+            f"(bruto - taxas {taxas:.2f})"
+        )
+        if metricas_liquidas is not None:
+            ml = metricas_liquidas(todos_f)
+            if ml["n_liq"]:
+                linhas.append(
+                    f"Líquido (R): WR {ml['wr_liq']*100:.1f}% | PF {ml['pf_liq']} | "
+                    f"Exp {ml['exp_liq']:+.3f}R | R total {ml['r_liq_total']:+.2f}"
+                )
+                risco_total = sum(
+                    (( _contab.risco_para_pnl(t) if _contab else 0.0) or 0.0)
+                    for t in todos_f)
+                taxa_r_total = (taxas / risco_total) if risco_total > 0 else 0.0
+                linhas.append(
+                    f"Custo taxa: {taxas:+.2f} USDT | {taxa_r_total:+.2f}R"
+                )
+                r_bruto_total = sum(
+                    float(t.get("r_obtido") or 0.0) for t in todos_f)
+                pct_taxa = (taxa_r_total / abs(r_bruto_total) * 100
+                            if r_bruto_total else 0.0)
+                linhas.append(
+                    f"Taxa = {pct_taxa:.0f}% do R bruto ({r_bruto_total:+.2f}R)"
+                )
+                for _dir in ("LONG", "SHORT"):
+                    _tt_dir = [t for t in todos_f if t.get("direcao") == _dir]
+                    if not _tt_dir:
+                        continue
+                    _md = metricas_liquidas(_tt_dir)
+                    linhas.append(
+                        f"  {_dir}: R {_md['r_liq_total']:+.2f} | "
+                        f"n {_md['n_liq']} | WR {_md['wr_liq']*100:.1f}%"
+                    )
 
         # Por tier
         for tier in ["OURO","PRATA","BRONZE"]:
@@ -300,7 +611,7 @@ def enviar_telegram(msg: str):
 # rastreados normalmente. Nao decide aprovacao de nada, so mede.
 
 def _metricas_subset(subset):
-    fechados = [t for t in subset if t["resultado"] != "ABERTO"]
+    fechados = [t for t in subset if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
     r_vals = [t["r_obtido"] for t in fechados if t.get("r_obtido") is not None]
     n = len(fechados)
     if n == 0:
@@ -389,10 +700,152 @@ def relatorio_apex_progresso() -> str:
     return "\n".join(linhas)
 
 
+def _niveis(t):
+    """Níveis vigentes do trade (fonte única pro candle e pro ticker)."""
+    entrada = float(t.get("entrada", 0) or 0)
+    stop = float(t.get("stop", 0) or 0)
+    ja_be = bool(t.get("be_tocado", False))
+    stop_trail = t.get("stop_trailing")
+    return {
+        "entrada": entrada,
+        "risco": abs(entrada - stop) if entrada != stop else 0,
+        "tp1": float(t.get("tp1", 0) or 0),
+        "tp2": float(t.get("tp2", 0) or 0),
+        "stop": stop,
+        "stop_trail": stop_trail,
+        "stop_efetivo": float(stop_trail) if (ja_be and stop_trail) else stop,
+        "be": float(t.get("be", 0) or 0),
+        "ja_be": ja_be,
+        "tp1_atingido": bool(t.get("tp1_atingido", False)),
+    }
+
+
+def _aplicar_evento(t, evento, rr, log):
+    """Aplica um evento de saída (TP1 = parcial; o resto fecha)."""
+    if evento == "TP1":
+        _registrar_parcial(t, rr, log, t.get("direcao", ""))
+    else:
+        _fechar(t, evento, rr)
+
+
+def _marco_avaliacao(t):
+    """Marco (epoch s) a partir do qual as velas ainda não foram avaliadas.
+    Sem o campo (trades antigos) cai na entrada; sem `entrada_ts` usa a
+    idade calculada por data/hora."""
+    av = t.get("avaliacao_desde_ts")
+    if isinstance(av, (int, float)) and av > 0:
+        return float(av)
+    entrada_ts = t.get("entrada_ts")
+    if isinstance(entrada_ts, (int, float)) and entrada_ts > 0:
+        return float(entrada_ts)
+    idade = _idade_horas(t)
+    return (time.time() - idade * 3600) if idade else 0.0
+
+
+def _atualizar_excursao(t, vela, direcao):
+    """MFE/MAE medidos na mesma vela fechada que alimenta a avaliacao de saida.
+
+    Antes so a passagem de gestao (`verificar_gestao_avancada`) media, com um
+    unico candle H1 por ciclo e apenas enquanto o trade ficava ABERTO. A vela
+    que confirma o fechamento ficava fora do calculo e `r_devolvido`
+    (= max_r_favoravel - r_obtido) ficava negativo, o que e impossivel por
+    construcao (o preco visitou r_obtido, logo visitou pelo menos r_obtido de
+    excursao favoravel)."""
+    entrada = float(t.get("entrada") or 0)
+    stop = float(t.get("stop") or 0)
+    risco = abs(entrada - stop)
+    if not entrada or not stop or not risco:
+        return
+    alta, baixa = float(vela[2]), float(vela[3])
+    if direcao == "LONG":
+        r_fav, r_adv = (alta - entrada) / risco, (baixa - entrada) / risco
+    else:
+        r_fav, r_adv = (entrada - baixa) / risco, (entrada - alta) / risco
+    agora = time.time()
+    if r_fav > float(t.get("max_r_favoravel") or 0):
+        t["max_r_favoravel"] = round(r_fav, 2)
+        if t.get("entrada_ts"):
+            t["tempo_ate_mfe_h"] = round((agora - t["entrada_ts"]) / 3600, 2)
+    if t.get("max_r_adverso") is None or r_adv < float(t["max_r_adverso"]):
+        t["max_r_adverso"] = round(r_adv, 2)
+        if t.get("entrada_ts"):
+            t["tempo_ate_mae_h"] = round((agora - t["entrada_ts"]) / 3600, 2)
+    if t.get("stop1_tocado"):
+        mfe_atual = max(r_fav, 0.0)
+        if t.get("mfe_apos_stop1") is None or mfe_atual > float(t["mfe_apos_stop1"]):
+            t["mfe_apos_stop1"] = round(mfe_atual, 2)
+
+
+def _avaliar_por_candle(exchange, t, log):
+    """1) Caminho histórico — detecta toques no range das velas FECHADAS
+    desde a última avaliação. É o que enxerga o stop que tocou e voltou
+    entre dois polls de `ticker.last` (sem look-ahead: vela em formação é
+    ignorada). Retorna (eventos_aplicados, alterou_o_livro)."""
+    if _av is None:
+        return 0, False
+    direcao = t.get("direcao", "")
+    if direcao not in ("LONG", "SHORT"):
+        return 0, False
+    tf = str(t.get("timeframe") or "30m").strip().lower()
+    tfms = _av.tf_ms(tf)
+    av = _marco_avaliacao(t)
+    if av <= 0:
+        return 0, False
+
+    agora_ms = time.time() * 1000
+    # Janela máxima por ciclo: 500 velas (> timeout de 168h em 30m/1h).
+    desde_ms = max(av * 1000 - tfms, agora_ms - (_MAX_CANDLES + 1) * tfms)
+    if desde_ms > av * 1000:
+        log.warning(
+            "[K12][AVALIACAO] janela truncada para %s — marco antigo %.0f "
+            "fora de %d velas", t["symbol"], av, _MAX_CANDLES
+        )
+    symbol = t["symbol"] + "/USDT:USDT"
+    try:
+        velas = exchange.fetch_ohlcv(
+            symbol, tf, since=int(desde_ms), limit=_MAX_CANDLES
+        )
+    except Exception:
+        try:
+            velas = exchange.fetch_ohlcv(
+                symbol.replace(":USDT", ""), tf,
+                since=int(desde_ms), limit=_MAX_CANDLES,
+            )
+        except Exception as e:
+            log.debug(f"[K12][AVALIACAO] sem candle para {symbol}: {e}")
+            return 0, False
+    if not velas:
+        return 0, False
+
+    aplicados = 0
+    ultimo_ts = None
+    for vela, ref in _av.velas_fechadas(velas, av, tfms, agora_ms):
+        ultimo_ts = float(vela[0])
+        _atualizar_excursao(t, vela, direcao)
+        for evento, rr in _av.eventos_do_candle(
+            vela, ref, direcao, _niveis(t)
+        ):
+            if t["resultado"] != "ABERTO":
+                break
+            _aplicar_evento(t, evento, rr, log)
+            aplicados += 1
+        if t["resultado"] != "ABERTO":
+            break
+
+    if ultimo_ts is None:
+        return aplicados, False
+    t["avaliacao_desde_ts"] = ultimo_ts / 1000.0
+    return aplicados, True
+
+
 def verificar_resultados_automatico():
     """
     Verifica automaticamente resultados de trades abertos.
-    Busca preço atual e compara com TP1 e Stop.
+
+    Dois passos por trade:
+      1. histórico — toques no range das velas fechadas desde a última
+         avaliação (o stop/TP que tocou e voltou entre polls);
+      2. agora — comparação com `ticker.last` (preço corrente e TIMEOUT).
     """
     try:
         import ccxt
@@ -411,123 +864,104 @@ def verificar_resultados_automatico():
     import logging
     log = logging.getLogger("K12")
     try:
-        from config import TP1_FRACAO_VOLUME
-        frac_tp1 = int(round(TP1_FRACAO_VOLUME * 100))
-    except Exception:
-        frac_tp1 = 30
-    try:
         from config import TRADE_TIMEOUT_HORAS
     except Exception:
         TRADE_TIMEOUT_HORAS = 168
 
     atualizados = 0
+    alterado = False
     for t in trades:
         if t["resultado"] != "ABERTO":
             continue
         try:
-            sym = t["symbol"] + "/USDT:USDT"
-            ticker = exchange.fetch_ticker(sym)
-            preco  = ticker.get("last") or ticker.get("close", 0)
-            if not preco:
-                continue
-
-            entrada = float(t.get("entrada", 0))
-            tp1     = float(t.get("tp1", 0))
-            stop    = float(t.get("stop", 0))
-            direcao = t.get("direcao","")
-            risco   = abs(entrada - stop) if entrada != stop else 0
-
-            be      = float(t.get("be", 0))
-            ja_be   = bool(t.get("be_tocado", False))
-            # Gestão de Posição (2026-08-10) — stop_trailing só existe (e só
-            # é usado) depois que o BE já foi tocado; nunca afrouxa o stop
-            # original. Antes disso o comportamento é idêntico ao de sempre.
-            stop_trail = t.get("stop_trailing")
-            stop_efetivo = float(stop_trail) if (ja_be and stop_trail) else stop
-            if direcao == "LONG":
-                if preco >= tp1 and tp1 > 0:
-                    rr = round(abs(tp1-entrada)/abs(stop-entrada), 2) if stop != entrada else 0
-                    t["resultado"]  = "TP1"
-                    t["r_obtido"]   = rr
-                    t["r_tp1"]      = rr
-                    t["pnl_usdt"]   = round(rr * 2.7, 2)
-                    _set_r_devolvido(t, rr)
-                    _marcar_fechamento(t)
-                    if t.get("stop1_tocado"):
-                        t["salvo_por_stop2"] = True
-                    atualizados += 1
-                    _log_tp1(log, t, direcao, rr, frac_tp1)
-                elif preco <= stop_efetivo and stop_efetivo > 0:
-                    trailou = ja_be and stop_trail and stop_efetivo > stop
-                    rr = round((stop_efetivo - entrada) / risco, 2) if (trailou and risco > 0) else -1.0
-                    t["resultado"]  = "TRAIL" if trailou else "STOP"
-                    t["r_obtido"]   = rr
-                    t["pnl_usdt"]   = round(rr * 2.7, 2)
-                    _set_r_devolvido(t, rr)
-                    _marcar_fechamento(t)
-                    atualizados += 1
-                elif be > 0 and ja_be and preco <= be and preco > stop_efetivo:
-                    t["resultado"]  = "BE"
-                    t["r_obtido"]   = 0
-                    t["pnl_usdt"]   = 0
-                    _set_r_devolvido(t, 0)
-                    _marcar_fechamento(t)
-                    atualizados += 1
-                elif risco > 0 and (_idade_horas(t) or 0) > TRADE_TIMEOUT_HORAS:
-                    rr = round((preco - entrada) / risco, 2)
-                    t["resultado"]  = "TIMEOUT"
-                    t["r_obtido"]   = rr
-                    t["pnl_usdt"]   = round(rr * 2.7, 2)
-                    _set_r_devolvido(t, rr)
-                    _marcar_fechamento(t)
-                    atualizados += 1
-                    log.info(f"[K12][TIMEOUT] {t['symbol']} LONG fechado apos {TRADE_TIMEOUT_HORAS:.0f}h sem TP/stop | preco={preco} r={rr:+.2f}")
-            else:  # SHORT
-                if preco <= tp1 and tp1 > 0:
-                    rr = round(abs(tp1-entrada)/abs(stop-entrada), 2) if stop != entrada else 0
-                    t["resultado"]  = "TP1"
-                    t["r_obtido"]   = rr
-                    t["r_tp1"]      = rr
-                    t["pnl_usdt"]   = round(rr * 2.7, 2)
-                    _set_r_devolvido(t, rr)
-                    _marcar_fechamento(t)
-                    if t.get("stop1_tocado"):
-                        t["salvo_por_stop2"] = True
-                    atualizados += 1
-                    _log_tp1(log, t, direcao, rr, frac_tp1)
-                elif preco >= stop_efetivo and stop_efetivo > 0:
-                    trailou = ja_be and stop_trail and stop_efetivo < stop
-                    rr = round((entrada - stop_efetivo) / risco, 2) if (trailou and risco > 0) else -1.0
-                    t["resultado"]  = "TRAIL" if trailou else "STOP"
-                    t["r_obtido"]   = rr
-                    t["pnl_usdt"]   = round(rr * 2.7, 2)
-                    _set_r_devolvido(t, rr)
-                    _marcar_fechamento(t)
-                    atualizados += 1
-                elif be > 0 and ja_be and preco >= be and preco < stop_efetivo:
-                    t["resultado"]  = "BE"
-                    t["r_obtido"]   = 0
-                    t["pnl_usdt"]   = 0
-                    _set_r_devolvido(t, 0)
-                    _marcar_fechamento(t)
-                    atualizados += 1
-                elif risco > 0 and (_idade_horas(t) or 0) > TRADE_TIMEOUT_HORAS:
-                    rr = round((entrada - preco) / risco, 2)
-                    t["resultado"]  = "TIMEOUT"
-                    t["r_obtido"]   = rr
-                    t["pnl_usdt"]   = round(rr * 2.7, 2)
-                    _set_r_devolvido(t, rr)
-                    _marcar_fechamento(t)
-                    atualizados += 1
-                    log.info(f"[K12][TIMEOUT] {t['symbol']} SHORT fechado apos {TRADE_TIMEOUT_HORAS:.0f}h sem TP/stop | preco={preco} r={rr:+.2f}")
-
-        except Exception as e:
+            n, mudou = _avaliar_por_candle(exchange, t, log)
+            atualizados += n
+            alterado = alterado or mudou
+        except Exception:
+            pass
+        if t["resultado"] != "ABERTO":
+            continue
+        try:
+            atualizados += _avaliar_por_ticker(
+                exchange, t, log, TRADE_TIMEOUT_HORAS
+            )
+        except Exception:
             continue
 
-    if atualizados > 0:
+    if alterado or atualizados > 0:
         _salvar(trades)
 
     return atualizados
+
+
+def _avaliar_por_ticker(exchange, t, log, TRADE_TIMEOUT_HORAS):
+    """2) Caminho legado — preço corrente (`ticker.last`). Mantido intacto:
+    é quem trata TIMEOUT e quem vale quando não há candle disponível."""
+    sym = t["symbol"] + "/USDT:USDT"
+    ticker = exchange.fetch_ticker(sym)
+    preco  = ticker.get("last") or ticker.get("close", 0)
+    if not preco:
+        return 0
+
+    entrada = float(t.get("entrada", 0))
+    tp1     = float(t.get("tp1", 0))
+    tp2     = float(t.get("tp2", 0) or 0)
+    stop    = float(t.get("stop", 0))
+    direcao = t.get("direcao","")
+    risco   = abs(entrada - stop) if entrada != stop else 0
+
+    be      = float(t.get("be", 0))
+    ja_be   = bool(t.get("be_tocado", False))
+    # Gestão de Posição (2026-08-10) — stop_trailing só existe (e só
+    # é usado) depois que o BE já foi tocado; nunca afrouxa o stop
+    # original. Antes disso o comportamento é idêntico ao de sempre.
+    stop_trail = t.get("stop_trailing")
+    stop_efetivo = float(stop_trail) if (ja_be and stop_trail) else stop
+    if direcao == "LONG":
+        if not t.get("tp1_atingido") and preco >= tp1 and tp1 > 0:
+            rr = round(abs(tp1-entrada)/abs(stop-entrada), 2) if stop != entrada else 0
+            _registrar_parcial(t, rr, log, direcao)
+            return 1
+        elif t.get("tp1_atingido") and tp2 > 0 and preco >= tp2:
+            rr = round(abs(tp2-entrada)/abs(stop-entrada), 2) if stop != entrada else 0
+            _fechar(t, "TP2", rr)
+            return 1
+        elif preco <= stop_efetivo and stop_efetivo > 0:
+            trailou = ja_be and stop_trail and stop_efetivo > stop
+            rr = round((stop_efetivo - entrada) / risco, 2) if (trailou and risco > 0) else -1.0
+            _fechar(t, "TRAIL" if trailou else "STOP", rr)
+            return 1
+        elif be > 0 and ja_be and preco <= be and preco > stop_efetivo:
+            _fechar(t, "BE", 0)
+            return 1
+        elif risco > 0 and (_idade_horas(t) or 0) > TRADE_TIMEOUT_HORAS:
+            rr = round((preco - entrada) / risco, 2)
+            _fechar(t, "TIMEOUT", rr)
+            log.info(f"[K12][TIMEOUT] {t['symbol']} LONG fechado apos {TRADE_TIMEOUT_HORAS:.0f}h sem TP/stop | preco={preco} r={rr:+.2f}")
+            return 1
+    else:  # SHORT
+        if not t.get("tp1_atingido") and preco <= tp1 and tp1 > 0:
+            rr = round(abs(tp1-entrada)/abs(stop-entrada), 2) if stop != entrada else 0
+            _registrar_parcial(t, rr, log, direcao)
+            return 1
+        elif t.get("tp1_atingido") and tp2 > 0 and preco <= tp2:
+            rr = round(abs(tp2-entrada)/abs(stop-entrada), 2) if stop != entrada else 0
+            _fechar(t, "TP2", rr)
+            return 1
+        elif preco >= stop_efetivo and stop_efetivo > 0:
+            trailou = ja_be and stop_trail and stop_efetivo < stop
+            rr = round((entrada - stop_efetivo) / risco, 2) if (trailou and risco > 0) else -1.0
+            _fechar(t, "TRAIL" if trailou else "STOP", rr)
+            return 1
+        elif be > 0 and ja_be and preco >= be and preco < stop_efetivo:
+            _fechar(t, "BE", 0)
+            return 1
+        elif risco > 0 and (_idade_horas(t) or 0) > TRADE_TIMEOUT_HORAS:
+            rr = round((entrada - preco) / risco, 2)
+            _fechar(t, "TIMEOUT", rr)
+            log.info(f"[K12][TIMEOUT] {t['symbol']} SHORT fechado apos {TRADE_TIMEOUT_HORAS:.0f}h sem TP/stop | preco={preco} r={rr:+.2f}")
+            return 1
+    return 0
 
 
 def _linha(sym, direcao):
@@ -548,6 +982,53 @@ def _log_tp1(log, t, direcao, rr, frac):
     )
 
 
+def _registrar_parcial(t, rr, log, direcao, perfil=None, ordem=None):
+    """C1 — TP1 atingido: NAO fecha o trade. Realiza a fracao parcial
+    (30%), mantem `resultado` ABERTO com `estado_posicao` PARCIAL e
+    volume aberto 70% ate a saida real (TP2/STOP/BE/TRAIL/TIMEOUT)."""
+    frac = float(_frac_tp1())
+    pct  = int(round(frac * 100))
+    _marcar_perfil_real(t, perfil, ordem)
+    t["tp1_atingido"]         = True
+    t["r_tp1"]                = rr
+    t["parcial_tp1_r"]        = round(frac * rr, 4)
+    t["parcial_tp1_pnl_usdt"] = _pnl_parcial_tp1(t, rr)
+    t["parcial_tp1_ts"]       = time.time()
+    t["volume_realizado_pct"] = pct
+    t["tempo_ate_tp1_h"]      = _idade_horas(t)
+    t["r_realizado"]          = t["parcial_tp1_r"]
+    t["estado_posicao"]       = "PARCIAL"
+    t["fechamento_integral"]  = False
+    t["volume_aberto_pct"]    = 100 - pct
+    t["pnl_usdt"]             = t["parcial_tp1_pnl_usdt"]
+    _gravar_taxas(t)
+    # "salvo_por_stop2" só é verdade quando o STOP2 era o stop EFETIVO do
+    # trade (stop_duplo_ativo). Com o stop duplo desligado `stop == stop1`,
+    # ou seja, tocar o stop1 é tocar o stop real — nada foi salvo.
+    t["salvo_por_stop2"] = bool(t.get("stop1_tocado") and t.get("stop_duplo_ativo"))
+    _log_tp1(log, t, direcao, rr, pct)
+
+
+def _fechar(t, resultado, rr, perfil=None, ordem=None):
+    """C1 — saida final (TP2/STOP/BE/TRAIL/TIMEOUT): soma o parcial ja
+    realizado no TP1 (30%) com o R restante (70% ou 100% sem TP1) e so
+    entao marca fechamento integral. `rr` e o R do runner restante.
+    `perfil`/`ordem` (pre-deploy): quando informados, `taxas_usdt`/
+    `r_liquido` sao recalculados com a taxa maker/taker REAL da saida."""
+    if t.get("tp1_atingido"):
+        r_parcial = float(t.get("parcial_tp1_r") or 0.0)
+        t["r_runner"] = rr
+        t["r_obtido"] = round(r_parcial + (1.0 - float(_frac_tp1())) * rr, 4)
+    else:
+        t["r_obtido"] = rr
+    t["resultado"] = resultado
+    t["pnl_usdt"] = _pnl_do_fechamento(t, t["r_obtido"])
+    _marcar_perfil_real(t, perfil, ordem)
+    _gravar_taxas(t)
+    _set_r_devolvido(t, t["r_obtido"])
+    _marcar_fechamento(t)
+
+
 def _idade_horas(t):
     """Idade do trade em horas. Usa entrada_ts (instrumentado desde
     24/08) quando existe; para trades mais antigos, cai no fallback de
@@ -561,7 +1042,8 @@ def _idade_horas(t):
         return None
     try:
         dt = datetime.strptime(f"{data_str} {hora_str}", "%d/%m/%Y %H:%M")
-        dt = dt.replace(tzinfo=timezone.utc)
+        # `data`/`hora` são BRT (o mesmo fuso de brt_now()), não UTC.
+        dt = dt.replace(tzinfo=timezone(timedelta(hours=-3)))
         return (datetime.now(timezone.utc) - dt).total_seconds() / 3600
     except Exception:
         return None
@@ -578,7 +1060,11 @@ def _marcar_fechamento(t):
     """RFC operacao-rapida 24/08 — grava fechado_ts/duracao_h/tempo_ate_*
     no momento em que o trade sai de ABERTO. Chamado sempre junto de
     _set_r_devolvido (mesmo evento de fechamento). Aditivo, so le/escreve
-    campos de tempo -- nao influencia resultado nem r_obtido."""
+    campos de tempo -- nao influencia resultado nem r_obtido.
+
+    RFC_CONTABILIDADE_K12 (M5) — aqui tambem e marcado o estado contabil
+    da posicao: TP1 e PARCIAL (30% realizados, 70% ainda abertos) e nunca
+    fechamento integral; as demais saidas sao FECHADA com integral=True."""
     agora = time.time()
     entrada_ts = t.get("entrada_ts")
     t["fechado_ts"] = agora
@@ -589,6 +1075,19 @@ def _marcar_fechamento(t):
             t["tempo_ate_tp1_h"] = duracao_h
         elif t.get("resultado") in ("STOP", "TRAIL"):
             t["tempo_ate_stop_h"] = duracao_h
+
+    parcial = t.get("resultado") == "TP1"
+    t["estado_posicao"] = "PARCIAL" if parcial else "FECHADA"
+    t["fechamento_integral"] = not parcial
+    if _contab is not None:
+        risco = _contab.risco_para_pnl(t)
+        t["volume_aberto_pct"] = round(
+            (1.0 - _contab.fator_volume(t.get("resultado", ""))) * 100
+        )
+        if risco > 0 and t.get("pnl_usdt") is not None:
+            t["r_realizado"] = round(float(t["pnl_usdt"]) / risco, 4)
+    else:
+        t["volume_aberto_pct"] = 0 if not parcial else 70
 
 
 def _log_trailing(log, t, direcao, familia, tf, ref, old, novo, r_atual):
@@ -612,6 +1111,57 @@ def _log_bos(log, t, direcao, idade, limite):
     )
 
 
+def _log_h1_fetch_fail(trade_id, erro):
+    """D — falha do fetch H1 registrada em logs/h1_fetch_fail.log.
+
+    Antes o `except Exception: pass` engolia o erro e a gestão seguia às
+    cegas (sem MFE/MAE/BE). Telemetria nunca pode derrubar a gestão: o
+    próprio helper engole falhas de escrita."""
+    try:
+        from config import BOT_DIR
+        log_dir = os.path.join(BOT_DIR, "logs")
+        os.makedirs(log_dir, exist_ok=True)
+        ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+        with open(os.path.join(log_dir, "h1_fetch_fail.log"), "a",
+                  encoding="utf-8") as _f:
+            _f.write(f"{ts} trade_id={trade_id} erro={erro!r}\n")
+    except Exception:
+        pass
+
+
+def _persistir_h1_gestao(trade_id, vela, r_atual, be_tocado, stop_atual):
+    """D — snapshot do candle H1 usado na passagem de gestão.
+
+    Grava logs/gestao_h1/{trade_id}_{ts}.json com ts/high/low/close/R para
+    auditoria posterior de decisões de BE/trailing. Nunca propaga erro."""
+    try:
+        from config import BOT_DIR
+        log_dir = os.path.join(BOT_DIR, "logs", "gestao_h1")
+        os.makedirs(log_dir, exist_ok=True)
+        ts_agora = datetime.now(timezone.utc)
+        def _num(chave):
+            try:
+                val = vela[chave]
+                return float(val) if val is not None else None
+            except Exception:
+                return None
+        payload = {
+            "ts_candle": _num("ts"),
+            "high": _num("high"),
+            "low": _num("low"),
+            "close": _num("close"),
+            "r": round(float(r_atual), 4),
+            "be_tocado": bool(be_tocado),
+            "stop_atual": stop_atual,
+            "gravado_ts": ts_agora.strftime("%Y-%m-%dT%H:%M:%SZ"),
+        }
+        nome = f"{trade_id}_{ts_agora.strftime('%Y%m%dT%H%M%S')}.json"
+        with open(os.path.join(log_dir, nome), "w", encoding="utf-8") as _f:
+            json.dump(payload, _f, ensure_ascii=False)
+    except Exception:
+        pass
+
+
 def verificar_gestao_avancada() -> list:
     """Gestão de Posição V58.1 — 3 partes:
 
@@ -632,8 +1182,8 @@ def verificar_gestao_avancada() -> list:
     log = logging.getLogger("K12")
     from config import TRAILING_ATIVO, ESTRUTURAL_ALERTA_ATIVO, BOS_AGE_MAX_CANDLES
     from gestao_trade import (avaliar_be, aplicar_be_stop, bos_age,
-                              calcular_r, candidato_trailing, config_trailing,
-                              proteger_stop, tf_display)
+                              calcular_r, candidato_trailing, candle_fechado_apos,
+                              config_trailing, proteger_stop, tf_display)
 
     trades = _carregar()
     abertos = [t for t in trades if t["resultado"] == "ABERTO"]
@@ -668,15 +1218,24 @@ def verificar_gestao_avancada() -> list:
         h1_df = None
         try:
             h1_df = engine._calc(engine._fetch(symbol, "1h", limit=60))
-        except Exception:
-            pass
+        except Exception as _erro:
+            _log_h1_fetch_fail(t.get("id"), _erro)
+            log.warning("[K12][H1] fetch falhou para %s: %s",
+                        t.get("symbol"), _erro)
+
+        # RFC K12_INSTRUMENTACAO_POS_ENTRADA_20261012 — só mede com candle H1
+        # cujo fecho é posterior a `entrada_ts`; antes disso não há pico nem
+        # excursão do trade a reportar (o candle em formação fica de fora).
+        vela_h1 = (candle_fechado_apos(h1_df, t.get("entrada_ts"))
+                   if h1_df is not None and len(h1_df) >= 3 else None)
 
         # ── LOG DE GESTÃO POR OPERAÇÃO (FASE 1, log interno) ──────────
-        if h1_df is not None and len(h1_df) >= 3:
-            vela_h1 = h1_df.iloc[-2]
+        if vela_h1 is not None:
             close_h1 = float(vela_h1["close"])
             r_atual = calcular_r(entrada, stop_original, close_h1, direcao)
             stop_atual = float(t.get("stop_trailing") or stop_original)
+            _persistir_h1_gestao(t.get("id"), vela_h1, r_atual,
+                                 t.get("be_tocado"), stop_atual)
             log.info(
                 "[K12][GESTAO]\n%s\nSETUP=%s\nR=%.2f\nBE=%s\nH1_FECHADO=SIM\nSTOP_ATUAL=%.8g",
                 _linha(t["symbol"], direcao), familia, r_atual,
@@ -729,7 +1288,9 @@ def verificar_gestao_avancada() -> list:
 
         # ── 0. BE V58.1 (sempre ativo) — R>=BE_TRIGGER_R em H1 fechado ──
         if not t.get("be_tocado"):
-            ativar, r_be, motivo = avaliar_be(engine, symbol, direcao, entrada, stop_original, df=h1_df)
+            ativar, r_be, motivo = avaliar_be(engine, symbol, direcao, entrada,
+                                              stop_original, df=h1_df,
+                                              entrada_ts=t.get("entrada_ts"))
             if ativar:
                 atual = float(t.get("stop_trailing") or stop_original)
                 novo = round(aplicar_be_stop(atual, entrada, direcao), 8)
@@ -795,7 +1356,7 @@ def verificar_gestao_avancada() -> list:
 def relatorio_calibracao() -> str:
     """Relatório de calibração — análise por Score, EQ, Tier, Setup."""
     trades = _carregar()
-    fechados = [t for t in trades if t["resultado"] != "ABERTO"]
+    fechados = [t for t in trades if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
     if len(fechados) < 10:
         return f"Calibração: {len(fechados)}/50 trades fechados — coletando dados..."
 
@@ -882,7 +1443,7 @@ def relatorio_fase1() -> str:
     from gestao_trade import normalizar_setup
 
     trades    = _carregar()
-    fechados  = [t for t in trades if t["resultado"] != "ABERTO"]
+    fechados  = [t for t in trades if t["resultado"] not in RESULTADOS_NAO_FECHADOS]
     abertos   = [t for t in trades if t["resultado"] == "ABERTO"]
     sep = "━━━━━━━━━━━━━━━━━━━━"
 

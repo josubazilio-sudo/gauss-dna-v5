@@ -3,9 +3,11 @@ K12 APEX v1 — Camada de avaliação independente (SHADOW MODE).
 
 Não substitui k10_engine.py nem final_selector.py e não altera nenhum gate
 de aprovação existente. Roda em paralelo, em cima dos candidatos que JÁ
-passaram por todos os filtros duros do engine (SHORT bloqueado, BOS/CHoCH
-obrigatório, EQ >= 75, MODO_10_10) — herda essas proteções automaticamente
-por construção, sem precisar reimplementá-las.
+passaram por todos os filtros duros do engine (BOS/CHoCH obrigatório,
+EQ >= 75, MODO_10_10) — herda essas proteções automaticamente por
+construção, sem precisar reimplementá-las. SHORT não é bloqueado pelo
+engine (SHORT LIGADO 01/09); APEX só classifica apex_tipo para LONG
+(operacional APEX permanece long-only por construção deste módulo).
 
 Objetivo: achar o setup raro que combina estrutura + liquidez + timing +
 confirmação HTF + volume, e sinalizar no máximo 1 por ciclo.
@@ -19,8 +21,9 @@ RFC "K11 APEX — Reconstrução Controlada" (2026-08-20).
 # checava RR: nem o motor (k10_engine.py, so tinha piso) nem o Final
 # Selector (que TEM RR_MAX=3.0, mas roda so no fluxo LONG normal, depois
 # do ponto em que o APEX ja capturou aprovados_engine_full) protegiam
-# esse caminho.
+# esse caminho. Nao altera nenhum gate de aprovacao.
 from final_selector import CFG as _FS_CFG
+from final_emission_gate import calc_rr_real
 
 CFG = {
     "APEX_MIN_SCORE": 80,     # nota mínima 0-100 pra virar candidato APEX
@@ -79,10 +82,14 @@ def _score_htf(audit, confs):
 
 
 def _score_rvol(sinal):
+    """RVOL: contribuição limitada ao APEX score para evitar inflação.
+    Faixa preferencial: 0.70–3.50. Acima de 3.50: não bloqueia, mas
+    contribui no máximo como 3.50 (evita chasing)."""
     rvol = sinal.get("rvol", 0)
-    if rvol >= 2.0: return PESOS["rvol"], rvol
-    if rvol >= 1.5: return round(PESOS["rvol"] * 0.7), rvol
-    if rvol >= 1.0: return round(PESOS["rvol"] * 0.3), rvol
+    rvol_capped = min(rvol, 3.50)  # cap para evitar inflação
+    if rvol_capped >= 2.0: return PESOS["rvol"], rvol
+    if rvol_capped >= 1.5: return round(PESOS["rvol"] * 0.7), rvol
+    if rvol_capped >= 1.0: return round(PESOS["rvol"] * 0.3), rvol
     return 0, rvol
 
 
@@ -122,7 +129,9 @@ def avaliar_apex(sinal: dict) -> dict:
     apex_score = s_estrutura + s_liquidez + s_timing + s_htf + s_rvol + s_tendencia + s_momentum
 
     # Classificação — só 2 tipos possíveis, mutuamente exclusivos (secao 8 da RFC).
-    # SHORT nunca chega aqui pois o engine ja bloqueia SHORT antes da aprovacao.
+    # APEX é long-only por construção: apex_tipo só é atribuído para LONG.
+    # O engine NÃO bloqueia SHORT (SHORT LIGADO 01/09); SHORT aprovado pelo
+    # engine entra no funil normal K12 e nunca vira card APEX.
     eh_sweep   = any("Liquidez capturada" in c for c in confs)
     tend_forte = any("Tendência forte" in c for c in confs) or "Tendência Alta" in regime
     apex_tipo = None
@@ -134,13 +143,18 @@ def avaliar_apex(sinal: dict) -> dict:
 
     # Requisitos duros — nenhum componente isolado (nem RVOL alto, nem score
     # alto) pode "comprar" a ausência de um ingrediente essencial (secao 10).
-    rr_val = sinal.get("rr", 0)
+    # GATE OBRIGATÓRIO: EQ >= 75 para qualquer aprovação APEX.
+    # APEX >=85 = Premium SOMENTE se EQ >=75 (RFC configuração operacional).
+    rr_val = calc_rr_real(sinal)
+    eq_val = sinal.get("entry_quality", 0)
     requisitos = {
         "estrutura":     estrutura_ok,
         "rvol_minimo":   rvol_val >= CFG["APEX_RVOL_MIN"],
         "htf":           htf_ok,
         "tipo_definido": apex_tipo is not None,
-        "rr_valido":     _FS_CFG["RR_MIN"] <= rr_val <= _FS_CFG["RR_MAX"],
+        "rr_valido":     _FS_CFG["RR_MIN"] <= rr_val <= _FS_CFG["RR_MAX_OPERAVEL"],
+        "eq_minimo":     eq_val >= 75,
+        "liquidez_zona": bool(liquidez_ok or sinal.get("tem_zona_institucional") or sinal.get("sweep_ok")),
     }
     todos_requisitos_ok = all(requisitos.values())
     is_apex = todos_requisitos_ok and apex_score >= CFG["APEX_MIN_SCORE"]
@@ -154,6 +168,7 @@ def avaliar_apex(sinal: dict) -> dict:
         "Tendência/EMA":   "✅" if s_tendencia >= PESOS["tendencia"] * 0.6 else "❌",
         "Momentum (MACD)": "✅" if s_momentum > 0 else "❌",
         "RR":              f"{'✅' if requisitos['rr_valido'] else '❌'} ({rr_val:.2f})",
+        "EQ Mínimo":       f"{'✅' if eq >= 75 else '❌'} ({eq})",
     }
 
     if not todos_requisitos_ok:

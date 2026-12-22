@@ -1,7 +1,7 @@
 """
 K10/K12 Formatter — Cartão limpo: Entrada, TP1, Stop
 """
-from config import TP1_FRACAO_VOLUME
+from config import BE_TRIGGER_R, TP1_FRACAO_VOLUME
 
 def formatar_cartao(r: dict, bot_name: str = "K10") -> str:
     if not r.get("aprovado"):
@@ -72,6 +72,19 @@ def formatar_cartao(r: dict, bot_name: str = "K10") -> str:
     ) if soft_avisos else ""
 
     frac_tp1 = int(round(TP1_FRACAO_VOLUME * 100))
+
+    # MIMO V2 — timing do ponto de entrada (RFC_TIMING_CLASSIFICATION_MIMO_V2).
+    # Só EARLY/GOOD chegam ao card; os demais ficam em shadow/rejeitados.
+    _timing_cls = r.get("timing_class")
+    _timing_lbl = {"EARLY": "🟢 EARLY (entrada cedo)", "GOOD": "🟢 GOOD",
+                   "LATE": "🟡 LATE", "VERY_LATE": "🔴 VERY_LATE"}.get(_timing_cls)
+    _timing_ext = r.get("timing_detalhes", {}).get("extensao_atr")
+    timing_line = (
+        f"⏱ Timing: {_timing_lbl}"
+        + (f" | extensão {_timing_ext:.2f} ATR" if isinstance(_timing_ext, (int, float)) else "")
+        + "\n"
+    ) if _timing_lbl else ""
+
     return (
         f"🏆 {symbol}\n\n"
         f"{prioridade_line}"
@@ -79,6 +92,7 @@ def formatar_cartao(r: dict, bot_name: str = "K10") -> str:
         f"⭐ Score: {score} | {conv_map.get(tier,'MODERADA 🔶')}\n\n"
         f"{tier_q_line}"
         f"EQ: {r.get('entry_quality',0)}/100 | EMA21:{r.get('eq_detalhes',{}).get('ema21',0):+d} OB:{r.get('eq_detalhes',{}).get('ob_fvg',0):+d} MACD:{r.get('eq_detalhes',{}).get('timing',0):+d} RSI:{r.get('eq_detalhes',{}).get('rsi',0):+d} BOS:{r.get('eq_detalhes',{}).get('bos',0):+d}\n"
+        f"{timing_line}"
         f"{sep}\n\n"
         f"💰 Entrada: {entrada}\n"
         f"🎯 TP1: {tp1} (parcial {frac_tp1}%)\n"
@@ -101,56 +115,91 @@ def formatar_rejeicao(r: dict) -> str:
     return None
 
 
+def _fmt_preco(p) -> str:
+    """Precisão de exibição igual à do motor (k10_engine._prec): só formata
+    para exibição — os valores validados em validar_emissao são os reais."""
+    p = float(p)
+    if p >= 1:
+        casas = 2
+    elif p >= 0.01:
+        casas = 4
+    elif p >= 0.001:
+        casas = 6
+    else:
+        casas = 8
+    return f"{p:.{casas}f}"
+
+
+def corpo_operacional(r: dict) -> str:
+    """Corpo único do cartão operacional (RFC_K12_CARTAO_OPERACIONAL_V2),
+    compartilhado pelo cartão K12 e pelo APEX: níveis, RR do TP1/TP2,
+    risco % e USDT e tamanho da posição. Exige entrada/stop/tp1/tp2 e os
+    campos de dimensionamento — garantidos por validar_emissao antes da
+    emissão."""
+    entrada = float(r["entrada"])
+    stop = float(r["stop"])
+    tp1 = float(r["tp1"])
+    tp2 = float(r["tp2"])
+    risco = abs(entrada - stop)
+    rr1 = abs(tp1 - entrada) / risco
+    rr2 = abs(tp2 - entrada) / risco
+    direcao = str(r.get("direcao") or "").upper()
+
+    linhas = [
+        f"💰 ENTRADA: {_fmt_preco(entrada)}",
+        f"🛑 STOP: {_fmt_preco(stop)}",
+        f"🎯 TP1: {_fmt_preco(tp1)}",
+        f"🎯 TP2: {_fmt_preco(tp2)}",
+    ]
+    # O BE executa quando R >= BE_TRIGGER_R; só aparece quando o nível de
+    # ativação cabe antes do TP1 (caso contrário a linha seria enganosa).
+    if rr1 > BE_TRIGGER_R:
+        be_nivel = (
+            entrada + risco * BE_TRIGGER_R
+            if direcao == "LONG"
+            else entrada - risco * BE_TRIGGER_R
+        )
+        linhas.append(
+            f"⚡ BREAKEVEN: {_fmt_preco(be_nivel)} "
+            f"(ativa em R ≥ {BE_TRIGGER_R:g} → stop na entrada)"
+        )
+    linhas += [
+        f"⚖️ RR até TP1: {rr1:.2f}",
+        f"⚖️ RR até TP2: {rr2:.2f}",
+        f"⚠️ RISCO: {float(r['risco_pct_aplicado']):g}% ({float(r['risco_usdt']):.2f} USDT)",
+        f"📦 TAMANHO DA POSIÇÃO: {float(r['posicao']):.2f} USDT",
+        # RFC K12_LIVRE §5 — estado REAL da operação. Preenchido pelo runner
+        # APÓS o registo no tracker (REGISTRADO — ABERTO #id / NÃO REGISTRADO
+        # — motivo). Sem esse campo o sinal é apenas calculado — nunca
+        # apresentar risco previsto ou nível calculado como operação aberta.
+        f"📍 ESTADO REAL: {r.get('estado_operacao') or 'SINAL CALCULADO — ainda não registado'}",
+    ]
+    return "\n".join(linhas)
+
+
 def formatar_cartao_operavel(r: dict, avaliacao: dict) -> str:
-    """RFC modo-operavel 29/08 — formato de card do modulo final de
-    liberacao. So chamado quando avaliacao['operar'] e True (o caso
-    NAO OPERAR nao gera card de producao, so log — a RFC pede mostrar
-    'somente os 3 principais motivos', o que fica no log, nao no
-    Telegram, para nao gerar ruido de mensagens de sinais que nao saem)."""
-    symbol  = r["symbol"].replace("/USDT:USDT", "").replace("/USDT", "")
+    """RFC_K12_CARTAO_OPERACIONAL_V2 — cartao operacional unico do K12.
+
+    Somente o necessario para executar e administrar a operacao: níveis,
+    RR do TP1/TP2, risco % e USDT, tamanho da posição e decisão. Retorna
+    None quando o sinal não é operável — sinal bloqueado (ex.: cap de
+    exposição cheia) não gera nenhuma notificação, só log interno do
+    runner. A validação matemática (geometria/risco) acontece em
+    final_emission_gate.validar_emissao ANTES da chamada deste formatter."""
+    if not avaliacao or not avaliacao.get("operar"):
+        return None
+
+    symbol = r["symbol"].replace("/USDT:USDT", "").replace("/USDT", "")
     direcao = r["direcao"]
-    tf      = r.get("timeframe", "30m")
     dir_emoji = "🟢 LONG" if direcao == "LONG" else "🔴 SHORT"
-
-    classe = avaliacao["classificacao"]
-    classe_emoji = {"PREMIUM": "🔥 PREMIUM", "BOM": "🟢 BOM", "ACEITAVEL": "🟡 ACEITÁVEL"}.get(classe, classe)
-
-    est = avaliacao["estrutura"]
-    ctx = avaliacao["contexto"]
-    ok = lambda b: "✅" if b else "⚠️"
-
-    sep = "━━━━━━━━━━━━━━━━━━━━"
+    uid = r.get("sinal_uid")
+    uid_line = f"ID: {uid}\n" if uid else ""
     return (
         f"🏆 {symbol}\n\n"
         f"🔥 K12 OPERÁVEL\n\n"
-        f"{dir_emoji} | {tf}\n"
-        f"⭐ {classe_emoji}\n\n"
-        f"Score: {r.get('score')}\n"
-        f"EQ: {r.get('entry_quality')}\n"
-        f"RVOL: {r.get('rvol', 0):.2f}\n"
-        f"RR: {r.get('rr', 0):.2f}\n\n"
-        f"{sep}\n\n"
-        f"🧠 ESTRUTURA\n"
-        f"BOS/CHoCH: {ok(est['bos_choch'])}\n"
-        f"Liquidez: {ok(est['liquidez'])}\n"
-        f"Pullback/reteste: {ok(est['pullback'])}\n"
-        f"Zona institucional: {ok(est['zona_institucional'])}\n\n"
-        f"📊 CONTEXTO\n"
-        f"H1/H4: {ok(ctx['htf_alinhado'])}\n"
-        f"EMA: {ok(ctx['ema_ok'])}\n"
-        f"MACD: {ok(ctx['macd_ok'])}\n"
-        f"Volume: {ok(ctx['volume_ok'])}\n\n"
-        f"{sep}\n\n"
-        f"💰 Entrada: {r.get('entrada')}\n"
-        f"🎯 TP1: {r.get('tp1')}\n"
-        f"🎯 TP2: {r.get('tp2')}\n"
-        f"⚡ BE: {r.get('be')}\n"
-        f"🛑 Stop: {r.get('stop')}\n\n"
-        f"⚖️ RR: {r.get('rr', 0):.2f}\n\n"
-        f"💵 Banca: {r.get('capital')} USDT\n"
-        f"⚠️ Risco: {avaliacao['risco_usdt_final']} USDT ({avaliacao['risco_pct_final']:.2f}%)\n"
-        f"📦 Posição: {avaliacao['posicao_final']} USDT\n\n"
-        f"{sep}\n\n"
-        f"🟢 DECISÃO: OPERAR\n\n"
+        f"{uid_line}"
+        f"{dir_emoji} | {r.get('timeframe', '30m')}\n\n"
+        f"{corpo_operacional(r)}\n\n"
+        f"✅ DECISÃO: OPERÁVEL\n\n"
         f"K12"
     )

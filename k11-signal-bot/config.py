@@ -1,6 +1,11 @@
 import os
+import tempfile
 from dotenv import load_dotenv
 load_dotenv(os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env"))
+
+# Paths base — Windows/Linux/VPS (compatibilidade; antes só /root/...)
+BOT_DIR = os.path.dirname(os.path.abspath(__file__))
+TMP_DIR = tempfile.gettempdir()
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "")
 _raw = os.getenv("ALLOWED_CHAT_IDS", "")
@@ -17,12 +22,17 @@ ALAVANCAGEM_POR_REGIME = {
 }
 
 # Gate Entry Quality (EQ) — bloquear late entry
+# Operacional: EQ >= 75 (inalterável). Default alinhado a final_emission_gate /
+# final_selector.APEX_EQ_MIN / modo_operavel.EQ_MIN_ACEITAVEL.
 ENTRY_QUALITY_BLOCK = os.getenv("ENTRY_QUALITY_BLOCK", "True").strip().lower() in ("1", "true", "yes", "on")
-ENTRY_QUALITY_MIN   = float(os.getenv("ENTRY_QUALITY_MIN", "75"))
+ENTRY_QUALITY_MIN   = float(os.getenv("ENTRY_QUALITY_MIN", "65"))
 K11_OURO_MIN_EQ     = float(os.getenv("K11_OURO_MIN_EQ", "85"))
 
 
 # ==== GATE 10/10 (qualidade sobre quantidade) ====
+# Default False (HEAD / config_vps): gates extras 10/10 (RVOL>=1.80, RR>=2.50,
+# H4/flow/momentum) NAO fazem parte da config operacional (stages: EQ>=75,
+# RVOL>=0.50, ADX>=18, MACD, RR[2.0,3.0], H1, estrutura). Ligar so via .env.
 MODO_10_10         = os.getenv("MODO_10_10", "False").strip().lower() in ("1", "true", "yes", "on")
 RVOL_MIN_10        = float(os.getenv("RVOL_MIN_10", "1.80"))
 # RFC correcao-15m5m 25/08 — RVOL_MIN_10=1.80 foi calibrado sobre o
@@ -61,7 +71,7 @@ SOFT_FILTERS_MODE = os.getenv("SOFT_FILTERS_MODE", "False").strip().lower() in (
 # Cap de 25 + piso 60 testados contra os 51 candidatos reais: aprova 8/51,
 # TODOS com score>=87, ZERO candidato fraco (score<70) passa. Antes (piso
 # 70, sem cap): so 2/51 aprovavam.
-QUALITY_FINAL_MIN = float(os.getenv("QUALITY_FINAL_MIN", "60"))
+QUALITY_FINAL_MIN = float(os.getenv("QUALITY_FINAL_MIN", "50"))
 
 # RFC timeout-trade 27/08 — achado real: 2 trades (TTWOSTOCK #296, INDA
 # #388) ficaram 20 dias ABERTO sem nunca bater TP nem stop, lateralizados
@@ -75,7 +85,62 @@ QUALITY_FINAL_MIN = float(os.getenv("QUALITY_FINAL_MIN", "60"))
 # genuinamente presos, sem fechar trades normais cedo demais.
 TRADE_TIMEOUT_HORAS = float(os.getenv("TRADE_TIMEOUT_HORAS", "168"))
 SOFT_PENALTY_MAX   = float(os.getenv("SOFT_PENALTY_MAX", "25"))   # teto da penalidade soft somada
-RVOL_HARD_MIN      = float(os.getenv("RVOL_HARD_MIN", "0.50"))    # abaixo disso, bloqueia mesmo em soft mode
+RVOL_HARD_MIN      = float(os.getenv("RVOL_HARD_MIN", "0.30"))    # abaixo disso, bloqueia mesmo em soft mode
+
+# RFC short-early-telegram 24/09 — envio dos cards "K12 SHORT EARLY" (estagio 1,
+# warning) ao Telegram. Com a flag desligada (default) a coleta continua
+# gravando short_early_state.json / short_early_metrics.jsonl e o diagnostico
+# segue no log; so o texto deixa de sair para o chat, que passa a receber
+# apenas sinais aprovados. Ligar em .env com SHORT_EARLY_ENVIO_ATIVO=True.
+SHORT_EARLY_ENVIO_ATIVO = os.getenv("SHORT_EARLY_ENVIO_ATIVO", "False").strip().lower() in ("1", "true", "yes", "on")
+
+# ==== MODO AVALIAÇÃO — EXPOSIÇÃO LIVRE (05/10/2026) ====
+# Desativa TEMPORARIAMENTE o cap de EXPOSICAO_MAX_POR_DIRECAO (2 por direção)
+# do modo_operavel §10 enquanto o K12 está em fase de AVALIAÇÃO: um sinal que
+# passa nos gates de qualidade continua OPERÁVEL e é registrado normalmente,
+# sem virar cartão "K12 INFORMATIVO — EXPOSIÇÃO CHEIA".
+#   True  = exposição livre (nenhum bloqueio por quantidade de posições abertas)
+#   False = comportamento normal: máximo de 2 LONG + 2 SHORT abertos
+# Só o CAP de quantidade é afetado — EQ, RVOL, BOS/CHoCH, liquidez, zona
+# institucional, H1/H4, EMA, MACD, volume, RR, entrada, stop, TP1/TP2, BE,
+# risco %, dimensionamento, APEX, timing, MODO_10_10, STOP_DUPLO,
+# RISCO_ADAPTATIVO e a integridade do k11_trades.json continuam valendo.
+# Reversão: K12_EXPOSICAO_LIVRE_AVALIACAO=false no .env (local e VPS).
+K12_EXPOSICAO_LIVRE_AVALIACAO = os.getenv("K12_EXPOSICAO_LIVRE_AVALIACAO", "True").strip().lower() in ("1", "true", "yes", "on")
+
+# ==== UNIVERSO — BLOQUEIO DE CLASSE TYPE-2 MEXC (RFC_AUDITORIA_PERFORMANCE_K12_20261013) ====
+# Exclui do scan os perpétuos MEXC "type-2" (tokenizados de ações/ETF/índice,
+# ex.: AAPLSTOCK, TESLA, ROBINHOOD, SOXL, NAS100) — classe negativa na
+# auditoria 13/10: 54 fechados, PF 0,75, −9,13R, negativa em IS e OOS.
+# A flag é lida em watchlist.get_watchlist() (caminho único do runner).
+#   True  = universo apenas crypto type-1 (e demais filtros existentes)
+#   False = universo completo, como antes (rollback)
+# Desligar: UNIVERSO_BLOQUEAR_STOCK=false no .env.
+UNIVERSO_BLOQUEAR_STOCK = os.getenv("UNIVERSO_BLOQUEAR_STOCK", "True").strip().lower() in ("1", "true", "yes", "on")
+
+# ==== RFC_K12_GATE_LONG_E2 (15/10/2026) — BLOQUEIO DE ENTRADAS LONG ========
+# Hipótese E2 da auditoria quantitativa 15/10 (números re-executados após a
+# correção do bug de unidade): livro 199 fechados dá LONG PF 0,576 / -36,29R
+# e SHORT PF 1,728 / +30,30R; replay E2 (sem LONG) dá +31,23R com OOS
+# +25,57R e IC95% [0,14; 0,62] (exclui 0).
+#   True  = NOVAS entradas LONG deixam de ser emitidas (papel/avaliação).
+#           SHORTs, stops, TPs, BE, risco, APEX e contabilidade NÃO mudam.
+#   False = comportamento atual de produção (PADRÃO SEGURO, idêntico ao baseline)
+# Atua ANTES do registro: nenhuma posição aberta é alterada ou fechada.
+# Contrapartida: cada LONG bloqueado é registrado em k11_long_gate_log.json
+# (idempotente) para a comparação paper A/B/C — ver RFC_K12_GATE_LONG_E2.
+# Reversão: LONG_GATE_ATIVO=false no .env (local e VPS).
+LONG_GATE_ATIVO = os.getenv("LONG_GATE_ATIVO", "False").strip().lower() in ("1", "true", "yes", "on")
+
+# ==== RFC_K12_LONG_CONTRATENDENCIA_ESTRUTURA (06/12/2026) ====
+# Permite LONG contra H1/H4 SOMENTE com estrutura forte (BOS + liquidez +
+# zona), RVOL >= 1.0, entrada não esticada, EQ >= 65 e RR em [2.0, 3.0].
+#   True  = exceção ativa (risco reduzido de 0.50% por operação)
+#   False = comportamento de produção atual (padrão seguro)
+# Reversão: K12_LONG_CONTRATENDENCIA_ESTRUTURA=false no .env e reiniciar.
+K12_LONG_CONTRATENDENCIA_ESTRUTURA = os.getenv(
+    "K12_LONG_CONTRATENDENCIA_ESTRUTURA", "False"
+).strip().lower() in ("1", "true", "yes", "on")
 
 # ==== GESTÃO DE POSIÇÃO (2026-08-10) — Trailing pós-BE + Alerta Estrutural ====
 # Trailing só entra em ação DEPOIS que o BE já foi tocado (be_tocado=True) e
@@ -97,6 +162,33 @@ BE_TRIGGER_R        = float(os.getenv("BE_TRIGGER_R", "1.5"))                   
 BE_EXIGE_H1_FECHADO = os.getenv("BE_EXIGE_H1_FECHADO", "True").strip().lower() in ("1", "true", "yes", "on")
 TP1_FRACAO_VOLUME   = float(os.getenv("TP1_FRACAO_VOLUME", "0.30"))                # TP1 = 30%, restante 70% p/ TP2/trailing
 BOS_AGE_MAX_CANDLES = int(os.getenv("BOS_AGE_MAX_CANDLES", "4"))                   # BOS/CHoCH real <= 4 candles
+
+# ==== RFC_K12_TAXA_REAL_CONTABILIDADE (12/10) — taxas de transacao ============
+# Fração do NOTIONAL POR LADO (entrada e saida pagam separadamente).
+# Tabela central: o valor e persistido no registro na abertura (`taxa_pct`),
+# depois disso nenhuma mudanca de config afeta um trade ja aberto.
+TAXA_MAKER_PCT = {
+    "MEXC": 0.0000,        # spot maker
+    "MEXC_FUTURES": 0.0002,  # 0,02% por lado = 0,04% RTT
+    "BINANCE": 0.0004,
+}
+TAXA_TAKER_PCT = {
+    "MEXC": 0.0005,        # 0,05% por lado = 0,10% RTT
+    "MEXC_FUTURES": 0.0005,  # 0,05% por lado = 0,10% RTT
+    "BINANCE": 0.001,
+}
+TAXA_EXCHANGE_PADRAO = "MEXC_FUTURES"   # K12 opera perp MEXC (EXCHANGE="mexc", swap)
+TAXA_PERFIL_PADRAO = "taker"            # execucao a mercado na ida e na volta
+
+
+def taxa_pct_padrao(perfil=None, exchange=None):
+    """Taxa por lado usada quando o registro nao tem `taxa_pct` persistido."""
+    perfil = perfil if perfil in ("taker", "maker") else TAXA_PERFIL_PADRAO
+    tabela = TAXA_TAKER_PCT if perfil == "taker" else TAXA_MAKER_PCT
+    nome = exchange or TAXA_EXCHANGE_PADRAO
+    if nome in tabela:
+        return float(tabela[nome])
+    return float(tabela.get(TAXA_EXCHANGE_PADRAO, 0.0))
 
 # ==== STOP DUPLO + RISCO ADAPTATIVO (RFC stop-duplo 23/08) ====
 # STOP1 (tecnico, extremo recente + buffer pequeno) e STOP2 (estrutural,

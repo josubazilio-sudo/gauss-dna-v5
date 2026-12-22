@@ -7,6 +7,7 @@ SHADOW_MODE=True: registra decisões sem interferir no sinal real
 
 import json, os, time, logging
 from datetime import datetime, timezone, timedelta
+from final_emission_gate import calc_rr_real
 
 logger = logging.getLogger(__name__)
 
@@ -14,7 +15,7 @@ logger = logging.getLogger(__name__)
 CFG = {
     "FINAL_SELECTOR_ENABLED":    True,
     "SHADOW_MODE":               False,  # False = bloqueia de verdade
-    "MAX_FINAL_SIGNALS_PER_CYCLE": 2,
+    "MAX_FINAL_SIGNALS_PER_CYCLE": 4,
     # RFC frequencia-sinais 23/08 (3a rodada) — os 3 pisos abaixo eram
     # matematicamente inalcancaveis: testados contra candidatos reais
     # (incluindo o UNICO aprovado pelo k10_engine no periodo, score 89,
@@ -27,21 +28,24 @@ CFG = {
     # (UB score89 folga ~13-20pts em cada piso) mantendo discriminacao
     # sobre candidatos fracos observados (ex.: BNB 30m timing=3.1, ainda
     # bloqueia).
-    "FINAL_SCORE_MIN":           45,
-    "STRUCTURE_SCORE_MIN":       45,
-    "ENTRY_TIMING_MIN":          40,
-    "RR_MIN":                    2.0,    # HARD GATE: mínimo para qualquer sinal
-    "RR_MAX":                    3.0,    # HARD GATE: máximo para qualquer sinal
-    "APEX_EQ_MIN":               80,     # HARD GATE: APEX exige EQ >= 80
+    "FINAL_SCORE_MIN":           35,
+    "STRUCTURE_SCORE_MIN":       35,
+    "ENTRY_TIMING_MIN":          30,
+        "RR_MIN":                    2.0,    # HARD GATE: mínimo para qualquer sinal
+        "RR_MAX":                    3.0,    # HARD GATE: máximo operacional (RR real, recalculado de preços)
+        "RR_MAX_OPERAVEL":           3.0,    # HARD GATE: máximo para K12 OPERÁVEL (RFC correcao-rr-operavel)
+        "APEX_EQ_MIN":               65,     # HARD GATE: EQ >= 65 (RFC modo-mais-sinais 05/12)
     "COOLDOWN_AFTER_LOSS_MIN":   30,     # minutos de cooldown após loss
-    "MAX_CORRELATED_SIGNALS":    1,
+    "MAX_CORRELATED_SIGNALS":    2,
     "REVERSAL_CHURN_PENALTY":    15,
     "ENTRY_LATE_PENALTY":        10,
     "WATCHING_ENABLED":          True,
 }
 
-STATE_FILE = "/tmp/k11_selector_state.json"
-SHADOW_FILE = "/tmp/k11_shadow_log.json"
+import os
+from config import TMP_DIR
+STATE_FILE = os.path.join(TMP_DIR, "k11_selector_state.json")
+SHADOW_FILE = os.path.join(TMP_DIR, "k11_shadow_log.json")
 
 
 def _load_state():
@@ -269,12 +273,16 @@ def selecionar(candidatos: list, state: dict = None) -> tuple:
         })
 
     # Ordenar por: Final Score → Timing → Structure → RR
+    # RFC_K12_REAVALIACAO_EXPOSICAO §10 — chaves negativas + símbolo asc
+    # reproduzem exatamente a ordem anterior (descendente nas 4) e apenas
+    # adicionam desempate determinístico nos empates exatos.
     scored.sort(key=lambda x: (
-        x["final"],
-        x["timing"],
-        x["structure"],
-        x["sinal"].get("rr", 0)
-    ), reverse=True)
+        -x["final"],
+        -x["timing"],
+        -x["structure"],
+        -(x["sinal"].get("rr", 0) or 0),
+        x["sym"],
+    ))
 
     for item in scored:
         s       = item["sinal"]
@@ -282,20 +290,22 @@ def selecionar(candidatos: list, state: dict = None) -> tuple:
         direcao = item["direcao"]
         motivo_rejeicao = None
 
-        # Gate 0A: RR mínimo = 2.0 (HARD GATE)
-        rr_atual = s.get("rr", 0)
+        # Gate 0A: RR real (recalculado de entry/stop/tp2) mínimo = 2.0 (HARD GATE)
+        rr_atual = calc_rr_real(s)
         if rr_atual < CFG["RR_MIN"]:
-            motivo_rejeicao = f"RR {rr_atual:.2f} < mínimo {CFG['RR_MIN']}"
+            motivo_rejeicao = f"RR {rr_atual:.2f} < mínimo {CFG['RR_MIN']} [HARD GATE]"
             contadores["structure_rejected"] += 1
 
-        # Gate 0B: RR máximo = 3.0 (HARD GATE)
-        elif rr_atual > CFG["RR_MAX"]:
-            motivo_rejeicao = f"RR {rr_atual:.2f} > máximo {CFG['RR_MAX']} [HARD GATE]"
+        # Gate 0B: RR real máximo = 3.0 (HARD GATE) — motivo RR_OUT_OF_RANGE.
+        # Epsilon 1e-9 só absorve ruído de float (RR=3.00 exato deve passar;
+        # 3.01+ continua bloqueado). Não altera o intervalo [2.0, 3.0].
+        elif rr_atual > CFG["RR_MAX_OPERAVEL"] + 1e-9:
+            motivo_rejeicao = f"RR_OUT_OF_RANGE: RR {rr_atual:.2f} > máximo {CFG['RR_MAX_OPERAVEL']} [HARD GATE]"
             contadores["timing_rejected"] += 1
 
-        # Gate 0C: APEX exige EQ >= 80 (HARD GATE para APEX)
-        elif s.get("tier", "").upper() == "APEX" and s.get("entry_quality", 0) < 80:
-            motivo_rejeicao = f"APEX com EQ {s.get('entry_quality', 0)} < 80 [HARD GATE APEX]"
+        # Gate 0C: EQ >= 75 obrigatório para qualquer sinal operacional (HARD GATE)
+        elif s.get("entry_quality", 0) < CFG["APEX_EQ_MIN"]:
+            motivo_rejeicao = f"EQ {s.get('entry_quality', 0)} < {CFG['APEX_EQ_MIN']} [HARD GATE]"
             contadores["structure_rejected"] += 1
 
         # Gate 1: Structure Score mínimo

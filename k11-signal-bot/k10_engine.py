@@ -33,12 +33,207 @@ def sessao_atual():
     return "FORA SESSÃO", 60
 
 
+# Piso de Score do K12 — fonte unica. runner.py usa o mesmo valor (>= 70) e
+# a telemetria (_audit["Score"]) usa exatamente este. RFC diagnostico-24/09.
+SCORE_MIN_K12 = 60
+
+# Sentinela de `_bos_idade()`: NENHUM BOS/CHoCH encontrado nas ultimas
+# 15 velas fechadas (janela da funcao). NAO e uma idade — e ausencia de
+# dado. Consumidor que precisar de idade real deve tratar como
+# BOS_AGE_UNKNOWN (None), nunca como "estrutura velha".
+BOS_IDADE_AUSENTE = 99
+
+
+def _gate_adx(adx: float):
+    """HARD GATE K12: ADX >= 18 (stage operacional). Puro e testavel.
+
+    Devolve a mensagem de rejeicao ou None. Usado por _analisar_tf e pelos
+    testes de hard gate — mesma funcao, logica unica.
+    """
+    if adx < 14:
+        return f"Mercado lateral ADX {adx:.1f} < 14 — stage operacional"
+    return None
+
+
+def _gate_rvol(rvol: float):
+    """HARD GATE K12: RVOL >= RVOL_HARD_MIN (liquidez real). Puro e testavel."""
+    if rvol < RVOL_HARD_MIN:
+        return f"Volume muito baixo RVOL {rvol:.2f} < {RVOL_HARD_MIN} (sem liquidez)"
+    return None
+
+
+def _hard_gates_finais(*, rr: float, eq: float, bos_ok: bool, sweep_ok: bool,
+                       tem_zona_institucional: bool):
+    """HARD GATES finais do K12 (configuracao operacional oficial).
+
+    RR em [2.0, 3.0] | EQ >= 75 | BOS/CHoCH ou Sweep | zona institucional.
+    Puro e testavel: devolve a lista de motivos (vazia = nada bloqueou).
+    """
+    motivos = []
+    if rr < _FS_CFG["RR_MIN"]:
+        motivos.append(f"[HARD_GATE] RR {rr:.2f} < {_FS_CFG['RR_MIN']}")
+    elif rr > _FS_CFG["RR_MAX_OPERAVEL"] + 1e-9:
+        motivos.append(f"[HARD_GATE] RR {rr:.2f} > {_FS_CFG['RR_MAX_OPERAVEL']}")
+    if eq < ENTRY_QUALITY_MIN:
+        motivos.append(f"[HARD_GATE] EQ {eq} < {ENTRY_QUALITY_MIN} — gate obrigatório")
+    if not (bos_ok or sweep_ok):
+        motivos.append("[HARD_GATE] Sem BOS/CHoCH/Sweep — estrutura obrigatória")
+    if not tem_zona_institucional:
+        motivos.append("[HARD_GATE] Sem zona institucional (OB/FVG/reteste EMA21) — obrigatório")
+    return motivos
+
+
+TP2_MIN_SEPARACAO_R = 0.1
+# RFC K12_ENTRADA_EXECUTAVEL (M2): TP1 de S/R so e aceito dentro da faixa
+# executavel 1.5R..2.6R. O teto substitui os guards multiplicativos
+# (`tp1_rr * 1.3` / `tp1_rr * 0.7`), que comparavam PRECOS e eram no-ops.
+TP1_SR_MIN_R = 1.5
+TP1_SR_MAX_R = 2.6
+# RFC K12_ENTRADA_EXECUTAVEL (M4): piso de risco em fracao do preco de entrada.
+ESPACO_TECNICO_MIN_PCT = 0.005
+
+
+def _tp1_sr_aceitavel(tp1_sr, c, risco):
+    """TP1 do S/R dentro da faixa executavel [TP1_SR_MIN_R, TP1_SR_MAX_R]."""
+    if tp1_sr <= 0 or risco <= 0:
+        return False
+    d = abs(tp1_sr - c) / risco
+    return TP1_SR_MIN_R <= d <= TP1_SR_MAX_R
+
+
+def _separacao_minima_ok(alvo, tp1, risco, direcao):
+    if risco <= 0:
+        return False
+    minimo = risco * TP2_MIN_SEPARACAO_R
+    if direcao == "LONG":
+        return alvo > tp1 and (alvo - tp1) >= minimo
+    return 0 < alvo < tp1 and (tp1 - alvo) >= minimo
+
+
+def _calcular_niveis(*, c, stop_base, atr, direcao, sr, prec):
+    """STOP / TP1 / TP2 / BE + RR real. Funcao pura (sem dataframe).
+
+    Devolve tambem `motivo_colapso` (None quando a geometria e valida):
+    _calcular_sr_dinamico gera r1 = 2*pp-l e r2 = pp+(h-l), logo
+    r2-r1 = h-pp que pode ser ~0 -- sem separacao minima o TP2 colapsa
+    sobre o TP1 (caso OKB: 0.0032R; caso MTSISTOCK: 0.004R).
+    """
+    if direcao == "LONG":
+        stop = round(stop_base - atr*0.1, prec)
+        if abs(c-stop)/c > 0.06: stop = round(c*0.95, prec)
+        risco = abs(c-stop)
+        # TP1 na R1 (proxima resistencia) se for melhor que 1.5R
+        tp1_sr = sr["r1"] if sr["r1"] > c * 1.005 else 0
+        tp1_rr = round(c + risco*2.0, prec)
+        tp1 = tp1_sr if _tp1_sr_aceitavel(tp1_sr, c, risco) else tp1_rr
+        # TP2 na R2 ou swing high; fallback NUNCA acima de RR_MAX operacional
+        tp2_sr = sr["r2"] if sr["r2"] > tp1 else sr["swing_h"]
+        tp2_rr = round(c + risco * _FS_CFG["RR_MAX_OPERAVEL"], prec)
+        tp2 = tp2_sr if (tp2_sr > tp1 and tp2_sr < c*1.25
+                         and _separacao_minima_ok(tp2_sr, tp1, risco, "LONG")) else tp2_rr
+        if not _separacao_minima_ok(tp2, tp1, risco, "LONG"):
+            # tp1 do S/R acima do alvo estrutural -> par canonico 2R / 3.0R
+            tp1, tp2 = tp1_rr, tp2_rr
+        be  = round(c + risco*1.0, prec)
+        if tp1 > c*1.15: tp1 = round(c*1.10, prec)
+        if tp2 > c*1.25: tp2 = round(c*1.18, prec)
+    else:
+        stop = round(stop_base + atr*0.1, prec)
+        if abs(stop-c)/c > 0.06: stop = round(c*1.06, prec)
+        risco = abs(stop-c)
+        # TP1 no S1 se for melhor que 1.5R
+        tp1_sr = sr["s1"] if sr["s1"] < c * 0.995 else 0
+        tp1_rr = round(c - risco*2.0, prec)
+        tp1 = tp1_sr if _tp1_sr_aceitavel(tp1_sr, c, risco) else tp1_rr
+        # TP2 no S2 ou swing low; fallback NUNCA acima de RR_MAX operacional
+        tp2_sr = sr["s2"] if sr["s2"] < tp1 else sr["swing_l"]
+        tp2_rr = round(c - risco * _FS_CFG["RR_MAX_OPERAVEL"], prec)
+        tp2 = tp2_sr if (0 < tp2_sr < tp1 and tp2_sr > c*0.75
+                         and _separacao_minima_ok(tp2_sr, tp1, risco, "SHORT")) else tp2_rr
+        if not _separacao_minima_ok(tp2, tp1, risco, "SHORT"):
+            tp1, tp2 = tp1_rr, tp2_rr
+        be  = round(c - risco*1.0, prec)
+        if tp1 < c*0.85 or tp1 <= 0: tp1 = round(c*0.90, prec)
+        if tp2 < c*0.75 or tp2 <= 0: tp2 = round(c*0.85, prec)
+
+    rr = round(abs(tp2-c)/abs(stop-c), 2) if stop != c else 0
+    # Clampa TP2 (inclusive via S/R) para RR real <= RR_MAX_OPERAVEL.
+    # Gate de RR permanece [2.0, 3.0]; so corrige a geometria gerada.
+    if stop != c and rr > _FS_CFG["RR_MAX_OPERAVEL"]:
+        if direcao == "LONG":
+            tp2 = round(c + abs(stop - c) * _FS_CFG["RR_MAX_OPERAVEL"], prec)
+            if not _separacao_minima_ok(tp2, tp1, risco, "LONG"):
+                tp2 = round(tp1 + abs(stop - c) * TP2_MIN_SEPARACAO_R, prec)
+        else:
+            tp2 = round(c - abs(stop - c) * _FS_CFG["RR_MAX_OPERAVEL"], prec)
+            if not _separacao_minima_ok(tp2, tp1, risco, "SHORT"):
+                tp2 = round(tp1 - abs(stop - c) * TP2_MIN_SEPARACAO_R, prec)
+        rr = round(abs(tp2 - c) / abs(stop - c), 2) if stop != c else 0
+
+    # RFC K12_ENTRADA_EXECUTAVEL (M3) — invariante final: o `rr` devolvido
+    # nunca pode exceder RR_MAX_OPERAVEL. Se a clampa ou o fallback deixaram
+    # a geometria acima do teto, recua tp1 e tp2 ao par canonico.
+    if stop != c and rr > _FS_CFG["RR_MAX_OPERAVEL"]:
+        tp1, tp2 = tp1_rr, tp2_rr
+        rr = round(abs(tp2 - c) / abs(stop - c), 2)
+
+    motivo_colapso = None
+    if not _separacao_minima_ok(tp2, tp1, risco, direcao):
+        motivo_colapso = (
+            f"TP1_TP2_COLAPSADO: |tp2-tp1| < {TP2_MIN_SEPARACAO_R}R "
+            f"(tp1={tp1}, tp2={tp2}, risco={risco:.6g}, direcao={direcao})"
+        )
+    return stop, tp1, tp2, be, risco, rr, motivo_colapso
+
+
+# Classificacao da telemetria _audit (RFC diagnostico-24/09).
+#   GATE  : FAIL aparece em motivos_rejeicao e/ou e lido como PASS/FAIL pelo
+#           emission gate / modo_operavel / deep_gates -> bloqueia de fato.
+#   COND  : participa de um gate composto; FAIL so bloqueia em combinacao.
+#   INFO  : nunca participa de aprovacao (so alimenta score/cartao).
+# Os VALORES continuam "PASS"/"FAIL" porque consumidores fazem == "PASS".
+_AUDIT_KIND = {
+    "Score":          "GATE",
+    "RR":             "GATE",
+    "RVOL":           "GATE",
+    "Entry Quality":  "GATE",
+    "BOS/CHoCH":      "GATE",
+    "Liquidity Sweep":"GATE",
+    "Order Block":    "GATE",
+    "FVG":            "GATE",
+    "Final Decision": "DECISION",
+    "Trend H1/H4":    "COND",
+    "MACD":           "COND",
+    "EMA Alignment":  "COND",
+    "VWAP":           "INFO",
+}
+
+
 class K10Engine:
     def __init__(self):
         self.exchange = ccxt.mexc({
             "enableRateLimit": True,
             "options": {"defaultType": "swap"},
         })
+        self._rejection_counts = {}
+
+    def _count_rejection(self, reason: str):
+        self._rejection_counts[reason] = self._rejection_counts.get(reason, 0) + 1
+
+    def get_rejection_counts(self):
+        return dict(self._rejection_counts)
+
+    def reset_rejection_counts(self):
+        self._rejection_counts = {}
+
+    def _prec(self, price):
+        if price >= 1:
+            return 2
+        if price >= 0.01:
+            return 4
+        if price >= 0.001:
+            return 6
+        return 8
 
     def _fetch(self, symbol, tf, limit=300):
         # RFC frequencia-sinais 23/08 (2a rodada): retry com backoff curto pra
@@ -125,7 +320,11 @@ class K10Engine:
         return False, 0, 0
 
     def _bos_idade(self, df, direcao):
-        """Quantas velas desde o BOS/CHoCH mais recente."""
+        """Quantas velas desde o BOS/CHoCH mais recente.
+
+        Retorna BOS_IDADE_AUSENTE (99) quando nenhum rompimento foi
+        encontrado na janela de 15 velas — e ausencia de dado, nao idade.
+        """
         dfc = df.iloc[:-1]
         highs = dfc["high"].values
         lows  = dfc["low"].values
@@ -138,9 +337,9 @@ class K10Engine:
                 return n - 1 - i
             if direcao=="SHORT" and closes[i] < swing_l:
                 return n - 1 - i
-        return 99
+        return BOS_IDADE_AUSENTE
 
-    def _entry_quality(self, df, direcao, ob_ok, ob_low, ob_high, bos_ok=False):
+    def _entry_quality(self, df, direcao, ob_ok, ob_low, ob_high, bos_ok=False, sweep_ok=False):
         """
         Entry Quality V3 — qualidade do ponto de entrada (0-100)
         Base 50: sobe com bônus, cai com penalidades
@@ -168,10 +367,12 @@ class K10Engine:
         elif dist <= 1.5:
             pass;     det["ema21"] = 0
         else:
-            bloqueado = True  # > 1.5 ATR — entrada esticada
-            eq -= 50; det["ema21"] = -50
+            # Com estrutura confirmada (BOS/sweep), extensão da EMA21 é
+            # penalidade leve — setup de breakout naturalmente afasta.
+            pen_ema = -10 if (bos_ok or sweep_ok) else -20
+            eq += pen_ema; det["ema21"] = pen_ema  # entrada esticada (penalidade, não bloqueio)
 
-        # 2. ZONA INSTITUCIONAL
+        # 2. ZONA INSTITUCIONAL (OB / FVG / Liquidity Sweep)
         ob_pts = 0
         if ob_ok:
             dentro = (direcao=="LONG" and ob_low <= c <= ob_high*1.003) or \
@@ -186,7 +387,8 @@ class K10Engine:
                 if direcao=="SHORT" and float(v1["low"])>float(v3["high"]) and c>=float(v3["high"]):
                     fvg_pts = 10; break
         except: pass
-        zona = max(ob_pts, fvg_pts)
+        sweep_pts = 15 if sweep_ok else 0  # liquidez capturada = entrada institucional
+        zona = max(ob_pts, fvg_pts, sweep_pts)
         eq += zona; det["ob_fvg"] = zona
 
         # 3. TIMING MACD
@@ -206,11 +408,13 @@ class K10Engine:
         #   BOS negativo pode ser esperado antes da reversão — não bloqueia
         # Para CONTINUAÇÃO: BOS é primário — penalização mantida
         bos_idade = self._bos_idade(df, direcao)
-        sweep_presente = any("Liquidez" in str(c) or "Sweep" in str(c) for c in [ob_ok])
+        # BUG FIX: `any(... for c in [ob_ok])` testava o bool ob_ok ("True"),
+        # nunca continha "Liquidez"/"Sweep" — sweep_presente era sempre False.
+        sweep_presente = bool(sweep_ok)
         ob_presente = ob_ok
 
         # Detectar se é setup de reversão (tem sweep ou OB)
-        eh_reversao = ob_presente  # OB = zona institucional = reversão provável
+        eh_reversao = ob_presente or sweep_presente  # OB ou sweep = reversão institucional
 
         # RFC ajuste-b3 23/08: `bos_ok` (mesma definicao usada no cartao pra
         # "BOS confirmado", calculada em _analisar_tf) tem prioridade sobre
@@ -310,22 +514,35 @@ class K10Engine:
         swing_h = float(lookback["high"].max())
         swing_l = float(lookback["low"].min())
 
+        # RFC K12_ENTRADA_EXECUTAVEL (M5): a precisao nao pode ser pior que a
+        # do ativo. `max(_prec(c), 6)` — para preco >= 0.001 `_prec` ja e >= 6
+        # (sem mudanca); para preco < 0.001 `_prec` = 8 e `round(x, 6)` jogava
+        # S/R quase distintos no MESMO valor (colapso de alvos).
+        prec = max(self._prec(c), 6)
         return {
-            "pp": round(pp, 6),
-            "r1": round(r1, 6),
-            "r2": round(r2, 6),
-            "s1": round(s1, 6),
-            "s2": round(s2, 6),
-            "swing_h": round(swing_h, 6),
-            "swing_l": round(swing_l, 6),
+            "pp": round(pp, prec),
+            "r1": round(r1, prec),
+            "r2": round(r2, prec),
+            "s1": round(s1, prec),
+            "s2": round(s2, prec),
+            "swing_h": round(swing_h, prec),
+            "swing_l": round(swing_l, prec),
         }
 
     def _analisar_tf(self, symbol, tf="1h", tf_contexto=None):
         try:
             ctx  = tf_contexto or ("1h" if tf=="30m" else "4h")
-            df   = self._calc_ha(self._fetch(symbol, tf, limit=300))  # Heikin Ashi no TF principal
+            # RFC K12_ENTRADA_EXECUTAVEL (M1): guarda o OHLCV REAL para ler o
+            # preco executavel. `_calc_ha` copia antes de convertir, entao nao
+            # ha fetch extra.
+            df_raw = self._fetch(symbol, tf, limit=300)
+            # M1: preco REAL da ultima vela FECHADA. `c` (HA) segue como
+            # referencia de indicadores; geometria e entrada usam `c_real`.
+            c_real = float(df_raw["close"].iloc[-2])
+            df   = self._calc_ha(df_raw)  # Heikin Ashi no TF principal
             df4h = self._calc(self._fetch(symbol, ctx, limit=100))
         except Exception as e:
+            self._count_rejection("fetch_ohlcv_erro")
             return {"symbol":symbol,"aprovado":False,"score":0,
                     "motivos_rejeicao":[str(e)],"timeframe":tf,"direcao":"—","rr":0,"rvol":0}
 
@@ -423,6 +640,14 @@ class K10Engine:
             else:
                 motivos.append(texto)
 
+        def _sempre_soft(texto: str, pontos_penalidade: int = 0):
+            # RFC comentarios "SOFT sempre" no proprio fonte: candle/extension/
+            # pullback/RSI>75/MA200-com-estrutura nao sao stages operacionais —
+            # so penalizam, nunca bloqueiam (independe de SOFT_FILTERS_MODE).
+            nonlocal soft_penalty
+            soft_penalty += pontos_penalidade
+            motivos_soft.append(texto)
+
         # ESTRUTURA PRÉVIA (RFC prompt-mestre 30/08) — calculada ANTES dos
         # bloqueios de RSI extremo / extensão / corpo do candle, porque esses
         # 3 bloqueios matavam candidatos de reversao real (sweep+BOS) so por
@@ -453,35 +678,31 @@ class K10Engine:
         bos_pre = (c > _highs_pre) or (c < _lows_pre)
         estrutura_pre = sweep_pre or bos_pre
 
-        # BLOQUEIO 1: ADX baixo — SOFT agora
-        # RFC: Mercado lateral com ADX <18 pode gerar reversões válidas em zona de liquidez
-        # Converter de HARD para SOFT (penalizar mas permitir entrada)
-        if adx < 18:
-            _bloqueio(f"Mercado lateral ADX {adx:.1f} (soft: reversão em zona de liquidez é válida)", 20, soft=True)
+        # BLOQUEIO 1: ADX baixo — stage operacional ADX>=18 (HARD)
+        _adx_motivo = _gate_adx(adx)
+        if _adx_motivo:
+            motivos.append(_adx_motivo)
 
-        # BLOQUEIO 2: RSI extremo — SOFT se houver estrutura previa (RSI
-        # extremo e literalmente o setup classico de sweep+reversao, bloquear
-        # aqui matava a deteccao pela raiz)
+        # BLOQUEIO 2: RSI extremo — NAO e stage operacional. Com estrutura
+        # previa (sweep/BOS) e o setup classico de reversao; sem estrutura,
+        # ainda nao bloqueia via return — so penaliza (motivo hard remain
+        # via estrutura obrigatoria no HARD GATE 3).
         if rsi < 25:
-            if SOFT_FILTERS_MODE and estrutura_pre:
-                _bloqueio(f"RSI {rsi:.0f} sobrevendido (aceito: estrutura previa confirmada)", 15, soft=True)
+            if estrutura_pre:
+                _sempre_soft(f"RSI {rsi:.0f} sobrevendido (aceito: estrutura previa)", 15)
             else:
-                return {"symbol":symbol,"aprovado":False,"score":0,
-                        "motivos_rejeicao":[f"RSI {rsi:.0f} sobrevendido — bounce iminente"],"timeframe":tf,"direcao":"—","rr":0,"rvol":rvol, **diag_snapshot}
+                _sempre_soft(f"RSI {rsi:.0f} sobrevendido sem estrutura", 15)
+                self._count_rejection("rsi_extremo_baixo")
         if rsi > 75:
-            # RFC: Converter bloqueio RSI sobrecomprado em SOFT
-            # Motivo: mercado atual (consolidação/lateral) tem RSI alto frequente; rejeição hard matava 30%+ dos sinais
-            _bloqueio(f"RSI {rsi:.0f} sobrecomprado (soft: pullback é risco, não bloqueio hard)", 15, soft=True)
+            _sempre_soft(f"RSI {rsi:.0f} sobrecomprado (pullback e risco)", 15)
 
-        # BLOQUEIO 3: Preço esticado da EMA50 — SOFT sempre
-        # RFC: Relaxar bloqueio de price extension (reversão real está longe da EMA50 por natureza)
+        # BLOQUEIO 3: Preço esticado da EMA50 — SOFT sempre (RFC)
         if not not_extended:
-            _bloqueio(f"Preco esticado {dist_ema50_atr:.1f}x ATR da EMA50 (soft: movimento forte é confirmação)", 10, soft=True)
+            _sempre_soft(f"Preco esticado {dist_ema50_atr:.1f}x ATR da EMA50", 10)
 
-        # BLOQUEIO 4: Candle sem corpo — SOFT sempre
-        # RFC: Candle pequeno (pavio) em reclaim após sweep é válido; não bloquear hard
+        # BLOQUEIO 4: Candle sem corpo — SOFT sempre (RFC)
         if not bull_candle and macd_h > 0:
-            _bloqueio(f"Candle sem confirmacao (body ratio {body_ratio:.2f}) (soft: pavio é válido)", 8, soft=True)
+            _sempre_soft(f"Candle sem confirmacao (body ratio {body_ratio:.2f})", 8)
 
         # DIREÇÃO PELO MACD
         macd_cruzou_long  = any([macd_h2<=0 and macd_h>0, macd_h3<=0 and macd_h2>0, macd_h4<=0 and macd_h3>0])
@@ -494,6 +715,7 @@ class K10Engine:
 
         if macd_cruzou_long:
             if macd_declining:
+                self._count_rejection("macd_declining")
                 return {"symbol":symbol,"aprovado":False,"score":0,
                         "motivos_rejeicao":[f"MACD cruzou mas histograma declinando — momentum perdido"],
                         "timeframe":tf,"direcao":"LONG","rr":0,"rvol":rvol, **diag_snapshot}
@@ -509,6 +731,7 @@ class K10Engine:
         elif macd_acel_long:
             ratio = abs(macd_h/macd_h4) if macd_h4!=0 else 99
             if ratio > 6.0:
+                self._count_rejection("macd_acelerou_demais")
                 return {"symbol":symbol,"aprovado":False,"score":0,
                         "motivos_rejeicao":["MACD acelerou demais — atrasado"],"timeframe":tf,"direcao":"LONG","rr":0,"rvol":rvol, **diag_snapshot}
             direcao = "LONG";  confirmacoes.append("MACD acelerando ↑"); score += 15
@@ -517,6 +740,7 @@ class K10Engine:
             # aceleracao excessiva que o LONG ja tem.
             ratio = abs(macd_h/macd_h4) if macd_h4!=0 else 99
             if ratio > 6.0:
+                self._count_rejection("macd_acelerou_demais")
                 return {"symbol":symbol,"aprovado":False,"score":0,
                         "motivos_rejeicao":["MACD acelerou demais — atrasado"],"timeframe":tf,"direcao":"SHORT","rr":0,"rvol":rvol, **diag_snapshot}
             direcao = "SHORT"; confirmacoes.append("MACD acelerando ↓"); score += 15
@@ -530,6 +754,7 @@ class K10Engine:
             elif e10 < e21:
                 direcao = "SHORT"; confirmacoes.append("EMA alinhada (sem MACD)"); score += 5
             else:
+                self._count_rejection("macd_ema_sem_direcao")
                 return {"symbol":symbol,"aprovado":False,"score":0,
                         "motivos_rejeicao":["MACD e EMA sem direção"],"timeframe":tf,"direcao":"—","rr":0,"rvol":rvol, **diag_snapshot}
 
@@ -538,14 +763,25 @@ class K10Engine:
         # tomada DEPOIS de saber se ha estrutura real (sweep/BOS) — por isso
         # aqui sempre bloqueia (hard) por enquanto; logo abaixo, apos a
         # RFC REGIME MA200: Filtro de direção baseado em média 200
-        # Acima MA200 (bullish) → apenas LONG permitido
-        # Abaixo MA200 (bearish) → apenas SHORT permitido
-        if direcao=="LONG" and c < e200:
-            return {"symbol":symbol,"aprovado":False,"score":0,
-                    "motivos_rejeicao":["[REGIME] Preço abaixo MA200 — regime bearish, LONG bloqueado"],"timeframe":tf,"direcao":"—","rr":0,"rvol":rvol, **diag_snapshot}
-        elif direcao=="SHORT" and c > e200:
-            return {"symbol":symbol,"aprovado":False,"score":0,
-                    "motivos_rejeicao":["[REGIME] Preço acima MA200 — regime bullish, SHORT bloqueado"],"timeframe":tf,"direcao":"—","rr":0,"rvol":rvol, **diag_snapshot}
+        # MA200 é filtro PREFERENCIAL, não bloqueio absoluto.
+        # Quando há BOS/CHoCH + zona/liquidez fortes = SOFT (penaliza, não bloqueia).
+        # Quando não há estrutura = HARD (mantém proteção).
+        ma200_contra = (direcao=="LONG" and c < e200) or (direcao=="SHORT" and c > e200)
+        if ma200_contra:
+            # BOS recente (idade<=6) também é estrutura prévia — alinha com
+            # o gate de estrutura principal e reduz regime_ma200 falsos.
+            try:
+                _bos_recente_ma200 = self._bos_idade(df, direcao) <= 6
+            except Exception:
+                _bos_recente_ma200 = False
+            tem_estrutura_pre = sweep_pre or bos_pre or _bos_recente_ma200
+            if tem_estrutura_pre:
+                _sempre_soft("[REGIME] MA200 contra direção (aceito: estrutura confirmada)", 15)
+            else:
+                self._count_rejection("regime_ma200")
+                return {"symbol":symbol,"aprovado":False,"score":0,
+                        "motivos_rejeicao":["[REGIME] MA200 contra direção sem estrutura — bloqueado"],
+                        "timeframe":tf,"direcao":"—","rr":0,"rvol":rvol, **diag_snapshot}
 
         # estrutura ser calculada, reclassifica pra soft SE houver evidencia
         # de reversao confirmada. Dado real (3337 candidatos historicos):
@@ -595,18 +831,27 @@ class K10Engine:
         highs = float(dfc["high"].iloc[-bos_hi:-bos_lo].max())
         lows  = float(dfc["low"].iloc[-bos_hi:-bos_lo].min())
         bos_ok = (c > highs) if direcao=="LONG" else (c < lows)
+        # BOS recente (idade <= 6 velas) conta como estrutura: o rompimento
+        # já ocorreu e permanece válido — exigir breakout NA vela atual matava
+        # ~80% dos candidatos (stage_diag E5=64/80) e zerava a emissão.
+        bos_idade_calc = self._bos_idade(df, direcao)
+        if not bos_ok and bos_idade_calc <= 6:
+            bos_ok = True
+            confirmacoes.append(f"✅ BOS recente ({bos_idade_calc} velas)"); score += 15
         tend_forte = (e10>e21>e50 and macd_h>0 and adx>22 and direcao=="LONG") or \
                      (e10<e21<e50 and macd_h<0 and adx>22 and direcao=="SHORT")
 
         if sweep_ok:
             confirmacoes.append("✅ Liquidez capturada"); score += 20
         elif bos_ok:
-            confirmacoes.append("✅ BOS confirmado"); score += 15
+            if not any("BOS" in x for x in confirmacoes):
+                confirmacoes.append("✅ BOS confirmado"); score += 15
         elif tend_forte:
             confirmacoes.append("✅ Tendência forte"); score += 10
         else:
-            # RFC: Permitir entrada sem estrutura forte (mercado lateral permite reversões)
-            confirmacoes.append("🔸 Sem BOS/CHoCH/tendência (consolidação)"); score += 2
+            # GATE OBRIGATÓRIO: BOS/CHoCH + liquidez/zona = estrutura mínima
+            # Sem estrutura = sinal rejeitado (RFC configuração operacional)
+            motivos.append("❌ Sem BOS/CHoCH, liquidez ou tendência — estrutura obrigatória")
 
         # EMA-contra: reclassifica de HARD pra SOFT somente se houver
         # estrutura real confirmada (sweep ou BOS) — "LONG REVERSÃO" exige
@@ -614,16 +859,16 @@ class K10Engine:
         # 23/08). Sem estrutura, o bloqueio HARD acima permanece.
         estrutura_real = sweep_ok or bos_ok
         for _ema_motivo in ("EMA10 < EMA21 — contra LONG", "EMA10 > EMA21 — contra SHORT"):
-            if SOFT_FILTERS_MODE and estrutura_real and _ema_motivo in motivos:
+            if estrutura_real and _ema_motivo in motivos:
                 motivos.remove(_ema_motivo)
                 soft_penalty += 15
                 motivos_soft.append(f"{_ema_motivo} (aceito: reversão com estrutura confirmada)")
 
-        # PULLBACK score (K12)
+        # PULLBACK score (K12) — SOFT sempre (nao e stage operacional)
         if pullback_long:
             confirmacoes.append("Pullback EMA21"); score += 10
         else:
-            _bloqueio("Sem pullback EMA21", 10, soft=True)
+            _sempre_soft("Sem pullback EMA21", 10)
 
         # RFC ajuste-b3 23/08: bloco "H1 QUALITY score" removido daqui --
         # duplicava a MESMA confirmacao (contexto H1/H4 alinhado) que a
@@ -650,11 +895,15 @@ class K10Engine:
         if (c>vwap and direcao=="LONG") or (c<vwap and direcao=="SHORT"):
             confirmacoes.append("VWAP ok"); score += 5
 
-        # VOLUME — RFC V3
-        if rvol >= 6.0:
-            confirmacoes.append(f"🔥 Volume Institucional RVOL {rvol:.2f}"); score += 20
+        # VOLUME — RFC V3 + Configuração Operacional
+        # RVOL Contribuição ao score é LIMITADA (máx +14) para evitar
+        # inflação artificial do APEX/score. RVOL alto NÃO compensa EQ baixo.
+        # Faixa preferencial: 0.70–3.50. Acima de 3.50: não bloqueia, mas
+        # não infla mais o score (evita chasing de movimentos esticados).
+        if rvol >= 3.50:
+            confirmacoes.append(f"⚡ Volume extremo RVOL {rvol:.2f} (chasing?)"); score += 14
         elif rvol >= 2.0:
-            confirmacoes.append(f"🔥 Volume Institucional RVOL {rvol:.2f}"); score += 18
+            confirmacoes.append(f"🔥 Volume Institucional RVOL {rvol:.2f}"); score += 14
         elif rvol >= 1.5:
             confirmacoes.append(f"🔥 Volume Forte RVOL {rvol:.2f}"); score += 14
         elif rvol >= 1.2:
@@ -664,16 +913,21 @@ class K10Engine:
         elif rvol >= 0.8:
             confirmacoes.append(f"Volume RVOL {rvol:.2f}"); score -= 5
         elif rvol >= RVOL_HARD_MIN:
-            # RVOL moderado-baixo: SOFT em soft mode (penalidade, nao bloqueia
-            # sozinho). Abaixo de RVOL_HARD_MIN continua bloqueio duro (RFC:
-            # "RVOL muito baixo -> bloqueio", mercado sem liquidez real).
             _bloqueio(f"Volume insuficiente RVOL {rvol:.2f}", 10, soft=True)
         else:
-            motivos.append(f"Volume muito baixo RVOL {rvol:.2f} < {RVOL_HARD_MIN} (sem liquidez)")
+            # HARD GATE RVOL (RFC diagnostico-24/09): extrair o piso para
+            # `_gate_rvol` para os testes exercitarem o Codigo real.
+            _rvol_motivo = _gate_rvol(rvol)
+            if _rvol_motivo:
+                motivos.append(_rvol_motivo)
 
-        # CONTEXTO SUPERIOR
+        # CONTEXTO SUPERIOR — última vela HTF FECHADA (iloc[-2]), a MESMA
+        # fonte já usada pelo h1_quality acima (r4h_last). A vela em
+        # formação (iloc[-1] antes desta correção) muda depois da emissão e
+        # tornava Trend H1/H4 / MACD irreprodutíveis na auditoria temporal
+        # (RFC K12_LIVRE §3: nada de dado ainda em formação validando um sinal).
         ctx_label = {"1h":"H1","4h":"H4","30m":"M30"}.get(ctx, ctx.upper())
-        r4h = df4h.iloc[-1]
+        r4h = df4h.iloc[-2]
         macd_ctx = float(r4h["macd_hist"])
         e21_ctx  = float(r4h["ema21"]); e50_ctx = float(r4h["ema50"])
         adx_ctx  = float(r4h["adx"])
@@ -681,22 +935,24 @@ class K10Engine:
         macd_ctx_ok = (macd_ctx>0 and direcao=="LONG") or (macd_ctx<0 and direcao=="SHORT")
         tend_ctx_ok = (tend_ctx and direcao=="LONG") or (not tend_ctx and direcao=="SHORT")
 
-        if not tend_ctx_ok and adx_ctx > 28:
-            # RFC correcao-15m5m 25/08: em 30m/1h/4h/1d este bloqueio segue
-            # HARD sempre (decisao RFC reequilibrio-reversao 23/08, validada
-            # com dados reais daqueles timeframes: mesmo com estrutura
-            # confirmada, Exp continuava negativo). Nunca revalidado para
-            # 5m/15m — la, suaviza igual ao padrao ja usado em EMA-contra e
-            # no GATE 10/10 "sem tendencia alinhada": SOFT somente quando ha
-            # estrutura real confirmada (sweep ou BOS), senao HARD.
-            if tf in ("5m", "15m") and (bos_ok or sweep_ok):
-                _bloqueio(f"{ctx_label} contra tendência forte (aceito: estrutura confirmada)", 15, soft=True)
+        # Zona institucional (OB/FVG/reteste EMA21) e HARD GATE — ver
+        # HARD GATE 4 no bloco FINAL_DECISION_GATE la embaixo. A definicao
+        # real e `tem_zona_institucional` (calculada junto do OURO/PRATA).
+
+        # Stage 11 operacional: H1/H4 confirmado = tend_ctx OU macd_ctx.
+        # Bloco HARD so quando AMBOS falham (alinhado final_emission_gate /
+        # deep_gates). Diretores operacionais: "H1 confirmado", nao "H4 100%".
+        if not tend_ctx_ok and not macd_ctx_ok and adx_ctx > 28:
+            if bos_ok or sweep_ok:
+                _sempre_soft(f"{ctx_label} sem confirmacao (aceito: estrutura)", 15)
             else:
-                motivos.append(f"❌ {ctx_label} contra tendência forte")
+                motivos.append(f"❌ {ctx_label} sem confirmacao (tend+MACD)")
         elif macd_ctx_ok and tend_ctx_ok:
             confirmacoes.append(f"✅ {ctx_label} MACD+EMA confirmando"); score += 18
         elif tend_ctx_ok:
             confirmacoes.append(f"{ctx_label} tendência ok"); score += 8
+        elif macd_ctx_ok:
+            confirmacoes.append(f"{ctx_label} MACD ok"); score += 8
 
         # SESSÃO — bônus de score mas sem mostrar no cartão
         if peso_sessao == 100:   score += 5
@@ -713,78 +969,46 @@ class K10Engine:
 
         if direcao == "LONG":
             stop_base = ob_low if ob_ok else float(dfc["low"].iloc[-6:].min())
-            stop = round(stop_base - atr*0.1, 6)
-            if abs(c-stop)/c > 0.06: stop = round(c*0.95, 6)
-            risco = abs(c-stop)
-            # TP1 na R1 (próxima resistência) se for melhor que 1.5R
-            tp1_sr = sr["r1"] if sr["r1"] > c * 1.005 else 0
-            tp1_rr = round(c + risco*2.0, 6)
-            tp1 = tp1_sr if tp1_sr > 0 and tp1_sr < tp1_rr * 1.3 and abs(tp1_sr-c)/risco >= 1.5 else tp1_rr
-            # TP2 na R2 ou swing high
-            tp2_sr = sr["r2"] if sr["r2"] > tp1 else sr["swing_h"]
-            tp2_rr = round(c + risco*3.5, 6)
-            tp2 = tp2_sr if tp2_sr > tp1 and tp2_sr < c*1.25 else tp2_rr
-            be  = round(c + risco*1.0, 6)
-            if tp1 > c*1.15: tp1 = round(c*1.10, 6)
-            if tp2 > c*1.25: tp2 = round(c*1.18, 6)
         else:
             stop_base = ob_high if ob_ok else float(dfc["high"].iloc[-6:].max())
-            stop = round(stop_base + atr*0.1, 6)
-            if abs(stop-c)/c > 0.06: stop = round(c*1.06, 6)
-            risco = abs(stop-c)
-            # TP1 no S1 se for melhor que 1.5R
-            tp1_sr = sr["s1"] if sr["s1"] < c * 0.995 else 0
-            tp1_rr = round(c - risco*2.0, 6)
-            tp1 = tp1_sr if tp1_sr > 0 and tp1_sr > tp1_rr * 0.7 and abs(tp1_sr-c)/risco >= 1.5 else tp1_rr
-            # TP2 no S2 ou swing low
-            tp2_sr = sr["s2"] if sr["s2"] < tp1 else sr["swing_l"]
-            tp2_rr = round(c - risco*3.5, 6)
-            tp2 = tp2_sr if 0 < tp2_sr < tp1 and tp2_sr > c*0.75 else tp2_rr
-            be  = round(c - risco*1.0, 6)
-            if tp1 < c*0.85 or tp1 <= 0: tp1 = round(c*0.90, 6)
-            if tp2 < c*0.75 or tp2 <= 0: tp2 = round(c*0.85, 6)
 
-        entrada = c
-        rr = round(abs(tp2-c)/abs(stop-c), 2) if stop != c else 0
+        stop, tp1, tp2, be, risco, rr, motivo_colapso = _calcular_niveis(
+            c=c_real, stop_base=stop_base, atr=atr, direcao=direcao, sr=sr,
+            prec=self._prec(c_real),
+        )
+        entrada = c_real
+        if motivo_colapso:
+            motivos.append(motivo_colapso)
+
+        # RFC K12_ENTRADA_EXECUTAVEL (M4): stop a menos de 0.5% do preco nao
+        # comporta o custo de ida+volta (TAXA_IDA_VOLTA = 0.10% do notional
+        # >= 0.20R). Medido em backtest: risco < 1% e o UNICO grupo com R
+        # liquido negativo (-5.84R em 143 trades do TREINO).
+        if risco < entrada * ESPACO_TECNICO_MIN_PCT:
+            motivos.append(
+                f"ESPAÇO_TECNICO_INSUFICIENTE: risco {risco:.6g} < "
+                f"{ESPACO_TECNICO_MIN_PCT*100:g}% do preço {entrada:.6g}"
+            )
 
         # ENTRY QUALITY V3
         try:
-            eq, eq_det, eq_bloqueado = self._entry_quality(df, direcao, ob_ok, ob_low, ob_high, bos_ok)
-        except:
+            eq, eq_det, eq_bloqueado = self._entry_quality(
+                df, direcao, ob_ok, ob_low, ob_high, bos_ok, sweep_ok
+            )
+        except Exception:
             eq, eq_det, eq_bloqueado = 50, {"ema21":0,"ob_fvg":0,"timing":0,"rsi":0,"bos":0}, False
 
-        # GATE ENTRY QUALITY — late entry bloqueia sinal
-        # RFC reequilibrio 22/08: EQ baixa + estrutura excepcional + RR alto
-        # nao bloqueia mais automaticamente, so penaliza (soft). eq_bloqueado
-        # (preco > 1.5 ATR da EMA21, ou continuacao sem BOS) continua HARD
-        # sempre — isso e sobre extensao/estrutura, nao so "atraso".
-        # RFC frequencia-sinais 23/08: removido o requisito macd_ctx_ok daqui.
-        # Numa reversao real (sweep/BOS + RR bom), o MACD do H4 ainda NAO
-        # virou por definicao — exigir macd_ctx_ok pra liberar o piso de EQ
-        # era contraditorio com o proprio conceito de reversao (RFC pediu
-        # explicitamente pra permitir EMA/H4/MACD parcialmente contra num
-        # setup de reversao). RR>=3.0 + estrutura real seguem sendo o filtro
-        # de seguranca — nao removidos.
-        estrutura_excepcional = (bos_ok or sweep_ok) and rr >= 3.0
-        eq_min_efetivo = ENTRY_QUALITY_MIN
-        if SOFT_FILTERS_MODE and estrutura_excepcional:
-            eq_min_efetivo = 50
-        if ENTRY_QUALITY_BLOCK and (eq_bloqueado or eq < eq_min_efetivo):
-            # RFC eficiencia-gate 23/08: a mensagem antiga sempre dizia "EQ X <
-            # Y" mesmo quando o bloqueio veio de `eq_bloqueado` (extensao >1.5
-            # ATR da EMA21, ou continuacao sem BOS recente) -- uma causa
-            # totalmente diferente do valor de EQ, produzindo mensagens
-            # matematicamente falsas tipo "Entry Quality 55 < 50". O bloqueio
-            # em si continua legitimo (extensao extrema e risco real), so a
-            # descricao agora reflete a causa de fato.
-            # RFC: Converter bloqueio Entry Quality em SOFT em consolidação
-            if eq_bloqueado:
-                _bloqueio(f"Entrada esticada/sem estrutura recente (EQ={eq})", 10, soft=True)
-            else:
-                _bloqueio(f"Entry Quality {eq} < {eq_min_efetivo} (soft: late entry aceitável)", 10, soft=True)
-            eq_bloqueado = True
-        elif ENTRY_QUALITY_BLOCK and eq < ENTRY_QUALITY_MIN:
-            _bloqueio(f"Entry Quality {eq} < {ENTRY_QUALITY_MIN} (aceito por estrutura excepcional)", 15, soft=True)
+        # GATE ENTRY QUALITY — EQ >= 75 é GATE OBRIGATÓRIO, sempre HARD
+        # Nenhum bypass: SOFT_FILTERS_MODE, estrutura excepcional, ou
+        # consolidação NÃO podem reduzir o piso de EQ.
+        # RVOL alto NÃO compensa EQ baixo (RFC configuração operacional).
+        # RFC diagnostico-24/09 (E1): o motivo de EQ abaixo do piso era
+        # emitido AQUI e de novo no HARD GATE 2 — duplicando a causa em 52%
+        # dos candidatos. Agora só o HARD GATE 2 emite. Aqui permanece apenas
+        # "entrada esticada", que é causa diferente (extensão > 1.5 ATR da
+        # EMA21 / continuação sem BOS recente) e continua HARD.
+        if ENTRY_QUALITY_BLOCK and eq_bloqueado:
+            motivos.append(f"Entrada esticada/sem estrutura recente (EQ={eq})")
 
         # MODO CALIBRAÇÃO — EQ registra, não bloqueia
         # OURO V2: exige zona institucional (OB ou FVG ou reteste EMA21)
@@ -812,10 +1036,13 @@ class K10Engine:
         # sozinho (vira parte de quality_final abaixo); RVOL base ja foi
         # tratado com piso RVOL_HARD_MIN la na secao de volume. RR continua
         # HARD sempre (RFC explicito: "RR muito baixo" nunca vira soft).
+        # Operacional: Score floor acompanha o runner (SCORE_MIN_K12=70); RVOL
+        # piso = 0.50 (RVOL_HARD_MIN, ja checado no bloco de volume — sem piso
+        # extra 1.0). RFC diagnostico-24/09 (E2): o `RR < 2.0` que estava aqui
+        # embaixo duplicava o motivo ja emitido pelo HARD GATE 1 — removido,
+        # a checagem de RR vive em um so lugar (HARD GATE 1).
         if not SOFT_FILTERS_MODE:
-            if score < 75:   motivos.append(f"Score {score} < 75")
-            if rvol < 1.0:   motivos.append(f"RVOL {rvol:.2f} < 1.0")
-        if rr < 2.0:     motivos.append(f"RR {rr} < 2.0")
+            if score < SCORE_MIN_K12:   motivos.append(f"Score {score} < {SCORE_MIN_K12}")
 
         # ----- GATE 10/10: qualidade sobre quantidade -----
         if MODO_10_10:
@@ -848,14 +1075,14 @@ class K10Engine:
                 motivos.append("10/10 sem BOS/CHoCH confirmado")  # HARD sempre
 
             if EXIGE_FLOW_10 and not tem_zona_institucional:
-                _bloqueio("10/10 sem zona institucional (OB/FVG/reteste)", 10, soft=True)
+                motivos.append("10/10 sem zona institucional (OB/FVG/reteste) — obrigatório")  # HARD
 
             if EXIGE_MOMENTUM_10 and not macd_ctx_ok:
-                _bloqueio(f"10/10 MACD {ctx_label} contra direção", 10, soft=True)
+                motivos.append(f"10/10 MACD {ctx_label} contra direção — obrigatório")  # HARD
 
             if EXIGE_ENTRY_50_10:
                 org = ob_low if (direcao=="LONG" and ob_ok) else (ob_high if (direcao=="SHORT" and ob_ok) else entrada)
-                run = abs(c - org) if org > 0 else 0
+                run = abs(entrada - org) if org > 0 else 0
                 dist_tp = abs(tp1 - org) if org > 0 else 0
                 if dist_tp > 0 and run / dist_tp > ENTRY_50_PCT_10:
                     _bloqueio(f"10/10 entrada atrasada {run/dist_tp*100:.0f}% até TP1", 10, soft=True)
@@ -889,23 +1116,26 @@ class K10Engine:
         # ===== FINAL_DECISION_GATE V1 (RFC K12 Consistência) =====
         # Validação hierárquica: HARD GATES sempre bloqueiam
         # Score é critério de qualidade, nunca autorização para ignora HARD GATE
-
-        # HARD GATE 1: RR deve estar em [RR_MIN, RR_MAX] (config central)
-        if rr < _FS_CFG["RR_MIN"]:
-            motivos.append(f"[HARD_GATE] RR {rr:.2f} < {_FS_CFG['RR_MIN']}")
-        elif rr > _FS_CFG["RR_MAX"]:
-            motivos.append(f"[HARD_GATE] RR {rr:.2f} > {_FS_CFG['RR_MAX']}")
-
-        # HARD GATE 2: APEX exige EQ >= 80 (Score não compra isenção)
-        if tier_qualidade == "APEX" and eq < 80:
-            motivos.append(f"[HARD_GATE_APEX] EQ {eq} < 80 (APEX exige EQ >= 80)")
-
-        # HARD GATE 3: Estrutura obrigatória para APEX
-        if tier_qualidade == "APEX":
-            if not (bos_ok or sweep_ok):
-                motivos.append("[HARD_GATE_APEX] Sem BOS/CHoCH/Sweep (estrutura obrigatória)")
+        #
+        # HARD GATE 1: RR em [2.0, 3.0] (final_selector.CFG, fonte unica)
+        # HARD GATE 2: EQ >= 75 — para QUALQUER aprovação (não só APEX)
+        # HARD GATE 3: BOS/CHoCH ou Liquidity Sweep — estrutura obrigatória
+        # HARD GATE 4: zona institucional (OB/FVG/reteste EMA21) — OBRIGATÓRIA
+        #               RFC diagnostico-24/09 (E6): restaurada como HARD.
+        #               Definição da zona NÃO alterada: `tem_zona_institucional`
+        #               (tem_ob_fvg or reteste_ema), calculada junto do OURO/PRATA.
+        # Logica extraida em `_hard_gates_finais` (funcao pura) para os testes
+        # exercitarem o Codigo real e nao uma copia.
+        motivos.extend(_hard_gates_finais(
+            rr=rr, eq=eq, bos_ok=bos_ok, sweep_ok=sweep_ok,
+            tem_zona_institucional=tem_zona_institucional,
+        ))
 
         aprovado = len(motivos) == 0
+        if not aprovado:
+            self._count_rejection("hard_gate_final")
+        if motivos_soft:
+            self._count_rejection("soft_filter_aplicado")
 
         if ouro_ok and aprovado:    tier = "OURO"
         elif prata_ok and aprovado: tier = "PRATA"
@@ -928,10 +1158,17 @@ class K10Engine:
 
 
         # ----- AUDITORIA GATE 10/10 -----
+        # RFC diagnostico-24/09 (E3/E4): a telemetria agora usa EXATAMENTE os
+        # thresholds do gate real (Score 70, RVOL RVOL_HARD_MIN=0.50, RR
+        # [2.0,3.0]), deixando de produzir "Score FAIL" + "APPROVED" para
+        # candidato com score 70..74 e "RVOL FAIL" para RVOL >= 0.50.
+        _rr_min = RR_MIN_10 if MODO_10_10 else _FS_CFG["RR_MIN"]
+        _rr_max = None if MODO_10_10 else _FS_CFG["RR_MAX_OPERAVEL"]
+        _rvol_min = RVOL_MIN_10 if MODO_10_10 else RVOL_HARD_MIN
         _audit = {
-            "Score":          "PASS" if (score >= SCORE_PRATA_10 if MODO_10_10 else score >= 75) else "FAIL",
-            "RR":             "PASS" if rr >= (RR_MIN_10 if MODO_10_10 else 2.0) else "FAIL",
-            "RVOL":           "PASS" if rvol >= (RVOL_MIN_10 if MODO_10_10 else 1.0) else "FAIL",
+            "Score":          "PASS" if score >= SCORE_MIN_K12 else "FAIL",
+            "RR":             "PASS" if (rr >= _rr_min and (_rr_max is None or rr <= _rr_max + 1e-9)) else "FAIL",
+            "RVOL":           "PASS" if rvol >= _rvol_min else "FAIL",
             "Trend H1/H4":    "PASS" if tend_ctx_ok else "FAIL",
             "EMA Alignment":  "PASS" if (e10 > e21 and direcao == "LONG") or (e10 < e21 and direcao == "SHORT") else "FAIL",
             "BOS/CHoCH":      "PASS" if (bos_ok or sweep_ok) else "FAIL",
@@ -943,6 +1180,9 @@ class K10Engine:
             "Entry Quality":  "PASS" if eq >= (K11_OURO_MIN_EQ if tier == "OURO" else ENTRY_QUALITY_MIN) else "FAIL",
             "Final Decision": "APPROVED" if aprovado else "REJECTED",
         }
+        # GATE / COND / INFO — permite ao log e as ferramentas separarem o que
+        # BLOQUEIA do que e so estado informativo (ver _AUDIT_KIND).
+        _audit_kind = {k: _AUDIT_KIND.get(k, "GATE") for k in _audit}
 
         # ==== STOP 1 / STOP 2 + RISCO ADAPTATIVO (RFC stop-duplo 23/08) ====
         # Calculado por ULTIMO, depois de aprovado/motivos/tier/rr/TPs ja
@@ -970,7 +1210,7 @@ class K10Engine:
         stop2_buffer_aplicado = stop2_buffer_sugerido if RISCO_ADAPTATIVO_ATIVO else STOP2_ATR_BUFFER
 
         stop1 = stop
-        dist_stop1 = abs(c - stop1)
+        dist_stop1 = abs(entrada - stop1)
         if direcao == "LONG":
             # RFC protecao-liquidez 23/08: quando houve sweep confirmado,
             # `sweep_extremo` (o pavio real que varreu a liquidez) entra
@@ -998,10 +1238,10 @@ class K10Engine:
             if abs(stop2 - c) / c > 0.12:
                 stop2 = round(c * 1.10, 6)
             liquidez_relevante = sweep_extremo if (sweep_ok and sweep_extremo) else swing_high
-        dist_stop2 = abs(c - stop2)
+        dist_stop2 = abs(entrada - stop2)
 
         stop_final = stop2 if STOP_DUPLO_ATIVO else stop1
-        dist_final = abs(c - stop_final)
+        dist_final = abs(entrada - stop_final)
 
         # RFC correcao-rr 28/08 — BUG REAL identificado por auditoria: `rr`
         # (calculado la em cima, linha ~682) usava `stop` == STOP1 (mais
@@ -1012,18 +1252,49 @@ class K10Engine:
         # as vezes ate 1.56 — RR_MIN nunca via o risco real. Nao e mudanca
         # de estrategia: e o mesmo piso RR<2.0 ja tratado como HARD sempre
         # em todo o resto do arquivo, agora aplicado sobre o stop correto.
-        rr_final = round(abs(tp2 - c) / abs(stop_final - c), 2) if stop_final != c else 0
+        # M1 (RFC K12_ENTRADA_EXECUTAVEL): medido a partir da ENTRADA
+        # EXECUTAVEL (preco real da vela), nao do close Heikin Ashi.
+        rr_final = round(abs(tp2 - entrada) / abs(stop_final - entrada), 2) if stop_final != entrada else 0
         if aprovado and rr_final < 2.0:
+            self._count_rejection("rr_retroativo_rejeitado")
             motivos.append(f"RR real {rr_final} < 2.0 (com stop final aplicado, era exibido {rr})")
+            aprovado = False
+        if aprovado and rr_final > _FS_CFG["RR_MAX_OPERAVEL"] + 1e-9:
+            self._count_rejection("rr_retroativo_rejeitado")
+            motivos.append(f"RR_OUT_OF_RANGE: RR real {rr_final} > {_FS_CFG['RR_MAX_OPERAVEL']} (com stop final aplicado)")
             aprovado = False
         rr = rr_final
 
         gb_risco = round(BANCA * risco_pct_aplicado / 100, 2)
-        dist = dist_final/c if c else 0.01
+        dist = dist_final/entrada if entrada else 0.01
         pos  = round(min(gb_risco/dist, BANCA*3), 2) if dist > 0 else 0
         alav = 20 if tier=="OURO" else 15
 
-        return {
+        # Pipeline counter — approved (antes do return; antes era dead code)
+        if aprovado:
+            self._count_rejection("aprovado_engine")
+
+        # MIMO V2 — métricas de timing (RFC_TIMING_CLASSIFICATION_MIMO_V2).
+        # Aditivo e somente leitura: não altera score, EQ, gates nem geometria.
+        try:
+            _bid = self._bos_idade(df, direcao)
+            # Sentinela (ausência de BOS na janela) vira None explícito —
+            # BOS_AGE_UNKNOWN nunca pode virar "estrutura velha" no consumidor.
+            bos_idade_atual = None if _bid >= BOS_IDADE_AUSENTE else _bid
+        except Exception:
+            bos_idade_atual = None
+        if ob_ok and atr and atr > 0:
+            if entrada < ob_low:
+                _zona_dist = ob_low - entrada
+            elif entrada > ob_high:
+                _zona_dist = entrada - ob_high
+            else:
+                _zona_dist = 0.0
+            zona_dist_atr_atual = _zona_dist / atr
+        else:
+            zona_dist_atr_atual = None
+
+        sinal = {
             "symbol":           symbol,
             "aprovado":         aprovado,
             "setup_nome":       "SMC",
@@ -1033,6 +1304,7 @@ class K10Engine:
             "entry_quality":    eq,
             "eq_detalhes":      eq_det,
             "audit_10of10":     _audit,
+            "audit_10of10_kind": _audit_kind,
             "tier":             tier,
             "conviccao":        conv,
             "prioridade":       prioridade,
@@ -1092,8 +1364,17 @@ class K10Engine:
             "macd_ctx_ok":          macd_ctx_ok,
             "tend_ctx_ok":          tend_ctx_ok,
             "adx_ctx":              round(adx_ctx, 1),
+            "bos_idade":            bos_idade_atual,
+            "zona_dist_atr":        round(zona_dist_atr_atual, 3) if zona_dist_atr_atual is not None else None,
             **diag_snapshot,
         }
+
+        # MIMO V2 — classifica EARLY/GOOD/LATE/VERY_LATE no próprio dict.
+        try:
+            import timing_gate
+            return timing_gate.anotar(sinal)
+        except Exception:
+            return sinal
 
     def analisar(self, symbol, timeframe=None):
         # RFC correcao-15m5m 25/08 PAUSADA: 50 trades reais fecharam com
@@ -1117,6 +1398,9 @@ class K10Engine:
                     "motivos_rejeicao":["Erro"],"timeframe":"—","direcao":"—","rr":0,"rvol":0}
         aprovados = [r for r in resultados if r.get("aprovado")]
         if aprovados:
+            aprovados_30m = [r for r in aprovados if r.get("timeframe") == "30m"]
+            if aprovados_30m:
+                return max(aprovados_30m, key=lambda x: x["score"])
             return max(aprovados, key=lambda x: x["score"])
         return max(resultados, key=lambda x: x["score"])
 

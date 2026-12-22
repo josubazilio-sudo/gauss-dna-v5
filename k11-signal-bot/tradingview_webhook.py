@@ -8,6 +8,8 @@ import json
 import os
 from datetime import datetime, timezone
 
+from final_emission_gate import bloquear_emissao, calc_rr_real
+
 logger = logging.getLogger(__name__)
 
 # Configuração TradingView
@@ -27,22 +29,24 @@ async def enviar_para_tradingview(sinal: dict) -> bool:
         logger.warning("TRADINGVIEW_WEBHOOK_URL não configurado")
         return False
 
-    # Validar critérios
+    if bloquear_emissao(sinal, "TRADINGVIEW", logger=logger):
+        return False
+
     tier = sinal.get("tier", "")
     score = sinal.get("score", 0)
-    rr = sinal.get("rr", 0)
+    rr = calc_rr_real(sinal)
     bos_ok = sinal.get("bos_ok", False)
     sweep_ok = sinal.get("sweep_ok", False)
 
-    if tier != "OURO" or score < 80 or rr < 2.0:
+    if tier != "OURO" or score < 80 or rr < 2.0 or rr > 3.0:
         logger.debug(
             f"{sinal['symbol']}: Não qualifica TradingView "
             f"(tier={tier}, score={score}, rr={rr})"
         )
         return False
 
-    if not (bos_ok or sweep_ok):
-        logger.debug(f"{sinal['symbol']}: Sem estrutura confirmada")
+    if not bos_ok or not sweep_ok:
+        logger.debug(f"{sinal['symbol']}: Sem BOS/CHoCH + liquidez confirmados (AND)")
         return False
 
     # Montar payload para TradingView

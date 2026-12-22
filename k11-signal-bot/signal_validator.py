@@ -37,8 +37,8 @@ TF_MAX_CANDLE_AGE_SEC = {
     # afeta o teto de idade do candle, nao a distancia/desvio de preco.
     "5m":  5  * 60 * 2.5,   # 12.5 min
     "15m": 15 * 60 * 1.5,   # 22.5 min
-    "30m": 30 * 60 * 1.5,   # 45 min — 1.5 candles de margem
-    "1h":  60 * 60 * 1.5,   # 90 min
+    "30m": 30 * 60 * 2.5,   # 75 min — pipeline precisa de ~50-60min para processar 500 pares
+    "1h":  60 * 60 * 2.0,   # 120 min — pipeline precisa de ~50-60min para processar 500 pares
     "4h":  4  * 60 * 60 * 1.5,
     "1d":  24 * 60 * 60 * 1.5,
 }
@@ -51,7 +51,9 @@ MAX_DIST_ATR = 2.0   # bloqueia se |preco_atual - entrada| > 2 * ATR
 MAX_DIST_PCT_FALLBACK = 0.02
 
 # ── Log de bloqueios ─────────────────────────────────────────────────────────
-_BLOCK_LOG = "/root/gauss-dna-v5/k11-signal-bot/signal_validator.log"
+import os
+from config import BOT_DIR
+_BLOCK_LOG = os.path.join(BOT_DIR, "signal_validator.log")
 
 def _log_block(symbol, tf, direcao, entrada, preco_atual, atr, dist_atr, candle_ts, reason, sinal):
     msg = (
