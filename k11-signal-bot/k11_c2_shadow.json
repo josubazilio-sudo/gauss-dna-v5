@@ -448,5 +448,35 @@
     "score": 90,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 53 < 75"
+    ],
+    "quality_final": 53,
+    "timeframe": "30m",
+    "ts": 1797971772.0272508,
+    "trade_id": 37,
+    "symbol": "MORPHO",
+    "direcao": "LONG",
+    "score": 78,
+    "entry_quality": 100,
+    "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 75,
+    "timeframe": "1h",
+    "ts": 1797971774.8558109,
+    "trade_id": 38,
+    "symbol": "LINEA",
+    "direcao": "SHORT",
+    "score": 85,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]

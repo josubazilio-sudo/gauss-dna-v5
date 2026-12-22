@@ -774,32 +774,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-22T20:24:48.773025+00:00"
     },
-    "OPENAI/USDT:USDT|30m": {
-      "symbol": "OPENAI/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "impulso_bearish",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 1399.63,
-      "swing_low": 1403.55,
-      "dist_estrutura_pct": -0.2801,
-      "rvol": 0.302,
-      "macd_hist": -2.862903,
-      "macd_signal": -3.789908,
-      "macd": "neutro/bull",
-      "ema10": 1409.8018672797407,
-      "ema": "perdida",
-      "atr": 10.724833052121056,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-22T20:24:49.711439+00:00"
-    },
     "TRX/USDT:USDT|30m": {
       "symbol": "TRX/USDT:USDT",
       "timeframe": "30m",
