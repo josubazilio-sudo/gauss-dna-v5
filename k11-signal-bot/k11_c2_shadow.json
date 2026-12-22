@@ -432,5 +432,21 @@
     "score": 87,
     "entry_quality": 95,
     "risco_pct": 1.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 65 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 65,
+    "timeframe": "1h",
+    "ts": 1797971094.5855854,
+    "trade_id": 36,
+    "symbol": "BIRB",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
