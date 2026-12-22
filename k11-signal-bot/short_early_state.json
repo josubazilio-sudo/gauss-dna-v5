@@ -1977,6 +1977,31 @@
       "atr": 0.014122485497877806,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-22T23:12:59.363752+00:00"
+    },
+    "NIGHT/USDT:USDT|30m": {
+      "symbol": "NIGHT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.03965,
+      "swing_low": 0.03626,
+      "dist_estrutura_pct": 8.5498,
+      "rvol": 2.685,
+      "macd_hist": 0.000412,
+      "macd_signal": -0.000131,
+      "macd": "neutro/bull",
+      "ema10": 0.03856464982574092,
+      "ema": "segura",
+      "atr": 0.0007629587589416203,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-22T23:23:57.012689+00:00"
     }
   }
 }
