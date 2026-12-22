@@ -2198,6 +2198,31 @@
       "atr": 5.369235612697421e-06,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-22T23:40:42.674383+00:00"
+    },
+    "SAND/USDT:USDT|30m": {
+      "symbol": "SAND/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.02805,
+      "swing_low": 0.02638,
+      "dist_estrutura_pct": 5.9537,
+      "rvol": 3.93,
+      "macd_hist": 0.000146,
+      "macd_signal": 0.00018,
+      "macd": "bearish",
+      "ema10": 0.027928444204948815,
+      "ema": "segura",
+      "atr": 0.00034311895739792006,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-22T23:51:42.281189+00:00"
     }
   }
 }
