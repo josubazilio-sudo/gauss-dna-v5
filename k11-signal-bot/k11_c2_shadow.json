@@ -723,5 +723,20 @@
     "score": 78,
     "entry_quality": 100,
     "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 67 < 75"
+    ],
+    "quality_final": 67,
+    "timeframe": "30m",
+    "ts": 1798025647.4255056,
+    "trade_id": 55,
+    "symbol": "MAGMA",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
