@@ -2021,6 +2021,31 @@
       "atr": 0.0010399398065958601,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T10:54:01.859148+00:00"
+    },
+    "XLM/USDT:USDT|30m": {
+      "symbol": "XLM/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.11378,
+      "swing_low": 0.11212,
+      "dist_estrutura_pct": 1.459,
+      "rvol": 1.449,
+      "macd_hist": 5.4e-05,
+      "macd_signal": 0.000181,
+      "macd": "bearish",
+      "ema10": 0.1136234804544771,
+      "ema": "segura",
+      "atr": 0.0006566830743138275,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T10:59:43.321005+00:00"
     }
   }
 }
