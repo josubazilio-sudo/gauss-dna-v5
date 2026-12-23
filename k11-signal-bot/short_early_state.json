@@ -1428,6 +1428,32 @@
       "atr": 9.106830686957847e-05,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T09:33:57.391201+00:00"
+    },
+    "VELVET/USDT:USDT|30m": {
+      "symbol": "VELVET/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.06044,
+      "swing_low": 0.05405,
+      "dist_estrutura_pct": 10.5725,
+      "rvol": 3.312,
+      "macd_hist": 0.000387,
+      "macd_signal": 0.001363,
+      "macd": "bearish",
+      "ema10": 0.060252535363290005,
+      "ema": "segura",
+      "atr": 0.0020855622038143296,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T09:39:52.211943+00:00"
     }
   }
 }
