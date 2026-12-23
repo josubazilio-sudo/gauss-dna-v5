@@ -3593,7 +3593,7 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797971094.5813806,
-    "avaliacao_desde_ts": 1797980400.0,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
@@ -3691,7 +3691,7 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797971772.0235837,
-    "avaliacao_desde_ts": 1797984000.0,
+    "avaliacao_desde_ts": 1797985800.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
@@ -3891,7 +3891,7 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797973467.2684126,
-    "avaliacao_desde_ts": 1797980400.0,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
@@ -3989,12 +3989,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797977211.7040992,
-    "avaliacao_desde_ts": 1797980400.0,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.96,
-    "tempo_ate_mae_h": 2.89
+    "tempo_ate_mae_h": 2.98
   },
   {
     "id": 41,
@@ -4066,7 +4066,7 @@
     "stop1_tocado": false,
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
-    "max_r_adverso": -0.07,
+    "max_r_adverso": -0.36,
     "resultado": "ABERTO",
     "be_tocado": false,
     "r_obtido": null,
@@ -4088,12 +4088,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797977214.6809068,
-    "avaliacao_desde_ts": 1797980400.0,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.95,
-    "tempo_ate_mae_h": 1.95
+    "tempo_ate_mae_h": 2.98
   },
   {
     "id": 42,
@@ -4185,11 +4185,11 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797980849.7777572,
-    "avaliacao_desde_ts": 1797980400.0,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 1.88,
+    "tempo_ate_mfe_h": 1.97,
     "tempo_ate_mae_h": 0.95
   },
   {
@@ -4282,12 +4282,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797984166.4932451,
-    "avaliacao_desde_ts": 1797984000.0,
+    "avaliacao_desde_ts": 1797985800.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 0.49,
-    "tempo_ate_mae_h": 0.96
+    "tempo_ate_mae_h": 1.05
   },
   {
     "id": 44,
@@ -4380,12 +4380,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797984169.3774018,
-    "avaliacao_desde_ts": null,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": null,
-    "tempo_ate_mae_h": 0.96
+    "tempo_ate_mae_h": 1.05
   },
   {
     "id": 45,
@@ -4478,7 +4478,7 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797984504.4073796,
-    "avaliacao_desde_ts": null,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
@@ -4554,7 +4554,7 @@
     "stop1_tocado": false,
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
-    "max_r_adverso": null,
+    "max_r_adverso": -0.51,
     "resultado": "ABERTO",
     "be_tocado": false,
     "r_obtido": null,
@@ -4565,7 +4565,7 @@
     "duracao_h": null,
     "stop_trailing": null,
     "alerta_estrutural_enviado": false,
-    "max_r_favoravel": null,
+    "max_r_favoravel": 0.12,
     "r_be_momento": null,
     "r_tp1": null,
     "r_devolvido": null,
@@ -4576,12 +4576,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797984507.2392757,
-    "avaliacao_desde_ts": null,
+    "avaliacao_desde_ts": 1797984000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": null,
-    "tempo_ate_mae_h": null
+    "tempo_ate_mfe_h": 0.95,
+    "tempo_ate_mae_h": 0.95
   },
   {
     "id": 47,
@@ -4674,12 +4674,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797986173.5746894,
-    "avaliacao_desde_ts": null,
+    "avaliacao_desde_ts": 1797985800.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 0.4,
-    "tempo_ate_mae_h": 0.4
+    "tempo_ate_mae_h": 0.49
   },
   {
     "id": 48,
