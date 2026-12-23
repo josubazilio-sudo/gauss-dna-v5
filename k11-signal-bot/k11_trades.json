@@ -3691,7 +3691,7 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797971772.0235837,
-    "avaliacao_desde_ts": 1798018200.0,
+    "avaliacao_desde_ts": 1798020000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
@@ -4195,7 +4195,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 11.33,
+    "tempo_ate_mfe_h": 11.43,
     "tempo_ate_mae_h": 8.5
   },
   {
@@ -4266,7 +4266,7 @@
     "stop1_tocado": false,
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
-    "max_r_adverso": -0.38,
+    "max_r_adverso": -0.68,
     "resultado": "ABERTO",
     "be_tocado": false,
     "r_obtido": null,
@@ -4288,12 +4288,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1797984166.4932451,
-    "avaliacao_desde_ts": 1798018200.0,
+    "avaliacao_desde_ts": 1798020000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 7.86,
-    "tempo_ate_mae_h": 10.41
+    "tempo_ate_mae_h": 10.5
   },
   {
     "id": 44,
@@ -4984,7 +4984,7 @@
     "stop1_tocado": false,
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
-    "max_r_adverso": -0.69,
+    "max_r_adverso": -0.71,
     "resultado": "ABERTO",
     "be_tocado": false,
     "r_obtido": null,
@@ -5006,12 +5006,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1798014758.7491417,
-    "avaliacao_desde_ts": 1798018200.0,
+    "avaliacao_desde_ts": 1798020000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 0.48,
-    "tempo_ate_mae_h": 1.91
+    "tempo_ate_mae_h": 2.0
   },
   {
     "id": 51,
@@ -5110,7 +5110,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.05,
-    "tempo_ate_mae_h": 1.44
+    "tempo_ate_mae_h": 1.53
   },
   {
     "id": 52,
@@ -5181,7 +5181,7 @@
     "stop1_tocado": false,
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
-    "max_r_adverso": -0.19,
+    "max_r_adverso": -0.21,
     "resultado": "ABERTO",
     "be_tocado": false,
     "r_obtido": null,
@@ -5203,12 +5203,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1798016728.2676723,
-    "avaliacao_desde_ts": 1798018200.0,
+    "avaliacao_desde_ts": 1798020000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 0.5,
-    "tempo_ate_mae_h": 0.98
+    "tempo_ate_mae_h": 1.46
   },
   {
     "id": 53,
@@ -5279,7 +5279,7 @@
     "stop1_tocado": false,
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
-    "max_r_adverso": null,
+    "max_r_adverso": -0.67,
     "resultado": "ABERTO",
     "be_tocado": false,
     "r_obtido": null,
@@ -5290,7 +5290,7 @@
     "duracao_h": null,
     "stop_trailing": null,
     "alerta_estrutural_enviado": false,
-    "max_r_favoravel": null,
+    "max_r_favoravel": 0.35,
     "r_be_momento": null,
     "r_tp1": null,
     "r_devolvido": null,
@@ -5301,12 +5301,12 @@
     "volume_realizado_pct": 0,
     "r_runner": null,
     "entrada_ts": 1798020165.8167229,
-    "avaliacao_desde_ts": null,
+    "avaliacao_desde_ts": 1798020000.0,
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": null,
-    "tempo_ate_mae_h": null
+    "tempo_ate_mfe_h": 0.5,
+    "tempo_ate_mae_h": 0.5
   },
   {
     "id": 54,
