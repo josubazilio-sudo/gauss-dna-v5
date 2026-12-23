@@ -693,5 +693,20 @@
     "score": 85,
     "entry_quality": 100,
     "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 53 < 75"
+    ],
+    "quality_final": 53,
+    "timeframe": "30m",
+    "ts": 1798020165.8251362,
+    "trade_id": 53,
+    "symbol": "SHANMIANMIAN",
+    "direcao": "LONG",
+    "score": 78,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
