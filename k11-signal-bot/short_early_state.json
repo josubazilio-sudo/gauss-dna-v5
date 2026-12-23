@@ -1371,6 +1371,32 @@
       "atr": 5.372655475857576e-05,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T09:05:20.483742+00:00"
+    },
+    "HYPE/USDT:USDT|30m": {
+      "symbol": "HYPE/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 66.522,
+      "swing_low": 65.409,
+      "dist_estrutura_pct": 1.6731,
+      "rvol": 0.433,
+      "macd_hist": -0.021807,
+      "macd_signal": 0.059144,
+      "macd": "bearish",
+      "ema10": 66.59085164848211,
+      "ema": "perdida",
+      "atr": 0.48817075519631176,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T09:10:59.846722+00:00"
     }
   }
 }
