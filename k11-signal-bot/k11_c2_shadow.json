@@ -708,5 +708,20 @@
     "score": 78,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 53 < 75"
+    ],
+    "quality_final": 53,
+    "timeframe": "30m",
+    "ts": 1798021881.694989,
+    "trade_id": 54,
+    "symbol": "CLAWDE",
+    "direcao": "LONG",
+    "score": 78,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
