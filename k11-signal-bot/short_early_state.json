@@ -1195,24 +1195,25 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "pressao_vendedora",
         "perda_ema_curta",
         "macd_virando_bear",
         "macd_hist_deteriorando",
-        "rvol_expansao"
+        "impulso_bearish"
       ],
-      "n_sinais": 4,
-      "preco_atual": 4.943,
-      "swing_low": 4.742,
-      "dist_estrutura_pct": 4.0664,
-      "rvol": 2.609,
-      "macd_hist": -0.001668,
-      "macd_signal": 0.041687,
+      "n_sinais": 5,
+      "preco_atual": 4.904,
+      "swing_low": 4.877,
+      "dist_estrutura_pct": 0.5506,
+      "rvol": 0.052,
+      "macd_hist": -0.005505,
+      "macd_signal": 0.010423,
       "macd": "bearish",
-      "ema10": 4.958762182166765,
+      "ema10": 4.914868985499712,
       "ema": "perdida",
-      "atr": 0.043600103361659495,
+      "atr": 0.034809913668239933,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T01:32:15.095641+00:00"
+      "ts": "2026-12-23T08:21:03.650750+00:00"
     },
     "HOME/USDT:USDT|30m": {
       "symbol": "HOME/USDT:USDT",
