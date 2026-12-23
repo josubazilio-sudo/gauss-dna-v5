@@ -133,25 +133,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "perda_estrutura",
         "pressao_vendedora",
         "perda_ema_curta",
-        "macd_hist_deteriorando",
-        "impulso_bearish"
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
       ],
-      "n_sinais": 5,
-      "preco_atual": 2.2188,
-      "swing_low": 2.1378,
-      "dist_estrutura_pct": 3.6506,
-      "rvol": 0.367,
-      "macd_hist": 0.005664,
-      "macd_signal": -0.005095,
-      "macd": "neutro/bull",
-      "ema10": 2.229387399476242,
+      "n_sinais": 4,
+      "preco_atual": 2.2855,
+      "swing_low": 2.198,
+      "dist_estrutura_pct": 3.8285,
+      "rvol": 0.827,
+      "macd_hist": -0.001539,
+      "macd_signal": 0.019115,
+      "macd": "bearish",
+      "ema10": 2.2938132409101217,
       "ema": "perdida",
-      "atr": 0.026206525307310543,
+      "atr": 0.027295328398527482,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T14:40:30.407557+00:00"
+      "ts": "2026-12-23T21:02:18.914901+00:00"
     },
     "PAXG/USDT:USDT|30m": {
       "symbol": "PAXG/USDT:USDT",
@@ -1268,6 +1267,31 @@
       "atr": 0.00044513238039430085,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T20:39:27.104131+00:00"
+    },
+    "PIEVERSE/USDT:USDT|30m": {
+      "symbol": "PIEVERSE/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 4.02,
+      "swing_low": 3.8685,
+      "dist_estrutura_pct": 3.7687,
+      "rvol": 3.336,
+      "macd_hist": 0.012293,
+      "macd_signal": 0.009614,
+      "macd": "neutro/bull",
+      "ema10": 3.976427023693353,
+      "ema": "segura",
+      "atr": 0.054144060279593044,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T21:02:20.653725+00:00"
     }
   }
 }
