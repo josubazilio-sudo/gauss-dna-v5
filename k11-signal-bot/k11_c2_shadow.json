@@ -780,5 +780,18 @@
     "score": 95,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 80,
+    "timeframe": "30m",
+    "ts": 1798037857.1891215,
+    "trade_id": 59,
+    "symbol": "INJ",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
