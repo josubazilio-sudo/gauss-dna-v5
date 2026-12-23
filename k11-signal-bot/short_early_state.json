@@ -1220,33 +1220,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T17:03:17.163738+00:00"
     },
-    "FRAX/USDT:USDT|30m": {
-      "symbol": "FRAX/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 6,
-      "preco_atual": 0.3228,
-      "swing_low": 0.3373,
-      "dist_estrutura_pct": -4.4919,
-      "rvol": 1.279,
-      "macd_hist": -0.002013,
-      "macd_signal": -0.005645,
-      "macd": "neutro/bull",
-      "ema10": 0.3355643402397867,
-      "ema": "perdida",
-      "atr": 0.007620823346804736,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T17:08:53.557519+00:00"
-    },
     "EDGE/USDT:USDT|30m": {
       "symbol": "EDGE/USDT:USDT",
       "timeframe": "30m",
