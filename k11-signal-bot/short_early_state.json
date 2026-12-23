@@ -1726,6 +1726,81 @@
       "atr": 0.008552920760838773,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T21:19:27.543766+00:00"
+    },
+    "ETC/USDT:USDT|30m": {
+      "symbol": "ETC/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 4.881,
+      "swing_low": 4.78,
+      "dist_estrutura_pct": 2.0692,
+      "rvol": 1.209,
+      "macd_hist": 0.005827,
+      "macd_signal": -0.005796,
+      "macd": "neutro/bull",
+      "ema10": 4.880528289240507,
+      "ema": "segura",
+      "atr": 0.029492934603927285,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T21:25:14.752755+00:00"
+    },
+    "TIA/USDT:USDT|30m": {
+      "symbol": "TIA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.2356,
+      "swing_low": 0.2293,
+      "dist_estrutura_pct": 2.674,
+      "rvol": 1.274,
+      "macd_hist": 0.000226,
+      "macd_signal": 0.000789,
+      "macd": "bearish",
+      "ema10": 0.2362482248311688,
+      "ema": "perdida",
+      "atr": 0.0025408494647098834,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T21:25:17.016378+00:00"
+    },
+    "POL/USDT:USDT|30m": {
+      "symbol": "POL/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.05618,
+      "swing_low": 0.05563,
+      "dist_estrutura_pct": 0.979,
+      "rvol": 0.67,
+      "macd_hist": 3e-06,
+      "macd_signal": 1.3e-05,
+      "macd": "bearish",
+      "ema10": 0.056266277129912515,
+      "ema": "perdida",
+      "atr": 0.00039217674573696875,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T21:25:17.286606+00:00"
     }
   }
 }
