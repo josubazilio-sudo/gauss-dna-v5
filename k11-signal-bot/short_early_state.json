@@ -1963,6 +1963,31 @@
       "atr": 0.0014728052270505715,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T11:22:34.174140+00:00"
+    },
+    "MIRA/USDT:USDT|30m": {
+      "symbol": "MIRA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.02552,
+      "swing_low": 0.025,
+      "dist_estrutura_pct": 2.0376,
+      "rvol": 1.797,
+      "macd_hist": 5.5e-05,
+      "macd_signal": -0.000339,
+      "macd": "neutro/bull",
+      "ema10": 0.025606001591993444,
+      "ema": "perdida",
+      "atr": 0.0005834809845954577,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T11:28:11.796049+00:00"
     }
   }
 }
