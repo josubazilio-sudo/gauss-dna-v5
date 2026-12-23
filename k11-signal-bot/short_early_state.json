@@ -1531,6 +1531,32 @@
       "atr": 0.05950809854499163,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T10:36:52.220603+00:00"
+    },
+    "BMT/USDT:USDT|30m": {
+      "symbol": "BMT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.0144,
+      "swing_low": 0.01425,
+      "dist_estrutura_pct": 1.0417,
+      "rvol": 0.807,
+      "macd_hist": 3e-05,
+      "macd_signal": -0.000231,
+      "macd": "neutro/bull",
+      "ema10": 0.01456245829626424,
+      "ema": "perdida",
+      "atr": 0.00019475153149957906,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T10:42:41.268257+00:00"
     }
   }
 }
