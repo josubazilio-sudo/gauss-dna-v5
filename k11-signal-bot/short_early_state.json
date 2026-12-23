@@ -1142,6 +1142,31 @@
       "atr": 0.008560277780171672,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T18:16:30.542042+00:00"
+    },
+    "LONGXIA/USDT:USDT|30m": {
+      "symbol": "LONGXIA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.013481,
+      "swing_low": 0.013089,
+      "dist_estrutura_pct": 2.9078,
+      "rvol": 0.306,
+      "macd_hist": -7.5e-05,
+      "macd_signal": -2e-06,
+      "macd": "bearish",
+      "ema10": 0.01378737386577364,
+      "ema": "perdida",
+      "atr": 0.0003965914056380174,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T18:55:48.960490+00:00"
     }
   }
 }
