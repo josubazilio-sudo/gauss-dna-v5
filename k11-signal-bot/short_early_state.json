@@ -185,24 +185,23 @@
       "early": true,
       "sinais": [
         "perda_estrutura",
-        "perda_ema_curta",
-        "macd_virando_bear",
+        "pressao_vendedora",
         "macd_hist_deteriorando",
-        "liquidez_proxima"
+        "impulso_bearish"
       ],
-      "n_sinais": 5,
-      "preco_atual": 0.04811,
-      "swing_low": 0.04835,
-      "dist_estrutura_pct": -0.4989,
-      "rvol": 0.895,
-      "macd_hist": -3.8e-05,
-      "macd_signal": -0.00072,
-      "macd": "neutro/bull",
-      "ema10": 0.04873959593402218,
-      "ema": "perdida",
-      "atr": 0.0007462777917464441,
+      "n_sinais": 4,
+      "preco_atual": 0.05491,
+      "swing_low": 0.04722,
+      "dist_estrutura_pct": 14.0047,
+      "rvol": 0.333,
+      "macd_hist": 0.000451,
+      "macd_signal": 0.001723,
+      "macd": "bearish",
+      "ema10": 0.05454079310525367,
+      "ema": "segura",
+      "atr": 0.00195815466791639,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-21T22:21:46.220240+00:00"
+      "ts": "2026-12-23T00:52:47.174931+00:00"
     },
     "PENDLE/USDT:USDT|30m": {
       "symbol": "PENDLE/USDT:USDT",
@@ -2602,6 +2601,57 @@
       "atr": 0.004764884952277852,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T00:47:07.225659+00:00"
+    },
+    "ARB/USDT:USDT|30m": {
+      "symbol": "ARB/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.10662,
+      "swing_low": 0.09925,
+      "dist_estrutura_pct": 6.9124,
+      "rvol": 0.944,
+      "macd_hist": 0.000464,
+      "macd_signal": 0.001373,
+      "macd": "bearish",
+      "ema10": 0.10673371903166406,
+      "ema": "perdida",
+      "atr": 0.001533827195714355,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T00:52:48.354940+00:00"
+    },
+    "FARTCOIN/USDT:USDT|30m": {
+      "symbol": "FARTCOIN/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.06449,
+      "swing_low": 0.06028,
+      "dist_estrutura_pct": 6.5281,
+      "rvol": 0.711,
+      "macd_hist": 0.000284,
+      "macd_signal": 0.000594,
+      "macd": "bearish",
+      "ema10": 0.06461632994598339,
+      "ema": "perdida",
+      "atr": 0.001026871411603489,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T00:52:50.724626+00:00"
     }
   }
 }
