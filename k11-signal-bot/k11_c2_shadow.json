@@ -838,5 +838,21 @@
     "score": 98,
     "entry_quality": 75,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 67 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 67,
+    "timeframe": "1h",
+    "ts": 1798060092.5179667,
+    "trade_id": 63,
+    "symbol": "PHAROS",
+    "direcao": "LONG",
+    "score": 92,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
