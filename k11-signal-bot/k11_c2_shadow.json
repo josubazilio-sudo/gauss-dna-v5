@@ -618,5 +618,18 @@
     "score": 77,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 75,
+    "timeframe": "30m",
+    "ts": 1797987845.4136274,
+    "trade_id": 48,
+    "symbol": "JELLYJELLY",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
