@@ -267,18 +267,18 @@
         "impulso_bearish"
       ],
       "n_sinais": 5,
-      "preco_atual": 0.05947,
+      "preco_atual": 0.05977,
       "swing_low": 0.05826,
-      "dist_estrutura_pct": 2.0346,
-      "rvol": 0.296,
-      "macd_hist": -0.00015,
-      "macd_signal": 0.000836,
+      "dist_estrutura_pct": 2.5264,
+      "rvol": 0.245,
+      "macd_hist": -8.1e-05,
+      "macd_signal": 0.000359,
       "macd": "bearish",
-      "ema10": 0.059806646040157584,
+      "ema10": 0.059791059241216415,
       "ema": "perdida",
-      "atr": 0.0012478286798097774,
+      "atr": 0.0006228679184593717,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T16:29:22.725935+00:00"
+      "ts": "2026-12-23T22:40:02.687463+00:00"
     },
     "HOME/USDT:USDT|30m": {
       "symbol": "HOME/USDT:USDT",
@@ -1850,6 +1850,56 @@
       "atr": 0.00745450867418968,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T22:34:16.944069+00:00"
+    },
+    "XPL/USDT:USDT|30m": {
+      "symbol": "XPL/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.02507,
+      "swing_low": 0.02369,
+      "dist_estrutura_pct": 5.5046,
+      "rvol": 1.884,
+      "macd_hist": 8.1e-05,
+      "macd_signal": 0.000238,
+      "macd": "bearish",
+      "ema10": 0.024779410664465807,
+      "ema": "segura",
+      "atr": 0.00034061765902740164,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T22:40:01.433183+00:00"
+    },
+    "NIGHT/USDT:USDT|30m": {
+      "symbol": "NIGHT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.03659,
+      "swing_low": 0.03583,
+      "dist_estrutura_pct": 2.0771,
+      "rvol": 0.415,
+      "macd_hist": 7.8e-05,
+      "macd_signal": -0.000226,
+      "macd": "neutro/bull",
+      "ema10": 0.03667493584528921,
+      "ema": "perdida",
+      "atr": 0.00038824728026345875,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T22:40:03.841205+00:00"
     }
   }
 }
