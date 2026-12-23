@@ -823,5 +823,20 @@
     "score": 98,
     "entry_quality": 75,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 98,
+    "timeframe": "1h",
+    "ts": 1798057694.3638625,
+    "trade_id": 62,
+    "symbol": "ALGO",
+    "direcao": "LONG",
+    "score": 98,
+    "entry_quality": 75,
+    "risco_pct": 3.0
   }
 ]
