@@ -808,5 +808,20 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 98,
+    "timeframe": "1h",
+    "ts": 1798052830.8724413,
+    "trade_id": 61,
+    "symbol": "RUNE",
+    "direcao": "LONG",
+    "score": 98,
+    "entry_quality": 75,
+    "risco_pct": 3.0
   }
 ]
