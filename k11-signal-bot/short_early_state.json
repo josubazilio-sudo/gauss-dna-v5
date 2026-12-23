@@ -1627,24 +1627,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "pressao_vendedora",
+        "perda_estrutura",
         "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando"
+        "rvol_expansao",
+        "liquidez_proxima"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.007288,
-      "swing_low": 0.006509,
-      "dist_estrutura_pct": 10.6888,
-      "rvol": 0.285,
-      "macd_hist": -1.6e-05,
-      "macd_signal": 0.000218,
+      "preco_atual": 0.006802,
+      "swing_low": 0.006812,
+      "dist_estrutura_pct": -0.147,
+      "rvol": 1.146,
+      "macd_hist": -6e-05,
+      "macd_signal": 1.6e-05,
       "macd": "bearish",
-      "ema10": 0.00733438119789868,
+      "ema10": 0.006913210827752405,
       "ema": "perdida",
-      "atr": 0.00033736326447635415,
+      "atr": 0.00024551384484651647,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T01:49:09.160273+00:00"
+      "ts": "2026-12-23T07:58:09.148390+00:00"
     },
     "SOL/USDT:USDT|30m": {
       "symbol": "SOL/USDT:USDT",
