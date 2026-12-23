@@ -1041,31 +1041,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T17:08:59.112968+00:00"
     },
-    "ALGO/USDT:USDT|30m": {
-      "symbol": "ALGO/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "rvol_expansao",
-        "impulso_bearish"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.10662,
-      "swing_low": 0.10592,
-      "dist_estrutura_pct": 0.6565,
-      "rvol": 2.415,
-      "macd_hist": -7.8e-05,
-      "macd_signal": -5.8e-05,
-      "macd": "bearish",
-      "ema10": 0.10679631840742532,
-      "ema": "perdida",
-      "atr": 0.0012125967239682129,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T17:25:50.127869+00:00"
-    },
     "STRK/USDT:USDT|30m": {
       "symbol": "STRK/USDT:USDT",
       "timeframe": "30m",
