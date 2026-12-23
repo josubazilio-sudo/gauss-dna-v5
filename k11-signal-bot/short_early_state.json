@@ -1215,6 +1215,31 @@
       "atr": 0.00048560445500307205,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T19:29:32.270197+00:00"
+    },
+    "RVN/USDT:USDT|30m": {
+      "symbol": "RVN/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.0005782,
+      "swing_low": 0.0005471,
+      "dist_estrutura_pct": 5.3788,
+      "rvol": 0.577,
+      "macd_hist": -3e-06,
+      "macd_signal": 1e-05,
+      "macd": "bearish",
+      "ema10": 0.0005804562411701682,
+      "ema": "perdida",
+      "atr": 1.751260585794137e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T19:40:43.806478+00:00"
     }
   }
 }
