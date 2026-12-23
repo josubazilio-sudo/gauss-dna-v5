@@ -1899,31 +1899,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T07:41:21.602633+00:00"
     },
-    "CC/USDT:USDT|30m": {
-      "symbol": "CC/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.08077,
-      "swing_low": 0.08221,
-      "dist_estrutura_pct": -1.7828,
-      "rvol": 0.984,
-      "macd_hist": -0.000328,
-      "macd_signal": -0.000269,
-      "macd": "bearish",
-      "ema10": 0.08152450935357704,
-      "ema": "perdida",
-      "atr": 0.000764460058409782,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T07:41:22.357571+00:00"
-    },
     "JELLYJELLY/USDT:USDT|30m": {
       "symbol": "JELLYJELLY/USDT:USDT",
       "timeframe": "30m",
