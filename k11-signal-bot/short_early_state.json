@@ -1095,32 +1095,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T16:35:05.796775+00:00"
     },
-    "BCH/USDT:USDT|30m": {
-      "symbol": "BCH/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 180.15,
-      "swing_low": 179.9,
-      "dist_estrutura_pct": 0.1388,
-      "rvol": 0.956,
-      "macd_hist": -0.190139,
-      "macd_signal": 0.090495,
-      "macd": "bearish",
-      "ema10": 180.73417072887574,
-      "ema": "perdida",
-      "atr": 1.2704553338740783,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T16:35:09.436056+00:00"
-    },
     "INJ/USDT:USDT|30m": {
       "symbol": "INJ/USDT:USDT",
       "timeframe": "30m",
