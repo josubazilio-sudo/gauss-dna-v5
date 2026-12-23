@@ -678,5 +678,20 @@
     "score": 70,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 62 < 75"
+    ],
+    "quality_final": 62,
+    "timeframe": "30m",
+    "ts": 1798016728.2737567,
+    "trade_id": 52,
+    "symbol": "API3",
+    "direcao": "LONG",
+    "score": 85,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
