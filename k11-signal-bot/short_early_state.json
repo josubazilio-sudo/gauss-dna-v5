@@ -2131,6 +2131,34 @@
       "atr": 0.00044004459554037635,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T23:14:42.581279+00:00"
+    },
+    "SKYAI/USDT:USDT|30m": {
+      "symbol": "SKYAI/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 7,
+      "preco_atual": 0.09069,
+      "swing_low": 0.09418,
+      "dist_estrutura_pct": -3.8483,
+      "rvol": 0.55,
+      "macd_hist": -7.6e-05,
+      "macd_signal": -0.003349,
+      "macd": "neutro/bull",
+      "ema10": 0.1017910065237442,
+      "ema": "perdida",
+      "atr": 0.006605114477861042,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T23:20:17.707542+00:00"
     }
   }
 }
