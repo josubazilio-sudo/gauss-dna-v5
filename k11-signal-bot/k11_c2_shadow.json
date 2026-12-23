@@ -647,5 +647,20 @@
     "score": 92,
     "entry_quality": 100,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 60 < 75"
+    ],
+    "quality_final": 60,
+    "timeframe": "30m",
+    "ts": 1798014758.75542,
+    "trade_id": 50,
+    "symbol": "NMR",
+    "direcao": "LONG",
+    "score": 85,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]

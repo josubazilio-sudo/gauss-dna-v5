@@ -1271,24 +1271,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando"
+        "perda_estrutura",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "impulso_bearish"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.17535,
-      "swing_low": 0.17208,
-      "dist_estrutura_pct": 1.8648,
-      "rvol": 0.715,
-      "macd_hist": -1e-05,
-      "macd_signal": 0.000248,
+      "preco_atual": 0.18805,
+      "swing_low": 0.17328,
+      "dist_estrutura_pct": 7.8543,
+      "rvol": 7.971,
+      "macd_hist": 0.001384,
+      "macd_signal": 0.002605,
       "macd": "bearish",
-      "ema10": 0.1757211367245166,
-      "ema": "perdida",
-      "atr": 0.00196282680230395,
+      "ema10": 0.1864526050924198,
+      "ema": "segura",
+      "atr": 0.00457319726875855,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T01:54:51.260575+00:00"
+      "ts": "2026-12-23T08:32:20.533053+00:00"
     },
     "BLUR/USDT:USDT|30m": {
       "symbol": "BLUR/USDT:USDT",
