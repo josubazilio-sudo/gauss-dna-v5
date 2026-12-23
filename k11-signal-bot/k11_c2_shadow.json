@@ -571,5 +571,37 @@
     "score": 85,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 64 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 64,
+    "timeframe": "1h",
+    "ts": 1797984504.4123223,
+    "trade_id": 45,
+    "symbol": "USELESS",
+    "direcao": "LONG",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 52 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 52,
+    "timeframe": "1h",
+    "ts": 1797984507.2442262,
+    "trade_id": 46,
+    "symbol": "PONS",
+    "direcao": "LONG",
+    "score": 77,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
