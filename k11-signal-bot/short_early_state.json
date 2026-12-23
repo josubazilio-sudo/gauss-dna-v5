@@ -633,32 +633,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T15:08:47.460069+00:00"
     },
-    "AGT/USDT:USDT|30m": {
-      "symbol": "AGT/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "impulso_bearish"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 0.03525,
-      "swing_low": 0.03062,
-      "dist_estrutura_pct": 13.1348,
-      "rvol": 0.613,
-      "macd_hist": -0.000225,
-      "macd_signal": 0.001117,
-      "macd": "bearish",
-      "ema10": 0.036169511264099466,
-      "ema": "perdida",
-      "atr": 0.0008639542794715014,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T15:14:38.593256+00:00"
-    },
     "SILVER/USDT:USDT|30m": {
       "symbol": "SILVER/USDT:USDT",
       "timeframe": "30m",
