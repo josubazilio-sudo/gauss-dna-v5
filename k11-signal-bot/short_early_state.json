@@ -865,31 +865,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T16:40:42.600930+00:00"
     },
-    "MUBARAK/USDT:USDT|30m": {
-      "symbol": "MUBARAK/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.02561,
-      "swing_low": 0.02584,
-      "dist_estrutura_pct": -0.8981,
-      "rvol": 0.35,
-      "macd_hist": -0.000108,
-      "macd_signal": -4.6e-05,
-      "macd": "bearish",
-      "ema10": 0.025874140332677244,
-      "ema": "perdida",
-      "atr": 0.000246870009439401,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T16:40:46.554889+00:00"
-    },
     "BANK/USDT:USDT|30m": {
       "symbol": "BANK/USDT:USDT",
       "timeframe": "30m",
@@ -1169,6 +1144,56 @@
       "atr": 0.0021606825328937037,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T19:07:05.247259+00:00"
+    },
+    "FARTCOIN/USDT:USDT|30m": {
+      "symbol": "FARTCOIN/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.06384,
+      "swing_low": 0.06341,
+      "dist_estrutura_pct": 0.6736,
+      "rvol": 1.975,
+      "macd_hist": -7.9e-05,
+      "macd_signal": -7.5e-05,
+      "macd": "bearish",
+      "ema10": 0.0641893955737245,
+      "ema": "perdida",
+      "atr": 0.0007386445465429774,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T19:12:35.309712+00:00"
+    },
+    "ICNT/USDT:USDT|30m": {
+      "symbol": "ICNT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.3826,
+      "swing_low": 0.379,
+      "dist_estrutura_pct": 0.9409,
+      "rvol": 0.239,
+      "macd_hist": -6.7e-05,
+      "macd_signal": -0.006258,
+      "macd": "neutro/bull",
+      "ema10": 0.38880026352941327,
+      "ema": "perdida",
+      "atr": 0.007621726830597739,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T19:12:41.744958+00:00"
     }
   }
 }
