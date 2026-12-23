@@ -1808,6 +1808,31 @@
       "atr": 0.0009005129371593831,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T11:39:42.209753+00:00"
+    },
+    "SILVER/USDT:USDT|30m": {
+      "symbol": "SILVER/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 41.43,
+      "swing_low": 40.93,
+      "dist_estrutura_pct": 1.2069,
+      "rvol": 1.115,
+      "macd_hist": 0.024259,
+      "macd_signal": -0.018798,
+      "macd": "neutro/bull",
+      "ema10": 41.43075642827272,
+      "ema": "perdida",
+      "atr": 0.15779659638895294,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T11:45:11.467902+00:00"
     }
   }
 }
