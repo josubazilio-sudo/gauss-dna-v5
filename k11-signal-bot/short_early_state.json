@@ -1319,6 +1319,31 @@
       "atr": 0.0024604097395894858,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T19:23:53.728722+00:00"
+    },
+    "SKY/USDT:USDT|30m": {
+      "symbol": "SKY/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.04385,
+      "swing_low": 0.04266,
+      "dist_estrutura_pct": 2.7138,
+      "rvol": 0.221,
+      "macd_hist": 6.6e-05,
+      "macd_signal": 3e-05,
+      "macd": "neutro/bull",
+      "ema10": 0.04388608694986493,
+      "ema": "perdida",
+      "atr": 0.00048560445500307205,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T19:29:32.270197+00:00"
     }
   }
 }
