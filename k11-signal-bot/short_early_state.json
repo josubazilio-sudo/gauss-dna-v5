@@ -235,24 +235,25 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "perda_estrutura",
         "pressao_vendedora",
-        "perda_ema_curta",
-        "impulso_bearish",
-        "liquidez_proxima"
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "impulso_bearish"
       ],
-      "n_sinais": 4,
-      "preco_atual": 1414.6,
-      "swing_low": 1407.82,
-      "dist_estrutura_pct": 0.4793,
-      "rvol": 0.346,
-      "macd_hist": 0.587545,
-      "macd_signal": -1.236976,
-      "macd": "neutro/bull",
-      "ema10": 1415.439495334308,
-      "ema": "perdida",
-      "atr": 5.793400414286846,
+      "n_sinais": 5,
+      "preco_atual": 1452.64,
+      "swing_low": 1412.29,
+      "dist_estrutura_pct": 2.7777,
+      "rvol": 1.895,
+      "macd_hist": 2.886141,
+      "macd_signal": 8.564652,
+      "macd": "bearish",
+      "ema10": 1450.7689395171092,
+      "ema": "segura",
+      "atr": 10.369730020483662,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T08:26:51.205858+00:00"
+      "ts": "2026-12-23T18:16:32.334732+00:00"
     },
     "DIA/USDT:USDT|30m": {
       "symbol": "DIA/USDT:USDT",
@@ -1190,6 +1191,32 @@
       "atr": 0.005475018708007066,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T18:10:49.944746+00:00"
+    },
+    "ATOM/USDT:USDT|30m": {
+      "symbol": "ATOM/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.958,
+      "swing_low": 0.946,
+      "dist_estrutura_pct": 1.2526,
+      "rvol": 0.403,
+      "macd_hist": -0.000189,
+      "macd_signal": 0.001916,
+      "macd": "bearish",
+      "ema10": 0.9580317133690964,
+      "ema": "perdida",
+      "atr": 0.008560277780171672,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T18:16:30.542042+00:00"
     }
   }
 }
