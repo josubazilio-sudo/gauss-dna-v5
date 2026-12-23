@@ -767,5 +767,18 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 80,
+    "timeframe": "30m",
+    "ts": 1798036841.967251,
+    "trade_id": 58,
+    "symbol": "PENGU",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
