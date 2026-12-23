@@ -738,5 +738,21 @@
     "score": 90,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 57 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 57,
+    "timeframe": "1h",
+    "ts": 1798027349.4305367,
+    "trade_id": 56,
+    "symbol": "TAG",
+    "direcao": "LONG",
+    "score": 82,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
