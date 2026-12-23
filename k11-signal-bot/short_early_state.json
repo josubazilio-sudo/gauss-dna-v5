@@ -1165,6 +1165,31 @@
       "atr": 0.0010464251948436028,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-23T17:53:58.853359+00:00"
+    },
+    "WLD/USDT:USDT|30m": {
+      "symbol": "WLD/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.2595,
+      "swing_low": 0.2408,
+      "dist_estrutura_pct": 7.2062,
+      "rvol": 3.556,
+      "macd_hist": 0.001762,
+      "macd_signal": 0.002373,
+      "macd": "bearish",
+      "ema10": 0.2548029100958145,
+      "ema": "segura",
+      "atr": 0.005475018708007066,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-23T18:10:49.944746+00:00"
     }
   }
 }
