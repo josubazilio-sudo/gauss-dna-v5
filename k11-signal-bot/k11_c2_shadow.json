@@ -662,5 +662,21 @@
     "score": 85,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 45 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 45,
+    "timeframe": "1h",
+    "ts": 1798016471.0022354,
+    "trade_id": 51,
+    "symbol": "BTR",
+    "direcao": "SHORT",
+    "score": 70,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
