@@ -854,5 +854,31 @@
     "score": 92,
     "entry_quality": 100,
     "risco_pct": 0.5
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 100,
+    "timeframe": "30m",
+    "ts": 1798061812.4424393,
+    "trade_id": 64,
+    "symbol": "MONAD",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 77,
+    "timeframe": "30m",
+    "ts": 1798061815.2623699,
+    "trade_id": 65,
+    "symbol": "BLESS",
+    "direcao": "SHORT",
+    "score": 85,
+    "entry_quality": 75,
+    "risco_pct": 0.75
   }
 ]
