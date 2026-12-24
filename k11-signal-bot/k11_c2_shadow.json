@@ -928,5 +928,18 @@
     "score": 83,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 100,
+    "timeframe": "30m",
+    "ts": 1798101410.7201364,
+    "trade_id": 69,
+    "symbol": "CATI",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
