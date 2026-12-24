@@ -2302,6 +2302,81 @@
       "atr": 0.0034869509270025476,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T13:14:48.004093+00:00"
+    },
+    "LDO/USDT:USDT|30m": {
+      "symbol": "LDO/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.2234,
+      "swing_low": 0.2101,
+      "dist_estrutura_pct": 5.9534,
+      "rvol": 1.381,
+      "macd_hist": 0.000195,
+      "macd_signal": 0.003619,
+      "macd": "bearish",
+      "ema10": 0.22293177794641494,
+      "ema": "segura",
+      "atr": 0.0027837861570015592,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T13:20:33.730078+00:00"
+    },
+    "MUBARAK/USDT:USDT|30m": {
+      "symbol": "MUBARAK/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.02681,
+      "swing_low": 0.02546,
+      "dist_estrutura_pct": 5.0354,
+      "rvol": 4.954,
+      "macd_hist": 7.4e-05,
+      "macd_signal": 0.000226,
+      "macd": "bearish",
+      "ema10": 0.026724667796653296,
+      "ema": "segura",
+      "atr": 0.00028053805724561725,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T13:20:38.976951+00:00"
+    },
+    "NIGHT/USDT:USDT|30m": {
+      "symbol": "NIGHT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.0366,
+      "swing_low": 0.03617,
+      "dist_estrutura_pct": 1.1749,
+      "rvol": 3.255,
+      "macd_hist": -0.00011,
+      "macd_signal": 0.000129,
+      "macd": "bearish",
+      "ema10": 0.036982220278471374,
+      "ema": "perdida",
+      "atr": 0.00039251456770034605,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T13:20:39.400311+00:00"
     }
   }
 }
