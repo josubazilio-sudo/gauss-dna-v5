@@ -969,5 +969,18 @@
     "score": 95,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 78,
+    "timeframe": "30m",
+    "ts": 1798106835.9463792,
+    "trade_id": 72,
+    "symbol": "AT",
+    "direcao": "SHORT",
+    "score": 93,
+    "entry_quality": 80,
+    "risco_pct": 0.75
   }
 ]
