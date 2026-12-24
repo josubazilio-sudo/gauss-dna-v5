@@ -1957,6 +1957,32 @@
       "atr": 0.558569831576149,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T19:42:13.747890+00:00"
+    },
+    "PENGU/USDT:USDT|30m": {
+      "symbol": "PENGU/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.003326,
+      "swing_low": 0.00335,
+      "dist_estrutura_pct": -0.7216,
+      "rvol": 0.253,
+      "macd_hist": -1.7e-05,
+      "macd_signal": 2.9e-05,
+      "macd": "bearish",
+      "ema10": 0.003376879028851466,
+      "ema": "perdida",
+      "atr": 3.6503966543854385e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T19:53:54.547250+00:00"
     }
   }
 }
