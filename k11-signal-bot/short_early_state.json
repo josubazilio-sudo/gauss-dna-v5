@@ -2503,31 +2503,6 @@
       "atr": 0.004860484713766649,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T11:21:05.965302+00:00"
-    },
-    "BLUR/USDT:USDT|30m": {
-      "symbol": "BLUR/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.002906,
-      "swing_low": 0.002869,
-      "dist_estrutura_pct": 1.2732,
-      "rvol": 3.808,
-      "macd_hist": -2.5e-05,
-      "macd_signal": 5.4e-05,
-      "macd": "bearish",
-      "ema10": 0.0030480247251915326,
-      "ema": "perdida",
-      "atr": 0.00010927027694802546,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T11:21:10.682365+00:00"
     }
   }
 }
