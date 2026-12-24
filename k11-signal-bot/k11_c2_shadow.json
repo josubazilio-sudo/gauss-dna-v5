@@ -1195,5 +1195,18 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 80,
+    "timeframe": "30m",
+    "ts": 1798155146.6392264,
+    "trade_id": 87,
+    "symbol": "TLM",
+    "direcao": "LONG",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
