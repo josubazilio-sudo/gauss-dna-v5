@@ -134,24 +134,24 @@
       "early": true,
       "sinais": [
         "perda_estrutura",
-        "pressao_vendedora",
         "perda_ema_curta",
+        "macd_virando_bear",
         "macd_hist_deteriorando",
-        "impulso_bearish"
+        "liquidez_proxima"
       ],
       "n_sinais": 5,
-      "preco_atual": 0.4048,
-      "swing_low": 0.3975,
-      "dist_estrutura_pct": 1.8034,
-      "rvol": 0.79,
-      "macd_hist": 0.000206,
-      "macd_signal": 0.000998,
+      "preco_atual": 0.4006,
+      "swing_low": 0.4036,
+      "dist_estrutura_pct": -0.7489,
+      "rvol": 0.708,
+      "macd_hist": -0.000863,
+      "macd_signal": 0.001198,
       "macd": "bearish",
-      "ema10": 0.40509448453476493,
+      "ema10": 0.40550852919594144,
       "ema": "perdida",
-      "atr": 0.0018757948101546787,
+      "atr": 0.003268721765269404,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T12:51:42.795035+00:00"
+      "ts": "2026-12-24T18:55:32.690585+00:00"
     },
     "TRX/USDT:USDT|30m": {
       "symbol": "TRX/USDT:USDT",
@@ -541,24 +541,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "perda_estrutura",
         "pressao_vendedora",
+        "macd_virando_bear",
         "macd_hist_deteriorando",
-        "rvol_expansao"
+        "impulso_bearish"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.00673,
-      "swing_low": 0.006445,
-      "dist_estrutura_pct": 4.2348,
-      "rvol": 1.385,
-      "macd_hist": 1.8e-05,
-      "macd_signal": 3.7e-05,
+      "preco_atual": 0.006924,
+      "swing_low": 0.006637,
+      "dist_estrutura_pct": 4.145,
+      "rvol": 0.192,
+      "macd_hist": -2e-06,
+      "macd_signal": 9.1e-05,
       "macd": "bearish",
-      "ema10": 0.006691965204813047,
+      "ema10": 0.006923242603477967,
       "ema": "segura",
-      "atr": 5.8410541034443834e-05,
+      "atr": 7.522405672088924e-05,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T12:00:46.546520+00:00"
+      "ts": "2026-12-24T18:55:33.167954+00:00"
     },
     "SOL/USDT:USDT|30m": {
       "symbol": "SOL/USDT:USDT",
