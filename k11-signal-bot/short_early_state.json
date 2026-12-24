@@ -1981,6 +1981,31 @@
       "atr": 7.335206559707126,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T08:19:54.185242+00:00"
+    },
+    "BLESS/USDT:USDT|30m": {
+      "symbol": "BLESS/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.009067,
+      "swing_low": 0.008991,
+      "dist_estrutura_pct": 0.8382,
+      "rvol": 1.318,
+      "macd_hist": -3e-06,
+      "macd_signal": 9e-06,
+      "macd": "bearish",
+      "ema10": 0.00908312724797249,
+      "ema": "perdida",
+      "atr": 6.249762881331788e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T08:31:07.219735+00:00"
     }
   }
 }
