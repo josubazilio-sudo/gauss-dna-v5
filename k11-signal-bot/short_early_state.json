@@ -2455,6 +2455,32 @@
       "atr": 0.000349666784790313,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T12:34:38.787829+00:00"
+    },
+    "USELESS/USDT:USDT|30m": {
+      "symbol": "USELESS/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.11873,
+      "swing_low": 0.1158,
+      "dist_estrutura_pct": 2.4678,
+      "rvol": 0.782,
+      "macd_hist": -0.000163,
+      "macd_signal": 0.001407,
+      "macd": "bearish",
+      "ema10": 0.11891838738527213,
+      "ema": "perdida",
+      "atr": 0.001735454395430339,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T12:40:20.441430+00:00"
     }
   }
 }
