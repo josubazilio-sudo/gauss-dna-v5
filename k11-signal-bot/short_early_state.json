@@ -1361,6 +1361,31 @@
       "atr": 7.494523189671454e-06,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T23:20:22.835607+00:00"
+    },
+    "TOSHI/USDT:USDT|30m": {
+      "symbol": "TOSHI/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 6.83e-05,
+      "swing_low": 6.73e-05,
+      "dist_estrutura_pct": 1.4641,
+      "rvol": 0.86,
+      "macd_hist": -0.0,
+      "macd_signal": -0.0,
+      "macd": "neutro/bull",
+      "ema10": 6.846516051083679e-05,
+      "ema": "perdida",
+      "atr": 6.412571955943507e-07,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T23:53:52.832595+00:00"
     }
   }
 }
