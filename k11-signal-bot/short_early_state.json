@@ -742,24 +742,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "perda_estrutura",
         "pressao_vendedora",
-        "perda_ema_curta",
         "macd_hist_deteriorando",
-        "impulso_bearish"
+        "rvol_expansao"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.9264,
-      "swing_low": 0.9018,
-      "dist_estrutura_pct": 2.6554,
-      "rvol": 0.358,
-      "macd_hist": 0.001269,
-      "macd_signal": 0.000437,
-      "macd": "neutro/bull",
-      "ema10": 0.9277002196910533,
-      "ema": "perdida",
-      "atr": 0.008552920760838773,
+      "preco_atual": 0.9541,
+      "swing_low": 0.9161,
+      "dist_estrutura_pct": 3.9828,
+      "rvol": 1.448,
+      "macd_hist": 0.002595,
+      "macd_signal": 0.005199,
+      "macd": "bearish",
+      "ema10": 0.9479372942884041,
+      "ema": "segura",
+      "atr": 0.006496455025276761,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-23T21:19:27.543766+00:00"
+      "ts": "2026-12-24T11:32:17.653606+00:00"
     },
     "TIA/USDT:USDT|30m": {
       "symbol": "TIA/USDT:USDT",
