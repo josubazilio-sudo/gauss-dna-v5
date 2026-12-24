@@ -2282,6 +2282,33 @@
       "atr": 9.794831302326665e-06,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T17:11:03.868921+00:00"
+    },
+    "BLESS/USDT:USDT|30m": {
+      "symbol": "BLESS/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 0.008991,
+      "swing_low": 0.008965,
+      "dist_estrutura_pct": 0.2892,
+      "rvol": 0.766,
+      "macd_hist": -4e-06,
+      "macd_signal": -9e-06,
+      "macd": "neutro/bull",
+      "ema10": 0.00902709581783177,
+      "ema": "perdida",
+      "atr": 6.209822173255345e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T17:16:50.066806+00:00"
     }
   }
 }
