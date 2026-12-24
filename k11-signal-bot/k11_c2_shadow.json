@@ -1116,5 +1116,37 @@
     "score": 83,
     "entry_quality": 85,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 60 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 60,
+    "timeframe": "1h",
+    "ts": 1798146260.3778548,
+    "trade_id": 82,
+    "symbol": "HOT",
+    "direcao": "SHORT",
+    "score": 85,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 55 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 55,
+    "timeframe": "1h",
+    "ts": 1798146263.236849,
+    "trade_id": 83,
+    "symbol": "REZ",
+    "direcao": "SHORT",
+    "score": 80,
+    "entry_quality": 95,
+    "risco_pct": 0.75
   }
 ]
