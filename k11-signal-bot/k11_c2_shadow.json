@@ -995,5 +995,35 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 67 < 75"
+    ],
+    "quality_final": 67,
+    "timeframe": "30m",
+    "ts": 1798117398.0521574,
+    "trade_id": 74,
+    "symbol": "PHA",
+    "direcao": "SHORT",
+    "score": 92,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 77,
+    "timeframe": "1h",
+    "ts": 1798117401.437776,
+    "trade_id": 75,
+    "symbol": "SI",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
