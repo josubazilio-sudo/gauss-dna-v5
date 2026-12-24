@@ -5,6 +5,13 @@ on:
     - cron: "0 * * * *"
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: k11-keepalive
+  cancel-in-progress: false
+
 jobs:
   keepalive:
     runs-on: ubuntu-latest
@@ -17,6 +24,14 @@ jobs:
           echo "$(date -u)" > k11-signal-bot/.keepalive
           git add k11-signal-bot/.keepalive
           git commit -m "keepalive $(date -u +%H:%M)" || echo "noop"
-          git push
+          for attempt in 1 2 3 4 5; do
+            git fetch origin master --quiet || true
+            git rebase -X theirs origin/master >/dev/null 2>&1 || { git rebase --abort 2>/dev/null || true; sleep $((attempt * 3)); continue; }
+            if git push origin HEAD:master; then
+              exit 0
+            fi
+            sleep $((attempt * 3))
+          done
+          echo "Falha ao pushar keepalive; ignorando."
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

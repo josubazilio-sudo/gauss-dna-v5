@@ -5,7 +5,7 @@ on:
     paths:
       - ".k12_trigger"
   schedule:
-    - cron: "2 * * * *"
+    - cron: "*/5 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -18,7 +18,7 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 355
+    timeout-minutes: 359
     steps:
       - uses: actions/checkout@v4
         with:
@@ -47,8 +47,35 @@ jobs:
           set -u
           git config user.name "K12 Bot"
           git config user.email "k12-bot@users.noreply.github.com"
+
+          # Sincroniza com o remoto preservando commits locais de estado.
+          # Evita non-fast-forward quando outro run/keepalive avancou o master.
+          sync_remote() {
+            for attempt in 1 2 3 4 5; do
+              git fetch origin master --quiet || true
+              if git rebase -X theirs origin/master; then
+                return 0
+              fi
+              git rebase --abort 2>/dev/null || true
+              sleep $((attempt * 3))
+            done
+            return 1
+          }
+
+          push_with_retry() {
+            url="$1"
+            for attempt in 1 2 3 4 5; do
+              sync_remote || true
+              if git push "$url" HEAD:master; then
+                return 0
+              fi
+              sleep $((attempt * 5))
+            done
+            return 1
+          }
+
           START=$(date +%s)
-          LIMIT=$((5*3600 + 10*60))
+          LIMIT=$((5*3600 + 45*60))
           while :; do
             echo "=== K12 ciclo $(date -u +%FT%TZ) ==="
             (cd k11-signal-bot && python runner.py) || echo "K12 ciclo terminou com erro (exit $?)"
@@ -68,9 +95,8 @@ jobs:
               echo "Sem mudancas de estado."
             else
               git commit -m "chore(k12): estado $(date -u +%Y-%m-%dT%H:%MZ)"
-              if ! git push origin HEAD:master; then
-                sleep 5
-                git push origin HEAD:master || echo "Falha ao enviar estado; proximo ciclo continua"
+              if ! push_with_retry origin; then
+                echo "Falha ao enviar estado; proximo ciclo continua"
               fi
             fi
             ELAPSED=$(( $(date +%s) - START ))
@@ -79,7 +105,14 @@ jobs:
               break
             fi
           done
+
+          # Agenda o proximo run imediato via push em .k12_trigger (PAT).
+          # Se o PAT nao disparar o workflow, o cron */5 mantem um run pendente.
           date -u +%FT%TZ > .k12_trigger
           git add .k12_trigger
-          git commit -m "chore(k12): agendar proximo ciclo continuo"
-          git push "https://x-access-token:${K12_PAT}@github.com/josubazilio-sudo/gauss-dna-v5.git" HEAD:master
+          git commit -m "chore(k12): agendar proximo ciclo continuo" || true
+          if [ -n "${K12_PAT:-}" ]; then
+            push_with_retry "https://x-access-token:${K12_PAT}@github.com/josubazilio-sudo/gauss-dna-v5.git" \
+              || echo "Falha ao agendar via PAT; cron continua."
+          fi
+          push_with_retry origin || echo "Falha ao enviar trigger; cron continua."
