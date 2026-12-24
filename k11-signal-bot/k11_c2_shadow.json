@@ -896,5 +896,21 @@
     "score": 70,
     "entry_quality": 80,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 46 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 46,
+    "timeframe": "1h",
+    "ts": 1798070795.7885215,
+    "trade_id": 67,
+    "symbol": "BRETT",
+    "direcao": "SHORT",
+    "score": 71,
+    "entry_quality": 85,
+    "risco_pct": 0.75
   }
 ]
