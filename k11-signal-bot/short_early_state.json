@@ -1529,33 +1529,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T18:38:00.303891+00:00"
     },
-    "ETH/USDT:USDT|30m": {
-      "symbol": "ETH/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "impulso_bearish",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 6,
-      "preco_atual": 1546.0,
-      "swing_low": 1556.69,
-      "dist_estrutura_pct": -0.6915,
-      "rvol": 1.342,
-      "macd_hist": -3.974401,
-      "macd_signal": 8.827712,
-      "macd": "bearish",
-      "ema10": 1567.1629413973083,
-      "ema": "perdida",
-      "atr": 15.185279887943073,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T18:38:02.376359+00:00"
-    },
     "FILECOIN/USDT:USDT|30m": {
       "symbol": "FILECOIN/USDT:USDT",
       "timeframe": "30m",
@@ -1926,31 +1899,6 @@
       "atr": 6.536364121377086e-05,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T19:07:15.101552+00:00"
-    },
-    "USDC/USDT:USDT|30m": {
-      "symbol": "USDC/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 1.00009,
-      "swing_low": 1.00035,
-      "dist_estrutura_pct": -0.026,
-      "rvol": 0.092,
-      "macd_hist": -3.7e-05,
-      "macd_signal": -5.5e-05,
-      "macd": "neutro/bull",
-      "ema10": 1.0002157859372087,
-      "ema": "perdida",
-      "atr": 3.560936743685202e-05,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T19:07:15.425369+00:00"
     },
     "NIGHT/USDT:USDT|30m": {
       "symbol": "NIGHT/USDT:USDT",
