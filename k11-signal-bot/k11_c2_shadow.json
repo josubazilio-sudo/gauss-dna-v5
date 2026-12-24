@@ -912,5 +912,21 @@
     "score": 71,
     "entry_quality": 85,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 68 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 68,
+    "timeframe": "1h",
+    "ts": 1798100063.3416665,
+    "trade_id": 68,
+    "symbol": "XDP",
+    "direcao": "LONG",
+    "score": 83,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
