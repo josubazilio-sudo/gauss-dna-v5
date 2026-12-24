@@ -880,5 +880,21 @@
     "score": 85,
     "entry_quality": 75,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 55 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 55,
+    "timeframe": "1h",
+    "ts": 1798070448.6734645,
+    "trade_id": 66,
+    "symbol": "SPORTFUN",
+    "direcao": "SHORT",
+    "score": 70,
+    "entry_quality": 80,
+    "risco_pct": 0.75
   }
 ]
