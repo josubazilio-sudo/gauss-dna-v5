@@ -1270,22 +1270,22 @@
       "sinais": [
         "perda_estrutura",
         "pressao_vendedora",
-        "macd_hist_deteriorando",
+        "rvol_expansao",
         "impulso_bearish"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.1347,
-      "swing_low": 0.1266,
-      "dist_estrutura_pct": 6.0134,
-      "rvol": 0.167,
-      "macd_hist": 0.000273,
-      "macd_signal": 0.001119,
+      "preco_atual": 0.1405,
+      "swing_low": 0.1341,
+      "dist_estrutura_pct": 4.5552,
+      "rvol": 2.017,
+      "macd_hist": 0.000466,
+      "macd_signal": 0.001322,
       "macd": "bearish",
-      "ema10": 0.13449508484211015,
+      "ema10": 0.13856975200791624,
       "ema": "segura",
-      "atr": 0.0017090550375121385,
+      "atr": 0.0022692413139796114,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T00:12:13.781260+00:00"
+      "ts": "2026-12-24T10:29:43.559069+00:00"
     },
     "FILECOIN/USDT:USDT|30m": {
       "symbol": "FILECOIN/USDT:USDT",
@@ -2330,6 +2330,31 @@
       "atr": 0.0008328248961662026,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T10:24:10.708886+00:00"
+    },
+    "KOMA/USDT:USDT|30m": {
+      "symbol": "KOMA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.013122,
+      "swing_low": 0.012626,
+      "dist_estrutura_pct": 3.7799,
+      "rvol": 0.82,
+      "macd_hist": 1.1e-05,
+      "macd_signal": 8.4e-05,
+      "macd": "bearish",
+      "ema10": 0.013171204053669807,
+      "ema": "perdida",
+      "atr": 0.0004153356595490575,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T10:29:48.425282+00:00"
     }
   }
 }
