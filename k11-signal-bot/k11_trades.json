@@ -6297,7 +6297,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": 19.594184448189207,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 20.36,
+    "tempo_ate_mfe_h": 20.46,
     "tempo_ate_mae_h": 11.7,
     "perfil_real": null,
     "taxa_pct_saida": null,
@@ -7308,7 +7308,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.83,
-    "tempo_ate_mae_h": 6.71
+    "tempo_ate_mae_h": 6.8
   },
   {
     "id": 73,
@@ -7611,7 +7611,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 3.01,
-    "tempo_ate_mae_h": 3.78
+    "tempo_ate_mae_h": 3.87
   },
   {
     "id": 76,
@@ -7708,7 +7708,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 3.68,
+    "tempo_ate_mfe_h": 3.77,
     "tempo_ate_mae_h": 2.91
   },
   {
@@ -7811,7 +7811,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 0.69,
+    "tempo_ate_mfe_h": 0.79,
     "tempo_ate_mae_h": 0.41
   }
 ]
