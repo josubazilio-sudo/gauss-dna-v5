@@ -2204,6 +2204,34 @@
       "atr": 7.9620582786022265,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T16:13:28.606901+00:00"
+    },
+    "USDC/USDT:USDT|30m": {
+      "symbol": "USDC/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 7,
+      "preco_atual": 1.00035,
+      "swing_low": 1.00045,
+      "dist_estrutura_pct": -0.01,
+      "rvol": 3.138,
+      "macd_hist": -1.4e-05,
+      "macd_signal": -9e-06,
+      "macd": "bearish",
+      "ema10": 1.0004093071708253,
+      "ema": "perdida",
+      "atr": 2.0817408846461813e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T16:30:46.236888+00:00"
     }
   }
 }
