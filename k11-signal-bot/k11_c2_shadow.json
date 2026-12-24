@@ -982,5 +982,18 @@
     "score": 93,
     "entry_quality": 80,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 100,
+    "timeframe": "30m",
+    "ts": 1798108536.7895348,
+    "trade_id": 73,
+    "symbol": "PIEVERSE",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
