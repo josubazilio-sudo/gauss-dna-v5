@@ -1148,5 +1148,52 @@
     "score": 80,
     "entry_quality": 95,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 62 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 62,
+    "timeframe": "1h",
+    "ts": 1798150105.974524,
+    "trade_id": 84,
+    "symbol": "LPT",
+    "direcao": "SHORT",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 62 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 62,
+    "timeframe": "1h",
+    "ts": 1798150108.9926684,
+    "trade_id": 85,
+    "symbol": "ICP",
+    "direcao": "SHORT",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 100,
+    "timeframe": "1h",
+    "ts": 1798150111.9334497,
+    "trade_id": 86,
+    "symbol": "IOST",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
