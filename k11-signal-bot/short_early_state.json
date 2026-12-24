@@ -2252,30 +2252,56 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T11:21:05.965302+00:00"
     },
-    "LISTA/USDT:USDT|30m": {
-      "symbol": "LISTA/USDT:USDT",
+    "PENGU/USDT:USDT|30m": {
+      "symbol": "PENGU/USDT:USDT",
       "timeframe": "30m",
       "direcao": "SHORT",
       "early": true,
       "sinais": [
         "perda_estrutura",
-        "perda_ema_curta",
-        "rvol_expansao",
-        "liquidez_proxima"
+        "pressao_vendedora",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.09294,
-      "swing_low": 0.096,
-      "dist_estrutura_pct": -3.2924,
-      "rvol": 3.636,
-      "macd_hist": -0.000721,
-      "macd_signal": -0.001165,
-      "macd": "neutro/bull",
-      "ema10": 0.09564403033404828,
-      "ema": "perdida",
-      "atr": 0.001406663787345463,
+      "preco_atual": 0.003365,
+      "swing_low": 0.003238,
+      "dist_estrutura_pct": 3.7741,
+      "rvol": 0.603,
+      "macd_hist": 5e-06,
+      "macd_signal": 3.1e-05,
+      "macd": "bearish",
+      "ema10": 0.0033443254197714684,
+      "ema": "segura",
+      "atr": 2.324851879612471e-05,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T11:38:10.869630+00:00"
+      "ts": "2026-12-24T11:43:45.015973+00:00"
+    },
+    "GRIFFAIN/USDT:USDT|30m": {
+      "symbol": "GRIFFAIN/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.0084,
+      "swing_low": 0.00776,
+      "dist_estrutura_pct": 7.619,
+      "rvol": 0.796,
+      "macd_hist": 4.7e-05,
+      "macd_signal": 5.2e-05,
+      "macd": "bearish",
+      "ema10": 0.008446804185612564,
+      "ema": "perdida",
+      "atr": 0.00019762913234405323,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T11:43:50.278297+00:00"
     }
   }
 }
