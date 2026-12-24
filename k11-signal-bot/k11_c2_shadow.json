@@ -941,5 +941,18 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 100,
+    "timeframe": "30m",
+    "ts": 1798104791.109569,
+    "trade_id": 70,
+    "symbol": "MAV",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 85,
+    "risco_pct": 1.5
   }
 ]
