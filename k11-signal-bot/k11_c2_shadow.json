@@ -954,5 +954,20 @@
     "score": 100,
     "entry_quality": 85,
     "risco_pct": 1.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 95,
+    "timeframe": "1h",
+    "ts": 1798106496.7547555,
+    "trade_id": 71,
+    "symbol": "SCR",
+    "direcao": "LONG",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
