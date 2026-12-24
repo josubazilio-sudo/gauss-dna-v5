@@ -2383,6 +2383,32 @@
       "atr": 0.00034680723039126935,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-24T01:04:41.706547+00:00"
+    },
+    "KAS/USDT:USDT|30m": {
+      "symbol": "KAS/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.02281,
+      "swing_low": 0.0223,
+      "dist_estrutura_pct": 2.2359,
+      "rvol": 0.947,
+      "macd_hist": -9e-06,
+      "macd_signal": 0.000149,
+      "macd": "bearish",
+      "ema10": 0.022767312095541795,
+      "ema": "segura",
+      "atr": 0.00018730068119100782,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-24T01:10:23.078535+00:00"
     }
   }
 }
