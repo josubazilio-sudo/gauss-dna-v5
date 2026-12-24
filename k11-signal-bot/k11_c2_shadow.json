@@ -1069,5 +1069,52 @@
     "score": 100,
     "entry_quality": 75,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 75,
+    "timeframe": "1h",
+    "ts": 1798142746.728355,
+    "trade_id": 79,
+    "symbol": "MORPHO",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 68 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 68,
+    "timeframe": "1h",
+    "ts": 1798142749.67102,
+    "trade_id": 80,
+    "symbol": "MELANIA",
+    "direcao": "SHORT",
+    "score": 83,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 58 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 58,
+    "timeframe": "1h",
+    "ts": 1798142752.4756823,
+    "trade_id": 81,
+    "symbol": "COMP",
+    "direcao": "SHORT",
+    "score": 83,
+    "entry_quality": 85,
+    "risco_pct": 0.75
   }
 ]
