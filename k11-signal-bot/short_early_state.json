@@ -1532,6 +1532,33 @@
       "atr": 0.00414711783268472,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T02:15:25.741180+00:00"
+    },
+    "INJ/USDT:USDT|30m": {
+      "symbol": "INJ/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 5.151,
+      "swing_low": 5.086,
+      "dist_estrutura_pct": 1.2619,
+      "rvol": 1.073,
+      "macd_hist": -0.003171,
+      "macd_signal": -0.004019,
+      "macd": "neutro/bull",
+      "ema10": 5.17066226918265,
+      "ema": "perdida",
+      "atr": 0.03868117745846797,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T02:27:10.960548+00:00"
     }
   }
 }
