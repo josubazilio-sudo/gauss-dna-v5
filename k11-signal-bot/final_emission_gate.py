@@ -243,6 +243,12 @@ def bloquear_emissao(sinal: dict, contexto: str, logger=None) -> bool:
         aprovado = False
         motivos = [f"GATILHO_SENIOR: {sinal.get('gatilho_texto', 'nao avaliado')}"] + list(motivos)
 
+    if config.BLOQUEAR_CONTRA_TENDENCIA and sinal.get("contra_tendencia"):
+        if aprovado:
+            gatilho_senior.registrar({**sinal, "gatilho_texto": "contra a tendencia"})
+        aprovado = False
+        motivos = ["CONTRA_TENDENCIA: EMA10/21 e EMA50 contra a direcao"] + list(motivos)
+
     import long_gate
     motivo_long = long_gate.motivo_bloqueio(sinal)
     if motivo_long is None:
