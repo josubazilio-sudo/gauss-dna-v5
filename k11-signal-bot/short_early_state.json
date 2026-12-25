@@ -2287,6 +2287,34 @@
       "atr": 0.00666061528176639,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T15:16:46.771759+00:00"
+    },
+    "QNT/USDT:USDT|30m": {
+      "symbol": "QNT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 7,
+      "preco_atual": 118.99,
+      "swing_low": 119.42,
+      "dist_estrutura_pct": -0.3614,
+      "rvol": 1.489,
+      "macd_hist": -0.257971,
+      "macd_signal": 0.402817,
+      "macd": "bearish",
+      "ema10": 120.66456743801433,
+      "ema": "perdida",
+      "atr": 1.127737339663961,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T15:22:38.952335+00:00"
     }
   }
 }
