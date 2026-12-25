@@ -2452,8 +2452,8 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T15:52:25.847910+00:00"
     },
-    "HBAR/USDT:USDT|30m": {
-      "symbol": "HBAR/USDT:USDT",
+    "AVAX/USDT:USDT|30m": {
+      "symbol": "AVAX/USDT:USDT",
       "timeframe": "30m",
       "direcao": "SHORT",
       "early": true,
@@ -2466,18 +2466,18 @@
         "liquidez_proxima"
       ],
       "n_sinais": 6,
-      "preco_atual": 0.04699,
-      "swing_low": 0.04786,
-      "dist_estrutura_pct": -1.8515,
-      "rvol": 2.349,
-      "macd_hist": -0.000155,
-      "macd_signal": 3e-06,
+      "preco_atual": 5.907,
+      "swing_low": 5.932,
+      "dist_estrutura_pct": -0.4232,
+      "rvol": 2.797,
+      "macd_hist": -0.014298,
+      "macd_signal": 0.002976,
       "macd": "bearish",
-      "ema10": 0.04751321533757873,
+      "ema10": 5.95241683659882,
       "ema": "perdida",
-      "atr": 0.0003555415317829002,
+      "atr": 0.03521664521569512,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T15:52:27.824130+00:00"
+      "ts": "2026-12-25T15:58:30.992936+00:00"
     }
   }
 }
