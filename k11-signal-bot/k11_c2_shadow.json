@@ -1549,5 +1549,18 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 75,
+    "timeframe": "30m",
+    "ts": 1798230987.748063,
+    "trade_id": 114,
+    "symbol": "MONAD",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
