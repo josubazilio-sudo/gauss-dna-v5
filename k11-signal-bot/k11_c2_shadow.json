@@ -1312,41 +1312,13 @@
   {
     "would_block": true,
     "motivos": [
-      "QUALITY_ABAIXO_MIN: quality_final 70 < 75"
-    ],
-    "quality_final": 70,
-    "timeframe": "30m",
-    "ts": 1798173436.3473675,
-    "trade_id": 95,
-    "symbol": "VVV",
-    "direcao": "SHORT",
-    "score": 85,
-    "entry_quality": 95,
-    "risco_pct": 0.75
-  },
-  {
-    "would_block": false,
-    "motivos": [],
-    "quality_final": 90,
-    "timeframe": "30m",
-    "ts": 1798173439.5709484,
-    "trade_id": 96,
-    "symbol": "FRAX",
-    "direcao": "LONG",
-    "score": 90,
-    "entry_quality": 75,
-    "risco_pct": 3.0
-  },
-  {
-    "would_block": true,
-    "motivos": [
       "QUALITY_ABAIXO_MIN: quality_final 57 < 75",
       "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
     ],
     "quality_final": 57,
     "timeframe": "1h",
-    "ts": 1798175224.6611297,
-    "trade_id": 97,
+    "ts": 1798177369.494672,
+    "trade_id": 95,
     "symbol": "RAVE",
     "direcao": "SHORT",
     "score": 82,
@@ -1356,13 +1328,13 @@
   {
     "would_block": false,
     "motivos": [],
-    "quality_final": 92,
+    "quality_final": 94,
     "timeframe": "30m",
-    "ts": 1798175578.8936298,
-    "trade_id": 98,
+    "ts": 1798177372.4199142,
+    "trade_id": 96,
     "symbol": "BLESS",
     "direcao": "SHORT",
-    "score": 92,
+    "score": 94,
     "entry_quality": 100,
     "risco_pct": 0.75
   }
