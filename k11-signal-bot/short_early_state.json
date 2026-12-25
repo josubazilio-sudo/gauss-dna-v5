@@ -386,28 +386,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "perda_estrutura",
         "pressao_vendedora",
-        "perda_ema_curta",
         "macd_virando_bear",
         "macd_hist_deteriorando",
-        "rvol_expansao",
-        "impulso_bearish",
-        "liquidez_proxima"
+        "rvol_expansao"
       ],
-      "n_sinais": 8,
-      "preco_atual": 0.1316,
-      "swing_low": 0.1427,
-      "dist_estrutura_pct": -8.4347,
-      "rvol": 1.138,
-      "macd_hist": -0.001582,
-      "macd_signal": -0.001401,
+      "n_sinais": 4,
+      "preco_atual": 0.1513,
+      "swing_low": 0.1468,
+      "dist_estrutura_pct": 2.9742,
+      "rvol": 0.716,
+      "macd_hist": -0.000187,
+      "macd_signal": 0.001521,
       "macd": "bearish",
-      "ema10": 0.1377994797839724,
-      "ema": "perdida",
-      "atr": 0.0034869509270025476,
+      "ema10": 0.15103280199925165,
+      "ema": "segura",
+      "atr": 0.0016911112856813151,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T13:14:48.004093+00:00"
+      "ts": "2026-12-25T01:10:27.247769+00:00"
     },
     "BABY/USDT:USDT|30m": {
       "symbol": "BABY/USDT:USDT",
@@ -1596,6 +1592,56 @@
       "atr": 0.00018979735843924957,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T01:04:35.403151+00:00"
+    },
+    "VVV/USDT:USDT|30m": {
+      "symbol": "VVV/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 33.374,
+      "swing_low": 32.916,
+      "dist_estrutura_pct": 1.3723,
+      "rvol": 0.757,
+      "macd_hist": -0.021664,
+      "macd_signal": 0.041596,
+      "macd": "bearish",
+      "ema10": 33.410179630073486,
+      "ema": "perdida",
+      "atr": 0.25908855837310985,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T01:10:29.851008+00:00"
+    },
+    "LISTA/USDT:USDT|30m": {
+      "symbol": "LISTA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.08831,
+      "swing_low": 0.08717,
+      "dist_estrutura_pct": 1.2909,
+      "rvol": 1.752,
+      "macd_hist": -3.2e-05,
+      "macd_signal": -0.001162,
+      "macd": "neutro/bull",
+      "ema10": 0.08951634065406879,
+      "ema": "perdida",
+      "atr": 0.0016929958857904268,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T01:10:35.039495+00:00"
     }
   }
 }
