@@ -1536,5 +1536,18 @@
     "score": 100,
     "entry_quality": 95,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 92,
+    "timeframe": "30m",
+    "ts": 1798221954.2637029,
+    "trade_id": 113,
+    "symbol": "AGLD",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 3.0
   }
 ]
