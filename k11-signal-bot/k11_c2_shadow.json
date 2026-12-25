@@ -1337,5 +1337,34 @@
     "score": 94,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 77,
+    "timeframe": "30m",
+    "ts": 1798182451.474227,
+    "trade_id": 99,
+    "symbol": "FF",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 62 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 62,
+    "timeframe": "1h",
+    "ts": 1798182454.3929496,
+    "trade_id": 100,
+    "symbol": "ETHFI",
+    "direcao": "SHORT",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
