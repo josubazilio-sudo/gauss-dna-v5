@@ -1265,5 +1265,35 @@
     "score": 91,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 70 < 75"
+    ],
+    "quality_final": 70,
+    "timeframe": "30m",
+    "ts": 1798167750.4089518,
+    "trade_id": 92,
+    "symbol": "TAG",
+    "direcao": "SHORT",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 92,
+    "timeframe": "1h",
+    "ts": 1798167753.3497813,
+    "trade_id": 93,
+    "symbol": "GRVT",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 85,
+    "risco_pct": 0.75
   }
 ]
