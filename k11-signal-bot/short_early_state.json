@@ -492,24 +492,22 @@
       "sinais": [
         "pressao_vendedora",
         "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
         "rvol_expansao",
         "impulso_bearish"
       ],
-      "n_sinais": 6,
-      "preco_atual": 0.2593,
-      "swing_low": 0.2557,
-      "dist_estrutura_pct": 1.3884,
-      "rvol": 1.409,
-      "macd_hist": -0.00016,
-      "macd_signal": -0.000423,
+      "n_sinais": 4,
+      "preco_atual": 0.2622,
+      "swing_low": 0.2577,
+      "dist_estrutura_pct": 1.7162,
+      "rvol": 1.058,
+      "macd_hist": 0.000261,
+      "macd_signal": 0.000222,
       "macd": "neutro/bull",
-      "ema10": 0.2603744296190668,
+      "ema10": 0.26244016930168396,
       "ema": "perdida",
-      "atr": 0.003282230402657632,
+      "atr": 0.002734566372911144,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T00:29:03.050886+00:00"
+      "ts": "2026-12-25T09:27:09.629071+00:00"
     },
     "WIF/USDT:USDT|30m": {
       "symbol": "WIF/USDT:USDT",
@@ -2160,6 +2158,32 @@
       "atr": 0.0003548468435239258,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T09:21:43.628218+00:00"
+    },
+    "ESPORTS/USDT:USDT|30m": {
+      "symbol": "ESPORTS/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.007681,
+      "swing_low": 0.006941,
+      "dist_estrutura_pct": 9.6342,
+      "rvol": 5.175,
+      "macd_hist": 0.000101,
+      "macd_signal": 0.00021,
+      "macd": "bearish",
+      "ema10": 0.008206011430017738,
+      "ema": "perdida",
+      "atr": 0.0007590596167082536,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T09:27:20.604816+00:00"
     }
   }
 }
