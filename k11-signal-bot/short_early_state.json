@@ -186,22 +186,22 @@
       "sinais": [
         "perda_estrutura",
         "pressao_vendedora",
-        "macd_hist_deteriorando",
-        "rvol_expansao"
+        "perda_ema_curta",
+        "liquidez_proxima"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.05092,
-      "swing_low": 0.04988,
-      "dist_estrutura_pct": 2.0424,
-      "rvol": 3.938,
-      "macd_hist": 6.5e-05,
-      "macd_signal": 0.000158,
+      "preco_atual": 0.04999,
+      "swing_low": 0.05008,
+      "dist_estrutura_pct": -0.18,
+      "rvol": 0.316,
+      "macd_hist": -0.000101,
+      "macd_signal": 1.4e-05,
       "macd": "bearish",
-      "ema10": 0.05073673779935845,
-      "ema": "segura",
-      "atr": 0.0002982763823449282,
+      "ema10": 0.0502313449616568,
+      "ema": "perdida",
+      "atr": 0.0003237155670194616,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T11:02:29.857464+00:00"
+      "ts": "2026-12-25T17:10:33.327578+00:00"
     },
     "BEAT/USDT:USDT|30m": {
       "symbol": "BEAT/USDT:USDT",
@@ -1591,6 +1591,56 @@
       "atr": 0.0026488273008348482,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T17:04:45.808274+00:00"
+    },
+    "UNI/USDT:USDT|30m": {
+      "symbol": "UNI/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 4.419,
+      "swing_low": 4.456,
+      "dist_estrutura_pct": -0.8373,
+      "rvol": 0.188,
+      "macd_hist": -0.014527,
+      "macd_signal": -0.005824,
+      "macd": "bearish",
+      "ema10": 4.454538735523144,
+      "ema": "perdida",
+      "atr": 0.029319025933489524,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T17:10:34.627262+00:00"
+    },
+    "ETHFI/USDT:USDT|30m": {
+      "symbol": "ETHFI/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.3533,
+      "swing_low": 0.3574,
+      "dist_estrutura_pct": -1.1605,
+      "rvol": 0.553,
+      "macd_hist": -0.000892,
+      "macd_signal": -0.001768,
+      "macd": "neutro/bull",
+      "ema10": 0.35678149277391735,
+      "ema": "perdida",
+      "atr": 0.0028891532363835284,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T17:10:40.592613+00:00"
     }
   }
 }
