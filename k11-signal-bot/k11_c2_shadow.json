@@ -1577,5 +1577,18 @@
     "score": 89,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 85,
+    "timeframe": "30m",
+    "ts": 1798238105.4031076,
+    "trade_id": 116,
+    "symbol": "CASHCAT",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
