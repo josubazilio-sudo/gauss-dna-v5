@@ -1249,5 +1249,21 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 68 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 68,
+    "timeframe": "1h",
+    "ts": 1798164224.5393488,
+    "trade_id": 91,
+    "symbol": "CVC",
+    "direcao": "LONG",
+    "score": 91,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
