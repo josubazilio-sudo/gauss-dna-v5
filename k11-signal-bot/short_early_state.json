@@ -1128,32 +1128,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T15:52:25.847910+00:00"
     },
-    "H/USDT:USDT|30m": {
-      "symbol": "H/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 0.004265,
-      "swing_low": 0.004327,
-      "dist_estrutura_pct": -1.4537,
-      "rvol": 1.014,
-      "macd_hist": -2e-05,
-      "macd_signal": 5e-06,
-      "macd": "bearish",
-      "ema10": 0.004326086462108265,
-      "ema": "perdida",
-      "atr": 4.1839010644199244e-05,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T16:04:29.733191+00:00"
-    },
     "ENA/USDT:USDT|30m": {
       "symbol": "ENA/USDT:USDT",
       "timeframe": "30m",
