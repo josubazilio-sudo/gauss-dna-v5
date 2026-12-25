@@ -43,6 +43,7 @@ jobs:
           K12_PAT: ${{ secrets.K12_PAT }}
           BANCA: "200"
           K12_LONG_CONTRATENDENCIA_ESTRUTURA: "true"
+          K12_SOMENTE_LONG_30M: "true"
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: |

@@ -146,6 +146,22 @@ K12_LONG_CONTRATENDENCIA_ESTRUTURA = os.getenv(
     "K12_LONG_CONTRATENDENCIA_ESTRUTURA", "False"
 ).strip().lower() in ("1", "true", "yes", "on")
 
+# ==== K12_PERFIL_LONG_30M (RFC 25/12/2026) ====
+# Corte empirico no ledger real de producao (66 trades fechados):
+#   SHORT      -20,15R  PF 0,23  (31 trades)
+#   LONG 1h     -5,00R  PF 0,62  (17 trades)
+#   LONG 30m    +5,66R  PF 1,56  (18 trades) -> unico corte positivo
+#   LONG 30m sem APEX: +7,25R PF 2,20 (13 trades; APEX 30m = -1,59R PF 0,60)
+#   True  = emite SOMENTE LONG 30m do fluxo normal. Bloqueia na emissao:
+#           SHORT, LONG 1h, cards APEX, reversoes SHORT do structure_watcher
+#           e alertas SHORT EARLY. Engine, gates, shadow e historico seguem
+#           inalterados (nada e recalculado; so o que vira card e filtrado).
+#   False = comportamento anterior (LONG + SHORT, 30m + 1h, APEX).
+# Reversao: K12_SOMENTE_LONG_30M=false no .env/workflow (sem mudar codigo).
+K12_SOMENTE_LONG_30M = os.getenv(
+    "K12_SOMENTE_LONG_30M", "True"
+).strip().lower() in ("1", "true", "yes", "on")
+
 # ==== GESTÃO DE POSIÇÃO (2026-08-10) — Trailing pós-BE + Alerta Estrutural ====
 # Trailing só entra em ação DEPOIS que o BE já foi tocado (be_tocado=True) e
 # nunca afrouxa o stop — só aperta a favor do trade. Se o preço voltar e

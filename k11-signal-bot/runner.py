@@ -4,9 +4,9 @@ K12 Runner — SMC Engine
 import asyncio, logging, os, httpx, traceback, json, time as t
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from formatter import formatar_cartao, formatar_cartao_operavel
-from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO
+from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO, K12_SOMENTE_LONG_30M
 from tradingview_webhook import enviar_multiplos_tradingview
-from final_emission_gate import bloquear_emissao
+from final_emission_gate import bloquear_emissao, perfil_permite_sinal
 import pipeline_funnel as _funnel
 
 logging.basicConfig(format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO)
@@ -20,6 +20,26 @@ async def enviar(texto: str):
     async with httpx.AsyncClient(timeout=30) as client:
         r = await client.post(url, json={"chat_id": CHAT_ID, "text": texto[:4096]})
         logger.info(f"TG: {r.status_code}")
+
+def _filtrar_perfil(aprovados, perfil_ativo: bool):
+    """Aplica o perfil K12_SOMENTE_LONG_30M na lista de candidatos a emitir.
+
+    Retorna (permitidos, bloqueados) sem alterar a ordem. Marca o motivo em
+    cada bloqueado (`perfil_motivo`). Com perfil_ativo=False devolve a lista
+    intacta — comportamento anterior, rollback sem mudar codigo.
+    """
+    if not perfil_ativo:
+        return list(aprovados or []), []
+    permitidos, bloqueados = [], []
+    for cand in (aprovados or []):
+        _ok, _motivo = perfil_permite_sinal(cand, True)
+        if _ok:
+            permitidos.append(cand)
+        else:
+            cand["perfil_motivo"] = _motivo
+            bloqueados.append(cand)
+    return permitidos, bloqueados
+
 
 def _alertas_early_para_envio(alertas, envio_ativo: bool):
     """RFC short-early-telegram 24/09. Coleta do SHORT EARLY roda sempre
@@ -397,6 +417,23 @@ async def main():
         except Exception as e:
             logger.warning(f"TIMING GATE: {e}")
 
+        # PERFIL K12_SOMENTE_LONG_30M (RFC 25/12/2026): corte empirico no
+        # ledger real — somente LONG 30m do fluxo normal e emitivel. Filtra
+        # a lista de emissao (todos_resultados/shadow seguem completos para
+        # observacao). TradingView, loop normal e APEX recebem so o que passa.
+        if K12_SOMENTE_LONG_30M:
+            _antes_perfil = len(aprovados)
+            aprovados, _perfil_fora = _filtrar_perfil(aprovados, True)
+            if _perfil_fora:
+                logger.info(
+                    f"K12 PERFIL LONG_30M: {len(_perfil_fora)}/{_antes_perfil} "
+                    f"candidato(s) fora do perfil | "
+                    + " | ".join(
+                        f"{c.get('symbol','?')} {c.get('direcao','?')} {c.get('timeframe','?')}"
+                        for c in _perfil_fora[:5]
+                    )
+                )
+
         # K11 APEX — snapshot da lista COMPLETA aprovada pelo engine, antes do
         # Final Selector reduzir/reordenar. O APEX e uma lente independente,
         # nao depende da selecao do Final Selector (RFC APEX v1, shadow mode).
@@ -479,7 +516,9 @@ async def main():
         logger.error(traceback.format_exc())
         return
 
-    for _txt_early in _alertas_early_para_envio(alertas_early, SHORT_EARLY_ENVIO_ATIVO):
+    for _txt_early in _alertas_early_para_envio(
+        alertas_early, SHORT_EARLY_ENVIO_ATIVO and not K12_SOMENTE_LONG_30M
+    ):
         try:
             await enviar(_txt_early)
             await asyncio.sleep(1)
@@ -763,6 +802,14 @@ async def main():
             if rev.get("aviso_apenas"):
                 await enviar(rev["msg"])
             else:
+                # PERFIL K12_SOMENTE_LONG_30M: com o perfil ativo, quebra de
+                # estrutura de LONG aberto vira so aviso (acima); nao emite
+                # mais card SHORT de reversao.
+                if K12_SOMENTE_LONG_30M:
+                    logger.info(
+                        f"K12 PERFIL LONG_30M: reversao SHORT {rev.get('symbol','?')} bloqueada"
+                    )
+                    continue
                 # formatar_cartao já vem do import de módulo (topo do arquivo).
                 # NÃO reimportar aqui: um import local dentro de main() faz o
                 # Python tratar o nome como variável local em TODA a função,
@@ -947,6 +994,9 @@ async def main():
         sym_apex_base = apex_sinal['symbol'].replace("/USDT:USDT", "").replace("/USDT", "")
         chave_apex = f"{apex_sinal['symbol']}_{apex_sinal['direcao']}_{apex_sinal['timeframe']}"
         apex_sinal["sinal_uid"] = _sinal_uid(apex_sinal)
+        _perfil_apex_ok, _perfil_apex_motivo = perfil_permite_sinal(
+            apex_sinal, K12_SOMENTE_LONG_30M
+        )
 
         # Anti-repetição do APEX: um mesmo symbol+direção não deve ser
         # reenviado enquanto já existir uma posição ABERTA registrada, nem
@@ -969,6 +1019,10 @@ async def main():
             logger.info(f"K12 APEX: {sym_apex_base} já tem posição ABERTA — não reenviando")
         elif chave_apex in cache:
             logger.info(f"K12 APEX: {sym_apex_base} já enviado nas últimas 2h — não reenviando")
+        elif not _perfil_apex_ok:
+            logger.info(
+                f"K12 APEX: {sym_apex_base} bloqueado pelo perfil LONG_30M — {_perfil_apex_motivo}"
+            )
         else:
             # RFC_APEX_EMISSAO_VALIDATOR — o lente APEX emitia o card SEM
             # validar() (frescor do candle/preço) e SEM modo_operavel, ao

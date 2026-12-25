@@ -223,6 +223,31 @@ def validar_emissao(sinal: dict) -> tuple:
     return (len(motivos) == 0), motivos, diagnostico
 
 
+def perfil_permite_sinal(sinal: dict, perfil_ativo=None) -> tuple:
+    """Perfil K12_SOMENTE_LONG_30M (RFC 25/12/2026) — retorna (permitido, motivo).
+
+    Com o perfil ativo, somente LONG em 30m do fluxo normal pode virar card:
+    SHORT, 1h e cards APEX (is_apex=True) sao bloqueados na emissao.
+    Nao altera engine, score, RR nem qualquer gate existente — so decide se
+    o candidato ja aprovado pode ser emitido. perfil_ativo=None le a flag de
+    config.py (default True); passe True/False para uso puro em testes.
+    """
+    if perfil_ativo is None:
+        from config import K12_SOMENTE_LONG_30M
+        perfil_ativo = K12_SOMENTE_LONG_30M
+    if not perfil_ativo:
+        return True, ""
+    direcao = str(sinal.get("direcao") or "").upper()
+    if direcao != "LONG":
+        return False, f"perfil LONG_30M: direcao {direcao or '?'} bloqueada"
+    tf = str(sinal.get("timeframe") or "").strip().lower()
+    if tf != "30m":
+        return False, f"perfil LONG_30M: timeframe {tf or '?'} bloqueado"
+    if bool(sinal.get("is_apex")):
+        return False, "perfil LONG_30M: card APEX bloqueado"
+    return True, ""
+
+
 def bloquear_emissao(sinal: dict, contexto: str, logger=None) -> bool:
     """
     Convenção única para runner.py: retorna True se a emissão é PROIBIDA.

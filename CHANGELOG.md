@@ -1,6 +1,11 @@
 # Changelog
 
 ## [K12] - 2026-12-25
+### Added
+- Perfil `K12_SOMENTE_LONG_30M` (default True): emite somente LONG 30m do
+  fluxo normal; bloqueia SHORT, LONG 1h, cards APEX, reversoes SHORT do
+  structure_watcher e alertas SHORT EARLY. Rollback: `K12_SOMENTE_LONG_30M=false`.
+- Detalhes em `k11-signal-bot/RFC_K12_PERFIL_LONG_30M_20261225.md`.
 ### Fixed
 - k12.yml baixa o master atual, evitando sinais repetidos apos reinicio.
 ### Added (commit 5266e12)
