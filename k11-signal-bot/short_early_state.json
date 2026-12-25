@@ -158,24 +158,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "perda_estrutura",
         "pressao_vendedora",
-        "macd_hist_deteriorando",
-        "impulso_bearish"
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.04578,
-      "swing_low": 0.04426,
-      "dist_estrutura_pct": 3.3202,
-      "rvol": 0.872,
-      "macd_hist": 9.8e-05,
-      "macd_signal": 0.000237,
+      "preco_atual": 0.04519,
+      "swing_low": 0.04448,
+      "dist_estrutura_pct": 1.5711,
+      "rvol": 0.528,
+      "macd_hist": -3.6e-05,
+      "macd_signal": 6.9e-05,
       "macd": "bearish",
-      "ema10": 0.045671985892826505,
-      "ema": "segura",
-      "atr": 0.0004738164872928086,
+      "ema10": 0.04527910411052223,
+      "ema": "perdida",
+      "atr": 0.00039856933661520146,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T13:17:14.061376+00:00"
+      "ts": "2026-12-25T20:12:30.654088+00:00"
     },
     "JUP/USDT:USDT|30m": {
       "symbol": "JUP/USDT:USDT",
@@ -1298,6 +1298,31 @@
       "atr": 0.000510848018256968,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T20:06:39.192568+00:00"
+    },
+    "MUBARAK/USDT:USDT|30m": {
+      "symbol": "MUBARAK/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.02651,
+      "swing_low": 0.02611,
+      "dist_estrutura_pct": 1.5089,
+      "rvol": 0.151,
+      "macd_hist": -1e-06,
+      "macd_signal": -2.1e-05,
+      "macd": "neutro/bull",
+      "ema10": 0.026531012547546633,
+      "ema": "perdida",
+      "atr": 0.00017075156769299991,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T20:12:40.709931+00:00"
     }
   }
 }
