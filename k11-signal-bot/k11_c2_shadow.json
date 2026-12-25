@@ -1480,5 +1480,18 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 75,
+    "timeframe": "30m",
+    "ts": 1798203939.3714654,
+    "trade_id": 109,
+    "symbol": "MMT",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
