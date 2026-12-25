@@ -1812,6 +1812,31 @@
       "atr": 0.00023838827517314368,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T08:14:43.149776+00:00"
+    },
+    "SUPER/USDT:USDT|30m": {
+      "symbol": "SUPER/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.10954,
+      "swing_low": 0.09076,
+      "dist_estrutura_pct": 17.1444,
+      "rvol": 3.313,
+      "macd_hist": 0.002064,
+      "macd_signal": 0.003451,
+      "macd": "bearish",
+      "ema10": 0.10511464964390041,
+      "ema": "segura",
+      "atr": 0.005352283445623649,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T08:25:45.141432+00:00"
     }
   }
 }
