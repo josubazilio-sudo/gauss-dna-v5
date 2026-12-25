@@ -1198,32 +1198,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T14:04:44.471313+00:00"
     },
-    "NEAR/USDT:USDT|30m": {
-      "symbol": "NEAR/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 2.246,
-      "swing_low": 2.238,
-      "dist_estrutura_pct": 0.3562,
-      "rvol": 1.533,
-      "macd_hist": -0.005314,
-      "macd_signal": 0.006065,
-      "macd": "bearish",
-      "ema10": 2.260475370842941,
-      "ema": "perdida",
-      "atr": 0.01843463143323072,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T14:04:47.498514+00:00"
-    },
     "VELVET/USDT:USDT|30m": {
       "symbol": "VELVET/USDT:USDT",
       "timeframe": "30m",
@@ -1833,34 +1807,6 @@
       "atr": 0.9921067434916984,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T14:40:37.801570+00:00"
-    },
-    "PONS/USDT:USDT|30m": {
-      "symbol": "PONS/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "impulso_bearish",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 7,
-      "preco_atual": 0.1369,
-      "swing_low": 0.1406,
-      "dist_estrutura_pct": -2.7027,
-      "rvol": 0.433,
-      "macd_hist": -0.000853,
-      "macd_signal": -4.4e-05,
-      "macd": "bearish",
-      "ema10": 0.13979139412854738,
-      "ema": "perdida",
-      "atr": 0.0017760384169099653,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T14:40:38.452900+00:00"
     },
     "LDO/USDT:USDT|30m": {
       "symbol": "LDO/USDT:USDT",
