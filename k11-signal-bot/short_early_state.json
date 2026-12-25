@@ -837,31 +837,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T19:54:48.426975+00:00"
     },
-    "NIGHT/USDT:USDT|30m": {
-      "symbol": "NIGHT/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "impulso_bearish",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.03758,
-      "swing_low": 0.03748,
-      "dist_estrutura_pct": 0.2661,
-      "rvol": 0.902,
-      "macd_hist": -8.9e-05,
-      "macd_signal": -2e-05,
-      "macd": "bearish",
-      "ema10": 0.03780276199959944,
-      "ema": "perdida",
-      "atr": 0.00032472186723429423,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T20:18:35.794865+00:00"
-    },
     "TIA/USDT:USDT|30m": {
       "symbol": "TIA/USDT:USDT",
       "timeframe": "30m",
