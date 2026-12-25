@@ -519,24 +519,27 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
         "perda_ema_curta",
         "macd_virando_bear",
         "macd_hist_deteriorando",
-        "rvol_expansao"
+        "rvol_expansao",
+        "impulso_bearish"
       ],
-      "n_sinais": 4,
-      "preco_atual": 0.02361,
-      "swing_low": 0.02335,
-      "dist_estrutura_pct": 1.1012,
-      "rvol": 2.203,
-      "macd_hist": -5.8e-05,
-      "macd_signal": 0.000215,
+      "n_sinais": 7,
+      "preco_atual": 0.02487,
+      "swing_low": 0.02367,
+      "dist_estrutura_pct": 4.8251,
+      "rvol": 8.127,
+      "macd_hist": -2e-06,
+      "macd_signal": 0.000345,
       "macd": "bearish",
-      "ema10": 0.023705762636370177,
+      "ema10": 0.024896305529183475,
       "ema": "perdida",
-      "atr": 0.00022973294897399966,
+      "atr": 0.0003167358893913175,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T20:05:34.201621+00:00"
+      "ts": "2026-12-25T06:56:14.485710+00:00"
     },
     "JTO/USDT:USDT|30m": {
       "symbol": "JTO/USDT:USDT",
@@ -1810,6 +1813,33 @@
       "atr": 0.0026367091855372393,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T06:50:38.336972+00:00"
+    },
+    "RIVER/USDT:USDT|30m": {
+      "symbol": "RIVER/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 1.2534,
+      "swing_low": 1.2327,
+      "dist_estrutura_pct": 1.6515,
+      "rvol": 1.515,
+      "macd_hist": -0.002096,
+      "macd_signal": 0.005952,
+      "macd": "bearish",
+      "ema10": 1.2564586361819507,
+      "ema": "perdida",
+      "atr": 0.02452928566147908,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T06:56:11.198085+00:00"
     }
   }
 }
