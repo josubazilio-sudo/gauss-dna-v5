@@ -5255,7 +5255,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 47.93,
+    "tempo_ate_mfe_h": 48.02,
     "tempo_ate_mae_h": 7.9
   },
   {
@@ -7950,7 +7950,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 15.93,
+    "tempo_ate_mfe_h": 16.02,
     "tempo_ate_mae_h": 3.91
   },
   {
@@ -8355,7 +8355,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 8.57,
-    "tempo_ate_mae_h": 11.95
+    "tempo_ate_mae_h": 12.04
   },
   {
     "id": 83,
@@ -8551,7 +8551,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.88,
-    "tempo_ate_mae_h": 10.88
+    "tempo_ate_mae_h": 10.97
   },
   {
     "id": 85,
@@ -8937,7 +8937,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 9.38,
+    "tempo_ate_mfe_h": 9.47,
     "tempo_ate_mae_h": 6.01
   },
   {
@@ -9651,7 +9651,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.34,
-    "tempo_ate_mae_h": 3.31
+    "tempo_ate_mae_h": 3.4
   },
   {
     "id": 96,
@@ -9950,7 +9950,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 1.9,
+    "tempo_ate_mfe_h": 1.99,
     "tempo_ate_mae_h": 0.4
   },
   {
@@ -10148,7 +10148,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 0.96,
-    "tempo_ate_mae_h": 0.96
+    "tempo_ate_mae_h": 1.06
   },
   {
     "id": 102,
