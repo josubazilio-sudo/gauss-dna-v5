@@ -1308,5 +1308,33 @@
     "score": 87,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 70 < 75"
+    ],
+    "quality_final": 70,
+    "timeframe": "30m",
+    "ts": 1798173436.3473675,
+    "trade_id": 95,
+    "symbol": "VVV",
+    "direcao": "SHORT",
+    "score": 85,
+    "entry_quality": 95,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 90,
+    "timeframe": "30m",
+    "ts": 1798173439.5709484,
+    "trade_id": 96,
+    "symbol": "FRAX",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 75,
+    "risco_pct": 3.0
   }
 ]
