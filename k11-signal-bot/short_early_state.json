@@ -1287,23 +1287,25 @@
       "early": true,
       "sinais": [
         "perda_estrutura",
-        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
         "rvol_expansao",
-        "impulso_bearish"
+        "liquidez_proxima"
       ],
-      "n_sinais": 4,
-      "preco_atual": 0.09073,
+      "n_sinais": 6,
+      "preco_atual": 0.06927,
       "swing_low": 0.07469,
-      "dist_estrutura_pct": 17.6788,
-      "rvol": 2.99,
-      "macd_hist": 0.002682,
-      "macd_signal": -0.001178,
-      "macd": "neutro/bull",
-      "ema10": 0.08648775382566361,
-      "ema": "segura",
-      "atr": 0.005497135654809922,
+      "dist_estrutura_pct": -7.8245,
+      "rvol": 1.661,
+      "macd_hist": -0.000727,
+      "macd_signal": -0.000585,
+      "macd": "bearish",
+      "ema10": 0.08017687651166325,
+      "ema": "perdida",
+      "atr": 0.007178450508063028,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T03:49:34.025647+00:00"
+      "ts": "2026-12-25T05:42:34.098418+00:00"
     },
     "USDC/USDT:USDT|30m": {
       "symbol": "USDC/USDT:USDT",
@@ -1356,33 +1358,6 @@
       "atr": 0.000389893106281659,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T05:42:33.279966+00:00"
-    },
-    "SKYAI/USDT:USDT|30m": {
-      "symbol": "SKYAI/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 6,
-      "preco_atual": 0.06927,
-      "swing_low": 0.07469,
-      "dist_estrutura_pct": -7.8245,
-      "rvol": 1.661,
-      "macd_hist": -0.000727,
-      "macd_signal": -0.000585,
-      "macd": "bearish",
-      "ema10": 0.08017687651166325,
-      "ema": "perdida",
-      "atr": 0.007178450508063028,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T05:42:34.098418+00:00"
     },
     "VELVET/USDT:USDT|30m": {
       "symbol": "VELVET/USDT:USDT",
@@ -1438,6 +1413,31 @@
       "atr": 4.660171500090052e-06,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T05:42:43.867674+00:00"
+    },
+    "BMT/USDT:USDT|30m": {
+      "symbol": "BMT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.01698,
+      "swing_low": 0.01561,
+      "dist_estrutura_pct": 8.0683,
+      "rvol": 2.86,
+      "macd_hist": 0.000117,
+      "macd_signal": 0.000179,
+      "macd": "bearish",
+      "ema10": 0.016834168527876895,
+      "ema": "segura",
+      "atr": 0.0005113312057946395,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T05:48:22.771539+00:00"
     }
   }
 }
