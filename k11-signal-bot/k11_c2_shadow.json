@@ -1295,5 +1295,18 @@
     "score": 100,
     "entry_quality": 85,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 77,
+    "timeframe": "30m",
+    "ts": 1798168106.3939033,
+    "trade_id": 94,
+    "symbol": "BLESS",
+    "direcao": "SHORT",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
