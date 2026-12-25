@@ -4,7 +4,7 @@ K11 Sistema de Relatório
 - Envia relatório a cada 2h
 - Resumo completo às 23:30 BRT
 """
-import contextlib
+import livro
 import json, os, logging, requests, time
 from datetime import datetime, timezone, timedelta
 
@@ -190,29 +190,10 @@ def brt_now():
     return datetime.now(timezone.utc) - timedelta(hours=3)
 
 def _carregar():
-    if os.path.exists(ARQUIVO):
-        try:
-            with open(ARQUIVO, encoding="utf-8") as f: return json.load(f)
-        except Exception as e:
-            logger.warning(f"k11_trades.json ilegivel neste ciclo: {e}")
-            return []
-    return []
+    return livro.ler(ARQUIVO)
 
 def _salvar(trades):
-    """
-    Escrita atômica — corrige o problema de leitura parcial observado
-    anteriormente (Shadow Outcome Tracking V1, RFC 21/08). Escreve num
-    arquivo temporário no mesmo diretório, faz flush+fsync, e só então
-    substitui o arquivo real via os.replace (atômico no mesmo filesystem).
-    Isso elimina a janela em que um leitor concorrente veria o arquivo
-    truncado/parcial — o arquivo real nunca fica num estado intermediário.
-    """
-    tmp = ARQUIVO + f".{os.getpid()}.tmp"
-    with open(tmp, "w", encoding="utf-8") as f:
-        json.dump(trades, f, indent=2, ensure_ascii=False)
-        f.flush()
-        os.fsync(f.fileno())
-    os.replace(tmp, ARQUIVO)
+    livro.gravar(ARQUIVO, trades)
 
 def _diverge_perfil(perfil, aplicado) -> bool:
     """True quando o risco EFETIVAMENTE aplicado difere do risco TEORICO
@@ -231,14 +212,6 @@ class SinalDuplicado(Exception):
 
 def _ativo(symbol):
     return str(symbol or "").replace("/USDT:USDT", "").replace("/USDT", "")
-
-
-def _ler_estrito():
-    """Como _carregar, mas arquivo ilegivel gera erro em vez de lista vazia."""
-    if not os.path.exists(ARQUIVO):
-        return []
-    with open(ARQUIVO, encoding="utf-8") as f:
-        return json.load(f)
 
 
 def _motivo_duplicado(sinal, trades, agora):
@@ -261,44 +234,19 @@ def duplicado(sinal: dict):
     if not sinal.get("symbol"):
         return None
     try:
-        trades = _ler_estrito()
-    except (OSError, ValueError):
+        trades = _carregar()
+    except livro.LivroCorrompido:
         return "tracker ilegivel"
     return _motivo_duplicado(sinal, trades, time.time())
 
 
-@contextlib.contextmanager
-def _trava():
-    """Trava entre processos (Windows e Linux)."""
-    caminho = ARQUIVO + ".lock"
-    limite = time.time() + 30
-    while True:
-        try:
-            os.close(os.open(caminho, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
-            break
-        except FileExistsError:
-            try:
-                if time.time() - os.path.getmtime(caminho) > 60:
-                    os.remove(caminho)
-                    continue
-            except OSError:
-                pass
-            if time.time() > limite:
-                raise TimeoutError("tracker travado por outro processo")
-            time.sleep(0.1)
-    try:
-        yield
-    finally:
-        os.remove(caminho)
-
-
 def registrar(sinal: dict) -> int:
-    with _trava():
+    with livro.trava(ARQUIVO):
         return _registrar(sinal)
 
 
 def _registrar(sinal: dict) -> int:
-    trades = _ler_estrito()
+    trades = _carregar()
     # RFC K12_LIVRE (§2.5/§7.3) — idempotencia por IDENTIDADE DO EVENTO.
     # `sinal_uid` = symbol+direcao+timeframe+candle_ts (runner._sinal_uid):
     # o mesmo candle nunca pode virar duas linhas no livro, mesmo que o
@@ -313,7 +261,7 @@ def _registrar(sinal: dict) -> int:
                     f"Tracker: sinal_uid {uid} ja registrado como #{t.get('id')} "
                     f"— deduplicado (sem nova linha)"
                 )
-                return int(t.get("id") or 0)
+                raise SinalDuplicado(f"evento ja registrado (#{t.get('id')})")
     repetido = _motivo_duplicado(sinal, trades, time.time())
     if repetido and sinal.get("symbol"):
         raise SinalDuplicado(repetido)
@@ -464,7 +412,23 @@ def _registrar(sinal: dict) -> int:
         "tempo_ate_mae_h":  None,   # quando o max_r_adverso bateu o fundo
     }
     trades.append(entry)
+    antes = None
+    if os.path.exists(ARQUIVO):
+        with open(ARQUIVO, "rb") as f:
+            antes = f.read()
     _salvar(trades)
+    if os.getenv("K12_PERSISTIR_GIT", "").lower() == "true":
+        try:
+            livro.publicar(ARQUIVO, f"chore(k12): registro #{entry['id']} {entry['symbol']}")
+        except livro.FalhaPersistencia:
+            # nao ficou salvo no GitHub: desfaz, e o cartao nao sai
+            if antes is None:
+                os.remove(ARQUIVO)
+            else:
+                with open(ARQUIVO + ".volta", "wb") as f:
+                    f.write(antes)
+                os.replace(ARQUIVO + ".volta", ARQUIVO)
+            raise
     _registrar_sombra_c2(entry)
     return entry["id"]
 

@@ -4,6 +4,7 @@ import numpy as np
 logger = logging.getLogger(__name__)
 
 import os
+import livro
 from config import BOT_DIR
 TRADES_FILE = os.path.join(BOT_DIR, "k11_trades.json")
 WATCHER_LOG = os.path.join(BOT_DIR, "structure_watcher.log")
@@ -12,12 +13,10 @@ MAX_WATCH_SEC = {"5m": 1800, "15m": 3600, "30m": 14400, "1h": 21600, "4h": 57600
 DEFAULT_MAX_WATCH = 21600
 
 def _load_trades():
-    try: return json.load(open(TRADES_FILE, encoding="utf-8"))
-    except: return []
+    return livro.ler(TRADES_FILE)
 
 def _save_trades(trades):
-    with open(TRADES_FILE, "w", encoding="utf-8") as f:
-        json.dump(trades, f, indent=2, ensure_ascii=False)
+    livro.gravar(TRADES_FILE, trades)
 
 def _log(msg):
     logger.warning(f"STRUCTURE_WATCHER: {msg}")

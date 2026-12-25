@@ -132,6 +132,9 @@ UNIVERSO_BLOQUEAR_STOCK = os.getenv("UNIVERSO_BLOQUEAR_STOCK", "True").strip().l
 # Reversão: LONG_GATE_ATIVO=false no .env (local e VPS).
 LONG_GATE_ATIVO = os.getenv("LONG_GATE_ATIVO", "False").strip().lower() in ("1", "true", "yes", "on")
 
+# So a instancia marcada como emissora analisa, registra e envia.
+K12_EMISSOR = os.getenv("K12_EMISSOR", "False").strip().lower() in ("1", "true", "yes", "on")
+
 # Gatilho Senior (25/12). True = so emite o que cumpre a sequencia completa.
 GATILHO_SENIOR_EXIGIR = os.getenv("GATILHO_SENIOR_EXIGIR", "True").strip().lower() in ("1", "true", "yes", "on")
 

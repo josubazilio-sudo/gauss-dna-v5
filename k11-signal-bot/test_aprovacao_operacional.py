@@ -5,6 +5,7 @@ import pytest
 
 import final_emission_gate as f
 import gatilho_senior as g
+import livro
 import trade_tracker as tt
 from test_gatilho_senior import serie
 
@@ -74,7 +75,9 @@ def test_bos_contexto_e_btc():
 
 def test_duplicidade(arquivo):
     primeiro = tt.registrar(sinal())
-    assert tt.registrar(sinal()) == primeiro                      # reinicio / revarredura
+    with pytest.raises(tt.SinalDuplicado):                        # reinicio / revarredura
+        tt.registrar(sinal())
+    assert primeiro == 1
     for outro in (sinal(timeframe="1h", sinal_uid="a"), sinal("SHORT", sinal_uid="b")):
         assert f.bloquear_emissao(outro, "t")                     # outro TF / direcao oposta
         with pytest.raises(tt.SinalDuplicado):
@@ -97,7 +100,7 @@ def test_execucao_simultanea(arquivo):
 def test_tracker_ilegivel_nao_apaga_historico(arquivo):
     arquivo.write_text("{quebrado", encoding="utf-8")
     assert f.bloquear_emissao(sinal(), "t")
-    with pytest.raises(ValueError):
+    with pytest.raises(livro.LivroCorrompido):
         tt.registrar(sinal())
     assert arquivo.read_text(encoding="utf-8") == "{quebrado"
 

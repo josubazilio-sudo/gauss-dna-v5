@@ -12,6 +12,8 @@ import json
 import os
 import time
 
+import numpy as np
+
 JANELA = 6
 CRUZ_MAX = 3
 FUNDO_LOOKBACK = 20
@@ -99,8 +101,16 @@ def contra_tendencia(df, direcao):
     return bool(s * (r["ema10"] - r["ema21"]) < 0 and s * (r["close"] - r["ema50"]) < 0)
 
 
-def veto_btc(df, direcao):
-    """df: BTC H4 fechado. Retorna texto do veto ou None."""
+def veto_btc(df, direcao, agora=None):
+    """df: BTC H4 fechado. Retorna texto do veto ou None. Sem dado valido, veta."""
+    try:
+        ult = df[["close", "ema21", "ema50", "macd_hist"]].iloc[-2:]
+        idade = (time.time() if agora is None else agora) - df["ts"].iloc[-1].timestamp()
+        valido = len(df) >= 50 and bool(np.isfinite(ult.to_numpy(dtype=float)).all()) and 0 <= idade <= 9 * 3600
+    except (KeyError, IndexError, AttributeError, TypeError, ValueError):
+        valido = False
+    if not valido:
+        return "BTC sem dados validos"
     r, ant = df.iloc[-1], df.iloc[-2]
     subindo = r["macd_hist"] > ant["macd_hist"]
     if direcao == "SHORT" and subindo and r["close"] > r["ema21"]:

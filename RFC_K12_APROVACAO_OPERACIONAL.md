@@ -20,11 +20,24 @@
 - Um trade aberto por ativo; 4h entre registros do mesmo ativo e direcao;
   trava de arquivo; tracker ilegivel bloqueia.
 
+## Integridade (exigida antes da liberacao)
+- Regras formalizadas: cruzamento com mais de 3 velas e atrasado; mesmo ativo e
+  direcao somente apos 4h; sem dado valido do BTC (ausente, incompleto ou com mais
+  de 9h) o sinal e bloqueado.
+- livro.py: leitura estrita, trava do sistema, gravacao atomica e mesclada por id.
+- Historico ausente, ilegivel ou com registros a menos: o bot para e nada e commitado.
+- O registro vai ao GitHub antes do cartao; sem isso o cartao nao sai.
+- So a instancia com K12_EMISSOR=true analisa e envia.
+- Workflow nao sobrescreve conflitos (removido -X theirs).
+- TradingView removido do ciclo (enviava sem registro). Erro no validador bloqueia.
+
+## Riscos que permanecem
+- VPS com codigo antigo ignora estas protecoes: precisa estar desligada.
+- Push sem confirmacao e rede fora: pode sobrar registro aberto sem cartao.
+- Falha no envio do Telegram: registro sem cartao.
+
 ## Fora do escopo
 Stops, BE (ja 1.5R), indicadores, pontuacao.
-
-## Limites
-A trava vale numa maquina. VPS e Actions rodando juntos ainda podem duplicar.
 
 ## Riscos
 Sem backtest. Pode ficar dias sem sinal.
@@ -36,8 +49,9 @@ Reverter o commit; ou GATILHO_SENIOR_EXIGIR=false (so a sequencia).
 Testes aprovados. Homologacao e paper trading pendentes.
 
 ## Resultado da validacao (25/12)
-- 49 testes unitarios aprovados.
-- Motor de ponta a ponta com 60 series sinteticas: sem erro, nenhuma aprovacao.
+- 69 testes aprovados, incluindo processos simultaneos, reinicio e dois clones git.
+- Revisao independente: 8 falhas encontradas e corrigidas.
+- Nao executado: ciclo real no GitHub Actions, MEXC e Telegram.
 - Velas da MEXC inacessiveis neste ambiente: sem replay dos ativos e sem backtest.
 - 9 cartoes (FF 30m e 1h, ETHFI, AIN, LIGHT, FOGO, EDEN, GRIFFAIN, ESPORTS): todos
   marcados "fora da sequencia" pelo proprio bot, logo 0 aprovados e 9 bloqueados.

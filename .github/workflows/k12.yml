@@ -43,6 +43,8 @@ jobs:
           K12_PAT: ${{ secrets.K12_PAT }}
           BANCA: "200"
           K12_LONG_CONTRATENDENCIA_ESTRUTURA: "true"
+          K12_EMISSOR: "true"
+          K12_PERSISTIR_GIT: "true"
           PYTHONIOENCODING: utf-8
           PYTHONUNBUFFERED: "1"
         run: |
@@ -55,7 +57,7 @@ jobs:
           sync_remote() {
             for attempt in 1 2 3 4 5; do
               git fetch origin master --quiet || true
-              if git rebase -X theirs origin/master; then
+              if git rebase --autostash origin/master; then
                 return 0
               fi
               git rebase --abort 2>/dev/null || true
@@ -79,8 +81,17 @@ jobs:
           START=$(date +%s)
           LIMIT=$((5*3600 + 45*60))
           while :; do
+            sync_remote || { echo "::error::nao foi possivel sincronizar o historico"; exit 1; }
             echo "=== K12 ciclo $(date -u +%FT%TZ) ==="
-            (cd k11-signal-bot && python runner.py) || echo "K12 ciclo terminou com erro (exit $?)"
+            code=0
+            (cd k11-signal-bot && python runner.py) || code=$?
+            if [ "$code" -eq 2 ]; then
+              echo "::error::K12 parado (exit $code): historico preservado"
+              exit 1
+            fi
+            [ "$code" -eq 0 ] || echo "K12 ciclo terminou com erro (exit $code)"
+            (cd k11-signal-bot && python -c "import livro; livro.conferir('k11_trades.json')") \
+              || { echo "::error::historico com problema: nada sera commitado"; exit 1; }
             date -u +%Y-%m-%d > .k12_heartbeat
             git add .k12_heartbeat
             for f in \

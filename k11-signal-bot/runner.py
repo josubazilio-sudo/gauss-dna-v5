@@ -5,9 +5,10 @@ import asyncio, logging, os, httpx, traceback, json, time as t
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from formatter import formatar_cartao, formatar_cartao_operavel
 from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO
-from tradingview_webhook import enviar_multiplos_tradingview
 from final_emission_gate import bloquear_emissao
 from trade_tracker import SinalDuplicado
+import config
+import livro
 import pipeline_funnel as _funnel
 
 logging.basicConfig(format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO)
@@ -278,6 +279,10 @@ def _rodar_short_shadow(wl):
         logger.warning(f"SHORT_SHADOW: {e}")
 
 async def main():
+    if not config.K12_EMISSOR:
+        logger.warning("K12: K12_EMISSOR desligado — esta instancia nao analisa nem envia")
+        return
+    livro.conferir(os.path.join(BOT_DIR, "k11_trades.json"))   # problema = parar
     logger.info("K12 SMC iniciado")
     try:
         from k10_engine import K10Engine
@@ -782,14 +787,6 @@ async def main():
     enviados = 0
     chaves_enviadas_normal = set()  # p/ dedupe do envio APEX logo abaixo
 
-    # ── ENVIO TradingView (Melhores Sinais) ──────────────────────────────
-    try:
-        tv_enviados = await enviar_multiplos_tradingview(aprovados)
-        if tv_enviados > 0:
-            logger.info(f"K12 TradingView: {tv_enviados} sinal(is) premium enviado(s)")
-    except Exception as e:
-        logger.warning(f"TradingView webhook: {e}")
-
     for sinal in aprovados[:3]:
         # Limite diário
         if dia_data["count"] >= MAX_DIA:
@@ -817,7 +814,8 @@ async def main():
                 logger.warning(f"SIGNAL_VALIDATOR: {sinal['symbol']} BLOQUEADO — {reason}")
                 continue
         except Exception as e:
-            logger.warning(f"SIGNAL_VALIDATOR: erro na validação ({e}) — sinal liberado por fallback")
+            logger.warning(f"SIGNAL_VALIDATOR: erro na validação ({e}) — sinal bloqueado")
+            continue
         # ─────────────────────────────────────────────────────────────────────
 
         # ── MODO OPERÁVEL REAL — RFC 29/08 ──────────────────────────────
@@ -887,11 +885,12 @@ async def main():
         # no cartão + motivo real no log. `registrar()` é idempotente por
         # sinal_uid (mesmo candle nunca vira duas linhas).
         trade_id, estado_txt, reg_erro = _registrar_e_estado(sinal, registrar)
-        if isinstance(reg_erro, SinalDuplicado):
-            logger.info(f"K12: {sinal['symbol']} duplicado — {reg_erro}")
-            continue
+        if isinstance(reg_erro, (livro.LivroCorrompido, livro.FalhaPersistencia)):
+            raise reg_erro
         if reg_erro is not None:
-            logger.warning(f"Tracker: registo de {sinal['symbol']} falhou — {reg_erro}")
+            # sem registro confirmado nao ha cartao
+            logger.warning(f"K12: {sinal['symbol']} nao enviado — {reg_erro}")
+            continue
         else:
             logger.info(
                 f"K12 #{trade_id}: {sinal['symbol']} {sinal['direcao']} "
@@ -992,8 +991,9 @@ async def main():
                     apex_pode_emitir = False
             except Exception as e:
                 logger.warning(
-                    f"SIGNAL_VALIDATOR(APEX): erro na validação ({e}) — sinal liberado por fallback"
+                    f"SIGNAL_VALIDATOR(APEX): erro na validação ({e}) — sinal bloqueado"
                 )
+                apex_pode_emitir = False
 
             if apex_pode_emitir:
                 try:
@@ -1048,14 +1048,9 @@ async def main():
                     trade_id_apex, estado_apex, reg_erro_apex = _registrar_e_estado(
                         apex_sinal, registrar
                     )
-                    if isinstance(reg_erro_apex, SinalDuplicado):
-                        logger.info(f"K12 APEX: duplicado — {reg_erro_apex}")
+                    if reg_erro_apex is not None:
                         raise reg_erro_apex
-                    elif reg_erro_apex is not None:
-                        logger.warning(
-                            f"Tracker(APEX): registo de {apex_sinal['symbol']} falhou — {reg_erro_apex}"
-                        )
-                    elif chave_apex in chaves_enviadas_normal:
+                    if chave_apex in chaves_enviadas_normal:
                         logger.info(
                             f"K12 APEX: {apex_sinal['symbol']} já registrado pelo fluxo normal deste ciclo"
                         )
@@ -1081,6 +1076,8 @@ async def main():
                         except Exception:
                             pass
                         enviados += 1
+                except (livro.LivroCorrompido, livro.FalhaPersistencia):
+                    raise
                 except Exception as e:
                     logger.warning(f"APEX envio: {e}")
 
@@ -1147,4 +1144,16 @@ if __name__ == "__main__":
     async def run():
         await main()
         await verificar_relatorios()
-    asyncio.run(run())
+        if config.K12_EMISSOR:
+            livro.conferir(os.path.join(BOT_DIR, "k11_trades.json"))
+    try:
+        asyncio.run(run())
+    except (livro.LivroCorrompido, livro.FalhaPersistencia) as e:
+        # parada: 2 = historico ilegivel, 3 = registro nao salvo no GitHub
+        logger.critical(f"K12 PARADO, historico preservado: {e}")
+        try:
+            from trade_tracker import enviar_telegram
+            enviar_telegram(f"🛑 K12 PARADO\n{e}")
+        except Exception:
+            pass
+        raise SystemExit(2 if isinstance(e, livro.LivroCorrompido) else 3)
