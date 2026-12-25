@@ -1324,6 +1324,31 @@
       "atr": 0.0001625168885427625,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T21:35:25.042739+00:00"
+    },
+    "OPG/USDT:USDT|30m": {
+      "symbol": "OPG/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.1566,
+      "swing_low": 0.1507,
+      "dist_estrutura_pct": 3.7676,
+      "rvol": 0.633,
+      "macd_hist": 0.000218,
+      "macd_signal": 0.001026,
+      "macd": "bearish",
+      "ema10": 0.15620700177152916,
+      "ema": "segura",
+      "atr": 0.0011388079953362769,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T21:47:13.668840+00:00"
     }
   }
 }
