@@ -1366,5 +1366,35 @@
     "score": 87,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 77,
+    "timeframe": "1h",
+    "ts": 1798185814.6154685,
+    "trade_id": 101,
+    "symbol": "FF",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 89,
+    "timeframe": "1h",
+    "ts": 1798185817.4040241,
+    "trade_id": 102,
+    "symbol": "AIN",
+    "direcao": "SHORT",
+    "score": 99,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
