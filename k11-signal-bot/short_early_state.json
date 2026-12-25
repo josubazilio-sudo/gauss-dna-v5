@@ -2315,6 +2315,32 @@
       "atr": 1.127737339663961,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T15:22:38.952335+00:00"
+    },
+    "INIT/USDT:USDT|30m": {
+      "symbol": "INIT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.17826,
+      "swing_low": 0.16483,
+      "dist_estrutura_pct": 7.5339,
+      "rvol": 1.14,
+      "macd_hist": 0.000433,
+      "macd_signal": 0.002507,
+      "macd": "bearish",
+      "ema10": 0.17853574529770483,
+      "ema": "perdida",
+      "atr": 0.004323466942173288,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T15:28:37.471947+00:00"
     }
   }
 }
