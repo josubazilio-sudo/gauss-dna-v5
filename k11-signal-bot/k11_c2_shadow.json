@@ -1467,5 +1467,18 @@
     "score": 77,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 85,
+    "timeframe": "30m",
+    "ts": 1798202169.716654,
+    "trade_id": 108,
+    "symbol": "MANTRA",
+    "direcao": "SHORT",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
