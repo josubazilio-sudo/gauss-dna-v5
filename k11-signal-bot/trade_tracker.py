@@ -433,8 +433,25 @@ def stats_rapidas() -> str:
     return (f"📊 {m['total']} trades | ✅{m['wins']} ❌{m['losses']} ⚖️{m['bes']} "
             f"WR {m['wr']:.0f}% | PF {m['pf']} | Exp {m['exp']:+.2f}R")
 
+# Inicio da contagem dos relatorios (BRT). O historico continua no arquivo.
+RELATORIO_DESDE = os.getenv("K12_RELATORIO_DESDE", "25/12/2026 20:02")
+
+
+def _do_ciclo(trades: list) -> list:
+    """Somente os sinais emitidos a partir de RELATORIO_DESDE."""
+    inicio = datetime.strptime(RELATORIO_DESDE, "%d/%m/%Y %H:%M")
+    novos = []
+    for t in trades:
+        try:
+            if datetime.strptime(f"{t['data']} {t['hora']}", "%d/%m/%Y %H:%M") >= inicio:
+                novos.append(t)
+        except (KeyError, ValueError, TypeError):
+            continue
+    return novos
+
+
 def relatorio_2h() -> str:
-    trades = _carregar()
+    trades = _do_ciclo(_carregar())
     now_brt = brt_now()
     sep = "━━━━━━━━━━━━━━━━━━━━"
 
@@ -493,12 +510,12 @@ def relatorio_2h() -> str:
         linhas.append("Nenhum sinal nas últimas 2h")
 
     if len(fechados) < 50:
-        linhas += [sep, f"⚠️ {len(fechados)}/50 trades para análise estatística definitiva"]
+        linhas += [sep, f"⚠️ {len(fechados)}/50 trades no novo ciclo | Meta de WR: 50%"]
 
     return "\n".join(linhas)
 
 def relatorio_diario() -> str:
-    trades = _carregar()
+    trades = _do_ciclo(_carregar())
     now_brt = brt_now()
     hoje = now_brt.strftime("%d/%m/%Y")
     sep = "━━━━━━━━━━━━━━━━━━━━"
@@ -660,7 +677,7 @@ def _tier_qualidade(m: dict) -> str:
 
 def metricas_apex() -> dict:
     """Retorna as métricas completas da coorte APEX, separadas por tipo e TF."""
-    trades = _carregar()
+    trades = _do_ciclo(_carregar())
     apex = [t for t in trades if t.get("is_apex")]
     geral = _metricas_subset(apex)
     trend = _metricas_subset([t for t in apex if t.get("apex_tipo") == "TREND"])
