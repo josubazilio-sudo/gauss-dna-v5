@@ -441,23 +441,23 @@
       "early": true,
       "sinais": [
         "perda_estrutura",
+        "macd_hist_deteriorando",
         "rvol_expansao",
-        "impulso_bearish",
         "liquidez_proxima"
       ],
       "n_sinais": 4,
-      "preco_atual": 42.74,
-      "swing_low": 42.55,
-      "dist_estrutura_pct": 0.4445,
-      "rvol": 3.994,
-      "macd_hist": 0.013737,
-      "macd_signal": 0.015641,
+      "preco_atual": 42.8,
+      "swing_low": 42.61,
+      "dist_estrutura_pct": 0.4439,
+      "rvol": 7.076,
+      "macd_hist": 0.004916,
+      "macd_signal": 0.042073,
       "macd": "bearish",
-      "ema10": 42.690156999761605,
+      "ema10": 42.789191253042105,
       "ema": "segura",
-      "atr": 0.051833816073114714,
+      "atr": 0.04690934702473276,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T13:11:21.243439+00:00"
+      "ts": "2026-12-25T19:23:55.110185+00:00"
     },
     "CRV/USDT:USDT|30m": {
       "symbol": "CRV/USDT:USDT",
