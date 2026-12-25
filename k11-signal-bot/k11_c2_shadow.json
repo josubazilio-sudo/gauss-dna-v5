@@ -1493,5 +1493,20 @@
     "score": 90,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 92,
+    "timeframe": "1h",
+    "ts": 1798205707.0106418,
+    "trade_id": 110,
+    "symbol": "HOME",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
