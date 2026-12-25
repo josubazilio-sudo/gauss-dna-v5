@@ -774,25 +774,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "perda_estrutura",
         "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
         "macd_hist_deteriorando",
         "liquidez_proxima"
       ],
-      "n_sinais": 5,
-      "preco_atual": 3616.98,
-      "swing_low": 3611.01,
-      "dist_estrutura_pct": 0.1651,
-      "rvol": 0.003,
-      "macd_hist": -0.470065,
-      "macd_signal": -0.349024,
-      "macd": "bearish",
-      "ema10": 3618.6848617091746,
-      "ema": "perdida",
-      "atr": 3.2439233309250444,
+      "n_sinais": 4,
+      "preco_atual": 3620.28,
+      "swing_low": 3616.4,
+      "dist_estrutura_pct": 0.1072,
+      "rvol": 0.271,
+      "macd_hist": 0.144498,
+      "macd_signal": -0.054246,
+      "macd": "neutro/bull",
+      "ema10": 3620.1902189994235,
+      "ema": "segura",
+      "atr": 1.1402393330967153,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T22:02:19.773637+00:00"
+      "ts": "2026-12-25T05:00:53.115432+00:00"
     },
     "SILVER/USDT:USDT|30m": {
       "symbol": "SILVER/USDT:USDT",
@@ -1704,6 +1703,33 @@
       "atr": 0.002796342460545289,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T04:43:02.056041+00:00"
+    },
+    "ICNT/USDT:USDT|30m": {
+      "symbol": "ICNT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "rvol_expansao",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 0.31,
+      "swing_low": 0.3219,
+      "dist_estrutura_pct": -3.8387,
+      "rvol": 2.172,
+      "macd_hist": -0.000769,
+      "macd_signal": -0.005662,
+      "macd": "neutro/bull",
+      "ema10": 0.31863999054969727,
+      "ema": "perdida",
+      "atr": 0.0055148704488500394,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T05:01:02.431687+00:00"
     }
   }
 }
