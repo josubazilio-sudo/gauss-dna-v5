@@ -1,5 +1,12 @@
 # Changelog
 
+## [K12] - 2026-12-25
+### Fixed
+- k12.yml baixa o master atual, evitando sinais repetidos apos reinicio.
+### Added (commit 5266e12)
+- Gatilho Senior (apenas marca o cartao) e selo K12 SENIOR v1.
+- Detalhes em `RFC_K12_CHECKOUT_E_GATILHO_SENIOR.md`.
+
 ## [19.1.0] - 2026-07-16
 ### Added — RFC V19.1: ELITE SIGNAL CARD
 - **Redesenho completo do cartão de sinais do Telegram**: layout limpo,

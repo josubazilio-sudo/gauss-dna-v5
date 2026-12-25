@@ -23,6 +23,8 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          # estado atual, e nao o commit de quando a execucao entrou na fila
+          ref: master
 
       - uses: actions/setup-python@v5
         with:
