@@ -1322,6 +1322,32 @@
       "atr": 0.00016869404794016342,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T22:40:51.691562+00:00"
+    },
+    "SHIB/USDT:USDT|30m": {
+      "symbol": "SHIB/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 3.193e-06,
+      "swing_low": 3.182e-06,
+      "dist_estrutura_pct": 0.3445,
+      "rvol": 2.473,
+      "macd_hist": 0.0,
+      "macd_signal": -0.0,
+      "macd": "neutro/bull",
+      "ema10": 3.198900199614677e-06,
+      "ema": "perdida",
+      "atr": 1.8936417913015966e-08,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T22:46:33.571367+00:00"
     }
   }
 }
