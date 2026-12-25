@@ -1582,6 +1582,81 @@
       "atr": 0.079019298618094,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T03:43:44.620590+00:00"
+    },
+    "H/USDT:USDT|30m": {
+      "symbol": "H/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.004363,
+      "swing_low": 0.004151,
+      "dist_estrutura_pct": 4.859,
+      "rvol": 2.131,
+      "macd_hist": 1.2e-05,
+      "macd_signal": 2e-05,
+      "macd": "bearish",
+      "ema10": 0.004340160901746527,
+      "ema": "segura",
+      "atr": 4.9652843741005237e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T03:49:33.135429+00:00"
+    },
+    "SKYAI/USDT:USDT|30m": {
+      "symbol": "SKYAI/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.09073,
+      "swing_low": 0.07469,
+      "dist_estrutura_pct": 17.6788,
+      "rvol": 2.99,
+      "macd_hist": 0.002682,
+      "macd_signal": -0.001178,
+      "macd": "neutro/bull",
+      "ema10": 0.08648775382566361,
+      "ema": "segura",
+      "atr": 0.005497135654809922,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T03:49:34.025647+00:00"
+    },
+    "POWER/USDT:USDT|30m": {
+      "symbol": "POWER/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.1383,
+      "swing_low": 0.13733,
+      "dist_estrutura_pct": 0.7014,
+      "rvol": 0.741,
+      "macd_hist": 3.4e-05,
+      "macd_signal": -0.000995,
+      "macd": "neutro/bull",
+      "ema10": 0.13935580013101312,
+      "ema": "perdida",
+      "atr": 0.0012263618416850088,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T03:49:43.049695+00:00"
     }
   }
 }
