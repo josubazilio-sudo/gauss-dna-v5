@@ -1480,6 +1480,31 @@
       "atr": 0.005231142314810538,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T19:42:56.149499+00:00"
+    },
+    "AKE/USDT:USDT|30m": {
+      "symbol": "AKE/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.0003937,
+      "swing_low": 0.0003889,
+      "dist_estrutura_pct": 1.2192,
+      "rvol": 0.794,
+      "macd_hist": -1e-06,
+      "macd_signal": 0.0,
+      "macd": "bearish",
+      "ema10": 0.0003963328757826745,
+      "ema": "perdida",
+      "atr": 4.48554951145237e-06,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T19:48:53.871773+00:00"
     }
   }
 }
