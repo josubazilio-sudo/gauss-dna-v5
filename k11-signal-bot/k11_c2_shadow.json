@@ -1523,5 +1523,18 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 1.5
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 92,
+    "timeframe": "30m",
+    "ts": 1798212891.5809145,
+    "trade_id": 112,
+    "symbol": "CC",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 95,
+    "risco_pct": 0.75
   }
 ]
