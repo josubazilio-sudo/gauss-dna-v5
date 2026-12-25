@@ -2035,31 +2035,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T16:04:29.733191+00:00"
     },
-    "FILECOIN/USDT:USDT|30m": {
-      "symbol": "FILECOIN/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.4471,
-      "swing_low": 0.4439,
-      "dist_estrutura_pct": 0.7157,
-      "rvol": 0.652,
-      "macd_hist": -0.000802,
-      "macd_signal": 0.001648,
-      "macd": "bearish",
-      "ema10": 0.44954202468718557,
-      "ema": "perdida",
-      "atr": 0.003196525361742244,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T16:04:34.415078+00:00"
-    },
     "PENGU/USDT:USDT|30m": {
       "symbol": "PENGU/USDT:USDT",
       "timeframe": "30m",
