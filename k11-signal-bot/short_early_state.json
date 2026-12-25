@@ -1560,6 +1560,33 @@
       "atr": 0.0016458998728425514,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T18:53:19.461238+00:00"
+    },
+    "PIEVERSE/USDT:USDT|30m": {
+      "symbol": "PIEVERSE/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 4.0165,
+      "swing_low": 3.9721,
+      "dist_estrutura_pct": 1.1054,
+      "rvol": 0.537,
+      "macd_hist": -0.001892,
+      "macd_signal": 0.023339,
+      "macd": "bearish",
+      "ema10": 4.026584931189183,
+      "ema": "perdida",
+      "atr": 0.05362265463782865,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T18:59:14.653049+00:00"
     }
   }
 }
