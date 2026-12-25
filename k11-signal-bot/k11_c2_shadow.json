@@ -1441,31 +1441,31 @@
   {
     "would_block": true,
     "motivos": [
-      "QUALITY_ABAIXO_MIN: quality_final 52 < 75"
-    ],
-    "quality_final": 52,
-    "timeframe": "30m",
-    "ts": 1798196564.758656,
-    "trade_id": 106,
-    "symbol": "GRIFFAIN",
-    "direcao": "SHORT",
-    "score": 77,
-    "entry_quality": 100,
-    "risco_pct": 0.75
-  },
-  {
-    "would_block": true,
-    "motivos": [
       "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
     ],
     "quality_final": 92,
     "timeframe": "1h",
-    "ts": 1798196907.1566932,
-    "trade_id": 107,
+    "ts": 1798198278.5472176,
+    "trade_id": 106,
     "symbol": "ESPORTS",
     "direcao": "LONG",
     "score": 100,
     "entry_quality": 90,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 52 < 75"
+    ],
+    "quality_final": 52,
+    "timeframe": "30m",
+    "ts": 1798198281.6683302,
+    "trade_id": 107,
+    "symbol": "GRIFFAIN",
+    "direcao": "SHORT",
+    "score": 77,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
