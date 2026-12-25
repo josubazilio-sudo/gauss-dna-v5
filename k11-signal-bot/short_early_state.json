@@ -1438,32 +1438,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T05:59:45.187398+00:00"
     },
-    "HOME/USDT:USDT|30m": {
-      "symbol": "HOME/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao",
-        "impulso_bearish"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 0.008058,
-      "swing_low": 0.007965,
-      "dist_estrutura_pct": 1.1541,
-      "rvol": 1.075,
-      "macd_hist": -1.4e-05,
-      "macd_signal": -3.5e-05,
-      "macd": "neutro/bull",
-      "ema10": 0.008126542174703814,
-      "ema": "perdida",
-      "atr": 0.00017555076449814877,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T06:10:52.170017+00:00"
-    },
     "ZIL/USDT:USDT|30m": {
       "symbol": "ZIL/USDT:USDT",
       "timeframe": "30m",
