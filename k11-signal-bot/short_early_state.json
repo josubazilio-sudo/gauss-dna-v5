@@ -177,32 +177,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T20:12:30.654088+00:00"
     },
-    "PLAY/USDT:USDT|30m": {
-      "symbol": "PLAY/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "impulso_bearish"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 0.00799,
-      "swing_low": 0.00676,
-      "dist_estrutura_pct": 15.3942,
-      "rvol": 0.862,
-      "macd_hist": -3.4e-05,
-      "macd_signal": 0.000427,
-      "macd": "bearish",
-      "ema10": 0.008258820684537338,
-      "ema": "perdida",
-      "atr": 0.00032743655828912116,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T20:54:01.462825+00:00"
-    },
     "XAU/USDT:USDT|30m": {
       "symbol": "XAU/USDT:USDT",
       "timeframe": "30m",
@@ -1301,31 +1275,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T20:54:00.936472+00:00"
     },
-    "DOT/USDT:USDT|30m": {
-      "symbol": "DOT/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 4,
-      "preco_atual": 0.5552,
-      "swing_low": 0.5569,
-      "dist_estrutura_pct": -0.3062,
-      "rvol": 2.276,
-      "macd_hist": -0.001182,
-      "macd_signal": -0.002066,
-      "macd": "neutro/bull",
-      "ema10": 0.5572645273149089,
-      "ema": "perdida",
-      "atr": 0.003152185189976612,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T21:05:50.632675+00:00"
-    },
     "POWR/USDT:USDT|30m": {
       "symbol": "POWR/USDT:USDT",
       "timeframe": "30m",
@@ -1350,6 +1299,31 @@
       "atr": 0.0003751706711312293,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T21:05:51.687673+00:00"
+    },
+    "MUBARAK/USDT:USDT|30m": {
+      "symbol": "MUBARAK/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.02645,
+      "swing_low": 0.02611,
+      "dist_estrutura_pct": 1.2854,
+      "rvol": 0.153,
+      "macd_hist": -5e-06,
+      "macd_signal": -2.6e-05,
+      "macd": "neutro/bull",
+      "ema10": 0.026496817814281013,
+      "ema": "perdida",
+      "atr": 0.0001625168885427625,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T21:35:25.042739+00:00"
     }
   }
 }

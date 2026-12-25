@@ -1562,5 +1562,20 @@
     "score": 90,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 64 < 75"
+    ],
+    "quality_final": 64,
+    "timeframe": "30m",
+    "ts": 1798234532.8797185,
+    "trade_id": 115,
+    "symbol": "WLD",
+    "direcao": "LONG",
+    "score": 89,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
