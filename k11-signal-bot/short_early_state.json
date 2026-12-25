@@ -1762,6 +1762,31 @@
       "atr": 0.00023314170151165201,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T17:42:00.155717+00:00"
+    },
+    "CATI/USDT:USDT|30m": {
+      "symbol": "CATI/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.06085,
+      "swing_low": 0.04646,
+      "dist_estrutura_pct": 23.6483,
+      "rvol": 1.278,
+      "macd_hist": 0.000534,
+      "macd_signal": 0.003801,
+      "macd": "bearish",
+      "ema10": 0.05932329946336053,
+      "ema": "segura",
+      "atr": 0.0028695924594698916,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T17:53:48.467024+00:00"
     }
   }
 }
