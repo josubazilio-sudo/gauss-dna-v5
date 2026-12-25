@@ -2082,6 +2082,32 @@
       "atr": 0.003662046656218303,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T16:34:36.601528+00:00"
+    },
+    "FILECOIN/USDT:USDT|30m": {
+      "symbol": "FILECOIN/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.4458,
+      "swing_low": 0.4439,
+      "dist_estrutura_pct": 0.4262,
+      "rvol": 0.953,
+      "macd_hist": -0.000929,
+      "macd_signal": 0.00142,
+      "macd": "bearish",
+      "ema10": 0.4488914086258527,
+      "ema": "perdida",
+      "atr": 0.003004989134707888,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T16:40:38.540981+00:00"
     }
   }
 }
