@@ -310,25 +310,25 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "perda_estrutura",
         "pressao_vendedora",
         "perda_ema_curta",
-        "macd_virando_bear",
-        "rvol_expansao",
+        "macd_hist_deteriorando",
         "impulso_bearish"
       ],
       "n_sinais": 5,
-      "preco_atual": 1.2018,
-      "swing_low": 1.1693,
-      "dist_estrutura_pct": 2.7043,
-      "rvol": 1.582,
-      "macd_hist": 0.001456,
-      "macd_signal": 0.001721,
+      "preco_atual": 1.2702,
+      "swing_low": 1.1748,
+      "dist_estrutura_pct": 7.5106,
+      "rvol": 0.287,
+      "macd_hist": 0.001142,
+      "macd_signal": 0.018371,
       "macd": "bearish",
-      "ema10": 1.2051067130809867,
+      "ema10": 1.2726559137286904,
       "ema": "perdida",
-      "atr": 0.02530560392795887,
+      "atr": 0.021594549786337514,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T12:11:57.182558+00:00"
+      "ts": "2026-12-25T00:11:29.077802+00:00"
     },
     "JASMY/USDT:USDT|30m": {
       "symbol": "JASMY/USDT:USDT",
@@ -1310,6 +1310,32 @@
       "atr": 7.447964528185922,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T00:05:41.965553+00:00"
+    },
+    "FRAX/USDT:USDT|30m": {
+      "symbol": "FRAX/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish"
+      ],
+      "n_sinais": 5,
+      "preco_atual": 0.3656,
+      "swing_low": 0.3457,
+      "dist_estrutura_pct": 5.4431,
+      "rvol": 1.137,
+      "macd_hist": -0.001219,
+      "macd_signal": 0.010252,
+      "macd": "bearish",
+      "ema10": 0.36675938081605763,
+      "ema": "perdida",
+      "atr": 0.00699028533238533,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T00:11:34.682488+00:00"
     }
   }
 }
