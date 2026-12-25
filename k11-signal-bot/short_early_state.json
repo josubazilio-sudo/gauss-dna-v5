@@ -1194,32 +1194,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T22:52:25.510623+00:00"
     },
-    "XAU/USDT:USDT|30m": {
-      "symbol": "XAU/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 3645.74,
-      "swing_low": 3643.25,
-      "dist_estrutura_pct": 0.0683,
-      "rvol": 1.532,
-      "macd_hist": -0.206297,
-      "macd_signal": 0.882876,
-      "macd": "bearish",
-      "ema10": 3646.3174350044037,
-      "ema": "perdida",
-      "atr": 0.5617260808486546,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-25T23:04:37.068825+00:00"
-    },
     "LONGXIA/USDT:USDT|30m": {
       "symbol": "LONGXIA/USDT:USDT",
       "timeframe": "30m",
