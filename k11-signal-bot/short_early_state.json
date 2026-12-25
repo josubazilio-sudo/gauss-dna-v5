@@ -287,22 +287,22 @@
       "sinais": [
         "perda_estrutura",
         "pressao_vendedora",
-        "macd_hist_deteriorando",
+        "perda_ema_curta",
         "impulso_bearish"
       ],
       "n_sinais": 4,
-      "preco_atual": 2.269,
-      "swing_low": 2.216,
-      "dist_estrutura_pct": 2.3358,
-      "rvol": 1.063,
-      "macd_hist": 0.004387,
-      "macd_signal": 0.010567,
+      "preco_atual": 2.29,
+      "swing_low": 2.226,
+      "dist_estrutura_pct": 2.7948,
+      "rvol": 1.217,
+      "macd_hist": 0.003901,
+      "macd_signal": 0.01288,
       "macd": "bearish",
-      "ema10": 2.2653667134492976,
-      "ema": "segura",
-      "atr": 0.021596146481540728,
+      "ema10": 2.291990223121371,
+      "ema": "perdida",
+      "atr": 0.025656326707821375,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T17:05:14.717301+00:00"
+      "ts": "2026-12-25T00:58:41.519707+00:00"
     },
     "RIVER/USDT:USDT|30m": {
       "symbol": "RIVER/USDT:USDT",
