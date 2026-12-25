@@ -235,6 +235,14 @@ def bloquear_emissao(sinal: dict, contexto: str, logger=None) -> bool:
     """
     aprovado, motivos, diag = validar_emissao(sinal)
 
+    import config
+    import gatilho_senior
+    if config.GATILHO_SENIOR_EXIGIR and not sinal.get("gatilho_ok"):
+        if aprovado:
+            gatilho_senior.registrar(sinal)
+        aprovado = False
+        motivos = [f"GATILHO_SENIOR: {sinal.get('gatilho_texto', 'nao avaliado')}"] + list(motivos)
+
     import long_gate
     motivo_long = long_gate.motivo_bloqueio(sinal)
     if motivo_long is None:

@@ -1369,6 +1369,23 @@ class K10Engine:
             **diag_snapshot,
         }
 
+        try:
+            import gatilho_senior
+            # velas reais: o Heikin Ashi distorce o pavio da captura
+            reais = self._calc(df_raw.copy()).iloc[:-1]
+            ok, texto = gatilho_senior.avaliar(reais, direcao)
+            if ok:
+                try:
+                    btc = self._calc(self._fetch("BTC/USDT:USDT", "4h", limit=100)).iloc[:-1]
+                    veto = gatilho_senior.veto_btc(btc, direcao)
+                except Exception:
+                    veto, texto = None, texto + " (BTC nao verificado)"
+                if veto:
+                    ok, texto = False, veto
+            sinal["gatilho_ok"], sinal["gatilho_texto"] = ok, texto
+        except Exception as e:
+            sinal["gatilho_ok"], sinal["gatilho_texto"] = False, f"erro no gatilho: {e}"
+
         # MIMO V2 — classifica EARLY/GOOD/LATE/VERY_LATE no próprio dict.
         try:
             import timing_gate

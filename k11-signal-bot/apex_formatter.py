@@ -5,7 +5,7 @@ de execução do cartão K12 (níveis, RR, risco, posição, decisão), com
 cabeçalho próprio — o trade APEX é registrado pelo runner, portanto é
 operável como qualquer outro sinal.
 """
-from formatter import corpo_operacional
+from formatter import SELO, _leitura, corpo_operacional
 
 
 def formatar_apex_cartao(sinal: dict, apex_info: dict) -> str:
@@ -18,12 +18,14 @@ def formatar_apex_cartao(sinal: dict, apex_info: dict) -> str:
     uid = sinal.get("sinal_uid")
     uid_line = f"ID: {uid}\n" if uid else ""
     return (
+        f"{SELO}\n\n"
         f"🏆 {symbol}\n\n"
         f"🔥 K12 APEX — SETUP PREMIUM\n"
         f"🧭 {tipo_label}\n\n"
         f"{uid_line}"
         f"{dir_emoji} | {tf}\n\n"
         f"{corpo_operacional(sinal)}\n\n"
+        f"{_leitura(sinal)}"
         f"✅ DECISÃO: OPERÁVEL\n\n"
         f"K12"
     )

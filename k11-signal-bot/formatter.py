@@ -86,6 +86,7 @@ def formatar_cartao(r: dict, bot_name: str = "K10") -> str:
     ) if _timing_lbl else ""
 
     return (
+        f"{SELO}\n\n"
         f"🏆 {symbol}\n\n"
         f"{prioridade_line}"
         f"{dir_emoji} | {tf} | {tier_map.get(tier,'🥉 BRONZE')}\n\n"
@@ -108,8 +109,22 @@ def formatar_cartao(r: dict, bot_name: str = "K10") -> str:
         f"📊 {setup_label} | ⏱️ {duracao}\n\n"
         f"{smc_block + chr(10) + chr(10) if smc_block else ''}"
         f"{soft_block}"
+        f"{_leitura(r)}"
         f"{bot_name}"
     )
+
+# Carimbo de versao no topo de todo cartao de sinal.
+SELO = "🆕 K12 SÊNIOR v1"
+
+
+def _leitura(r: dict) -> str:
+    texto = r.get("gatilho_texto")
+    if not texto:
+        return ""
+    if r.get("gatilho_ok"):
+        return f"⭐ ENTRADA SENIOR: {texto}\n\n"
+    return f"🧠 Fora da sequencia senior: {texto}\n\n"
+
 
 def formatar_rejeicao(r: dict) -> str:
     return None
@@ -195,11 +210,13 @@ def formatar_cartao_operavel(r: dict, avaliacao: dict) -> str:
     uid = r.get("sinal_uid")
     uid_line = f"ID: {uid}\n" if uid else ""
     return (
+        f"{SELO}\n\n"
         f"🏆 {symbol}\n\n"
         f"🔥 K12 OPERÁVEL\n\n"
         f"{uid_line}"
         f"{dir_emoji} | {r.get('timeframe', '30m')}\n\n"
         f"{corpo_operacional(r)}\n\n"
+        f"{_leitura(r)}"
         f"✅ DECISÃO: OPERÁVEL\n\n"
         f"K12"
     )
