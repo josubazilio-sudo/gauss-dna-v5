@@ -1508,5 +1508,20 @@
     "score": 100,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 77,
+    "timeframe": "1h",
+    "ts": 1798211093.856156,
+    "trade_id": 111,
+    "symbol": "SONIC",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 1.5
   }
 ]
