@@ -70,6 +70,14 @@ def avaliar(df, direcao):
                   f"MACD virado, volume {volume:.1f}x, {esticado:.1f} ATR da EMA21")
 
 
+def contra_tendencia(df, direcao):
+    """True se vende com o preco subindo, ou compra com o preco caindo:
+    EMA10 x EMA21 e fechamento x EMA50, os dois contra a direcao."""
+    s = 1 if direcao == "LONG" else -1
+    r = df.iloc[-1]
+    return bool(s * (r["ema10"] - r["ema21"]) < 0 and s * (r["close"] - r["ema50"]) < 0)
+
+
 def veto_btc(df, direcao):
     """df: BTC H4 fechado. Retorna texto do veto ou None."""
     r, ant = df.iloc[-1], df.iloc[-2]

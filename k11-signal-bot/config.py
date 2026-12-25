@@ -136,6 +136,9 @@ LONG_GATE_ATIVO = os.getenv("LONG_GATE_ATIVO", "False").strip().lower() in ("1",
 # True = so emite o que cumpre a sequencia completa.
 GATILHO_SENIOR_EXIGIR = os.getenv("GATILHO_SENIOR_EXIGIR", "False").strip().lower() in ("1", "true", "yes", "on")
 
+# Nao vende subindo nem compra caindo. Reversao: BLOQUEAR_CONTRA_TENDENCIA=false.
+BLOQUEAR_CONTRA_TENDENCIA = os.getenv("BLOQUEAR_CONTRA_TENDENCIA", "True").strip().lower() in ("1", "true", "yes", "on")
+
 # ==== RFC_K12_LONG_CONTRATENDENCIA_ESTRUTURA (06/12/2026) ====
 # Permite LONG contra H1/H4 SOMENTE com estrutura forte (BOS + liquidez +
 # zona), RVOL >= 1.0, entrada não esticada, EQ >= 65 e RR em [2.0, 3.0].

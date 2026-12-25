@@ -44,3 +44,16 @@ def test_gate_bloqueia_sem_gatilho(monkeypatch):
     assert not f.bloquear_emissao({"direcao": "SHORT", "gatilho_ok": True}, "t")
     monkeypatch.setattr(config, "GATILHO_SENIOR_EXIGIR", False)
     assert not f.bloquear_emissao({"direcao": "SHORT", "gatilho_ok": False}, "t")
+
+
+def test_contra_tendencia(monkeypatch):
+    import config, final_emission_gate as f
+    subindo = pd.DataFrame({"close": [105.0], "ema10": [104.0], "ema21": [103.0], "ema50": [101.0]})
+    assert g.contra_tendencia(subindo, "SHORT")
+    assert not g.contra_tendencia(subindo, "LONG")
+    monkeypatch.setattr(f, "validar_emissao", lambda s: (True, [], {}))
+    monkeypatch.setattr(g, "registrar", lambda s: None)
+    monkeypatch.setattr(config, "LONG_GATE_ATIVO", False)
+    monkeypatch.setattr(config, "BLOQUEAR_CONTRA_TENDENCIA", True)
+    assert f.bloquear_emissao({"direcao": "SHORT", "contra_tendencia": True}, "t")
+    assert not f.bloquear_emissao({"direcao": "SHORT", "contra_tendencia": False}, "t")

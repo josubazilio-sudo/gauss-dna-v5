@@ -1373,6 +1373,8 @@ class K10Engine:
             import gatilho_senior
             # velas reais: o Heikin Ashi distorce o pavio da captura
             reais = self._calc(df_raw.copy()).iloc[:-1]
+            if direcao in ("LONG", "SHORT"):
+                sinal["contra_tendencia"] = gatilho_senior.contra_tendencia(reais, direcao)
             ok, texto = gatilho_senior.avaliar(reais, direcao)
             if ok:
                 try:
