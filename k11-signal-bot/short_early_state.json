@@ -598,24 +598,24 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "perda_ema_curta",
-        "macd_virando_bear",
+        "perda_estrutura",
+        "pressao_vendedora",
         "macd_hist_deteriorando",
-        "rvol_expansao"
+        "impulso_bearish"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.02361,
-      "swing_low": 0.02335,
-      "dist_estrutura_pct": 1.1012,
-      "rvol": 2.203,
-      "macd_hist": -5.8e-05,
-      "macd_signal": 0.000215,
+      "preco_atual": 0.02481,
+      "swing_low": 0.02346,
+      "dist_estrutura_pct": 5.4414,
+      "rvol": 0.58,
+      "macd_hist": 3.3e-05,
+      "macd_signal": 0.000321,
       "macd": "bearish",
-      "ema10": 0.023705762636370177,
-      "ema": "perdida",
-      "atr": 0.00022973294897399966,
+      "ema10": 0.024718016679946133,
+      "ema": "segura",
+      "atr": 0.00023943466178633234,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-24T20:05:34.201621+00:00"
+      "ts": "2026-12-25T04:49:01.765138+00:00"
     },
     "ETHFI/USDT:USDT|30m": {
       "symbol": "ETHFI/USDT:USDT",
