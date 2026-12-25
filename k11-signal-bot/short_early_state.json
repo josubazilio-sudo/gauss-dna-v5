@@ -1919,6 +1919,31 @@
       "atr": 0.0011262919273616488,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-25T08:48:15.842982+00:00"
+    },
+    "ENA/USDT:USDT|30m": {
+      "symbol": "ENA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.13217,
+      "swing_low": 0.12996,
+      "dist_estrutura_pct": 1.6721,
+      "rvol": 0.93,
+      "macd_hist": -0.000204,
+      "macd_signal": 0.000858,
+      "macd": "bearish",
+      "ema10": 0.13290016124898912,
+      "ema": "perdida",
+      "atr": 0.0014587992794770216,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-25T08:53:41.922252+00:00"
     }
   }
 }
