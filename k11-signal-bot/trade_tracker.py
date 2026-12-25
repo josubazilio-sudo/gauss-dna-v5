@@ -4,6 +4,7 @@ K11 Sistema de Relatório
 - Envia relatório a cada 2h
 - Resumo completo às 23:30 BRT
 """
+import contextlib
 import json, os, logging, requests, time
 from datetime import datetime, timezone, timedelta
 
@@ -221,8 +222,83 @@ def _diverge_perfil(perfil, aplicado) -> bool:
     except (TypeError, ValueError):
         return False
 
+JANELA_EVENTO_S = 4 * 3600
+
+
+class SinalDuplicado(Exception):
+    pass
+
+
+def _ativo(symbol):
+    return str(symbol or "").replace("/USDT:USDT", "").replace("/USDT", "")
+
+
+def _ler_estrito():
+    """Como _carregar, mas arquivo ilegivel gera erro em vez de lista vazia."""
+    if not os.path.exists(ARQUIVO):
+        return []
+    with open(ARQUIVO, encoding="utf-8") as f:
+        return json.load(f)
+
+
+def _motivo_duplicado(sinal, trades, agora):
+    ativo, uid = _ativo(sinal.get("symbol")), sinal.get("sinal_uid")
+    for t in trades:
+        if uid and t.get("sinal_uid") == uid:
+            return f"evento ja registrado (#{t.get('id')})"
+        if _ativo(t.get("symbol")) != ativo:
+            continue
+        if t.get("resultado") == "ABERTO":
+            return f"{ativo} ja tem trade aberto (#{t.get('id')})"
+        if (t.get("direcao") == sinal.get("direcao")
+                and agora - float(t.get("entrada_ts") or 0) < JANELA_EVENTO_S):
+            return f"mesmo movimento de {ativo} (#{t.get('id')})"
+    return None
+
+
+def duplicado(sinal: dict):
+    """Motivo para nao emitir de novo, ou None."""
+    if not sinal.get("symbol"):
+        return None
+    try:
+        trades = _ler_estrito()
+    except (OSError, ValueError):
+        return "tracker ilegivel"
+    return _motivo_duplicado(sinal, trades, time.time())
+
+
+@contextlib.contextmanager
+def _trava():
+    """Trava entre processos (Windows e Linux)."""
+    caminho = ARQUIVO + ".lock"
+    limite = time.time() + 30
+    while True:
+        try:
+            os.close(os.open(caminho, os.O_CREAT | os.O_EXCL | os.O_WRONLY))
+            break
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(caminho) > 60:
+                    os.remove(caminho)
+                    continue
+            except OSError:
+                pass
+            if time.time() > limite:
+                raise TimeoutError("tracker travado por outro processo")
+            time.sleep(0.1)
+    try:
+        yield
+    finally:
+        os.remove(caminho)
+
+
 def registrar(sinal: dict) -> int:
-    trades = _carregar()
+    with _trava():
+        return _registrar(sinal)
+
+
+def _registrar(sinal: dict) -> int:
+    trades = _ler_estrito()
     # RFC K12_LIVRE (§2.5/§7.3) — idempotencia por IDENTIDADE DO EVENTO.
     # `sinal_uid` = symbol+direcao+timeframe+candle_ts (runner._sinal_uid):
     # o mesmo candle nunca pode virar duas linhas no livro, mesmo que o
@@ -238,6 +314,9 @@ def registrar(sinal: dict) -> int:
                     f"— deduplicado (sem nova linha)"
                 )
                 return int(t.get("id") or 0)
+    repetido = _motivo_duplicado(sinal, trades, time.time())
+    if repetido and sinal.get("symbol"):
+        raise SinalDuplicado(repetido)
     now_brt = brt_now()
     eq_det = sinal.get("eq_detalhes", {})
     entry = {

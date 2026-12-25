@@ -35,7 +35,8 @@ RR_MAX = 3.0
 EQ_MIN = 65
 RVOL_HARD_MIN = 0.30
 RVOL_EXTREMO = 3.50
-RISCO_PCT_MAX = 3.0
+RISCO_PCT_MAX = 0.75
+RR_TOLERANCIA = 0.05   # arredondamento de preco
 TF_PRINCIPAL = "30m"
 # RFC zero-signal 23/09: 1h é operacional secundário. Exigir só 30m matava
 # candidatos perfeitos (ex.: PENDLE s=100 eq=100 rr=2.98 tf=1h) que já
@@ -165,6 +166,15 @@ def validar_emissao(sinal: dict) -> tuple:
         )
 
     motivos.extend(_validar_niveis_e_risco(sinal))
+    try:
+        entrada, stop, tp1 = (float(sinal[k]) for k in ("entrada", "stop", "tp1"))
+        rr_tp1 = abs(tp1 - entrada) / abs(entrada - stop)
+        if rr_tp1 < RR_MIN - RR_TOLERANCIA:
+            motivos.append(f"RR_TP1_BAIXO: {rr_tp1:.2f} < {RR_MIN}")
+        if rr_real < RR_MAX - RR_TOLERANCIA:
+            motivos.append(f"RR_TP2_BAIXO: {rr_real:.2f} < {RR_MAX}")
+    except (KeyError, TypeError, ValueError, ZeroDivisionError):
+        pass  # niveis invalidos ja reprovados acima
 
     eq = sinal.get("entry_quality")
     if eq is None:
@@ -248,6 +258,12 @@ def bloquear_emissao(sinal: dict, contexto: str, logger=None) -> bool:
             gatilho_senior.registrar({**sinal, "gatilho_texto": "contra a tendencia"})
         aprovado = False
         motivos = ["CONTRA_TENDENCIA: EMA10/21 e EMA50 contra a direcao"] + list(motivos)
+
+    import trade_tracker
+    repetido = trade_tracker.duplicado(sinal)
+    if repetido:
+        aprovado = False
+        motivos = [f"DUPLICADO: {repetido}"] + list(motivos)
 
     import long_gate
     motivo_long = long_gate.motivo_bloqueio(sinal)

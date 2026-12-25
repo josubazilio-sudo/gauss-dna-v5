@@ -1014,7 +1014,7 @@ class K10Engine:
         # OURO V2: exige zona institucional (OB ou FVG ou reteste EMA21)
         tem_ob_fvg = any("Order Block" in x or "FVG" in x for x in confirmacoes)
         reteste_ema = abs(c - e21) / atr <= 0.5 if atr > 0 else False
-        tem_zona_institucional = tem_ob_fvg or reteste_ema
+        tem_zona_institucional = tem_ob_fvg
 
         ouro_ok = (
             score >= 85 and eq >= K11_OURO_MIN_EQ and rvol >= 1.5 and
@@ -1372,18 +1372,19 @@ class K10Engine:
         try:
             import gatilho_senior
             # velas reais: o Heikin Ashi distorce o pavio da captura
-            reais = self._calc(df_raw.copy()).iloc[:-1]
+            velas = self._calc(df_raw.copy())
+            reais = velas.iloc[:-1]
             if direcao in ("LONG", "SHORT"):
                 sinal["contra_tendencia"] = gatilho_senior.contra_tendencia(reais, direcao)
             ok, texto = gatilho_senior.avaliar(reais, direcao)
-            if ok:
-                try:
-                    btc = self._calc(self._fetch("BTC/USDT:USDT", "4h", limit=100)).iloc[:-1]
-                    veto = gatilho_senior.veto_btc(btc, direcao)
-                except Exception:
-                    veto, texto = None, texto + " (BTC nao verificado)"
-                if veto:
-                    ok, texto = False, veto
+            try:
+                btc = self._calc(self._fetch("BTC/USDT:USDT", "4h", limit=100)).iloc[:-1]
+                veto = gatilho_senior.veto_btc(btc, direcao)
+            except Exception:
+                veto = "BTC nao verificado"
+            ok, texto = gatilho_senior.exigencias(
+                ok, texto, self._bos_idade(velas, direcao) <= 6,
+                tend_ctx_ok or macd_ctx_ok, veto)
             sinal["gatilho_ok"], sinal["gatilho_texto"] = ok, texto
         except Exception as e:
             sinal["gatilho_ok"], sinal["gatilho_texto"] = False, f"erro no gatilho: {e}"

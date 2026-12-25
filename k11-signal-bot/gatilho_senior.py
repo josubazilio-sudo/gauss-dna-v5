@@ -13,6 +13,7 @@ import os
 import time
 
 JANELA = 6
+CRUZ_MAX = 3
 FUNDO_LOOKBACK = 20
 RVOL_MIN = 1.2
 ESTICADO_ATR = 1.0
@@ -34,6 +35,7 @@ def avaliar(df, direcao):
     s = 1 if direcao == "LONG" else -1
     close, hist = df["close"], df["macd_hist"]
     ext = df["low"] if s == 1 else df["high"]
+    falhas = []
 
     captura = None
     for i in range(n - 1, n - 1 - JANELA, -1):
@@ -43,31 +45,50 @@ def avaliar(df, direcao):
             captura = i
             break
     if captura is None:
-        return False, "sem captura de liquidez recente"
-    pavio = float(ext.iloc[captura])
-    if any(s * (float(close.iloc[i]) - pavio) < 0 for i in range(captura + 1, n)):
-        return False, "captura invalidada"
+        falhas.append("sem captura de liquidez recente")
+    elif any(s * (float(close.iloc[i]) - float(ext.iloc[captura])) < 0 for i in range(captura + 1, n)):
+        falhas.append("captura invalidada")
 
     dif = (df["ema10"] - df["ema21"]) * s
+    cruz = None
     if not dif.iloc[-1] > 0:
-        return False, "EMA10 ainda nao cruzou a 21"
-    cruz = next((i for i in range(n - 1, captura - 1, -1)
-                 if dif.iloc[i] > 0 and dif.iloc[i - 1] <= 0), None)
-    if cruz is None:
-        return False, "cruzamento anterior a captura (atrasado)"
-    if not (s * float(hist.iloc[-1]) > s * float(hist.iloc[-2])):
-        return False, "MACD nao virou"
+        falhas.append("EMA10 ainda nao cruzou a 21")
+    else:
+        cruz = next((i for i in range(n - 1, 0, -1) if dif.iloc[i - 1] <= 0), None)
+        if cruz is None or n - 1 - cruz > CRUZ_MAX:
+            falhas.append("cruzamento atrasado")
+        elif captura is not None and cruz < captura:
+            falhas.append("cruzamento anterior a captura (atrasado)")
+    h, h_ant = s * float(hist.iloc[-1]), s * float(hist.iloc[-2])
+    if not (h > 0 and h > h_ant):
+        falhas.append("MACD sem confirmacao")
     preco = float(close.iloc[-1])
     if not s * (preco - float(df["ema50"].iloc[-1])) > 0:
-        return False, "preco do lado errado da EMA50"
+        falhas.append("preco do lado errado da EMA50")
     esticado = s * (preco - float(df["ema21"].iloc[-1])) / float(df["atr"].iloc[-1])
     if esticado > ESTICADO_ATR:
-        return False, f"preco esticado ({esticado:.1f} ATR da EMA21)"
-    volume = max(_rvol(df, captura), _rvol(df, cruz))
+        falhas.append(f"preco esticado ({esticado:.1f} ATR da EMA21)")
+    volume = max((_rvol(df, i) for i in (captura, cruz) if i is not None), default=_rvol(df, n - 1))
     if volume < RVOL_MIN:
-        return False, f"sem volume ({volume:.2f})"
+        falhas.append(f"sem volume ({volume:.2f})")
+    if falhas:
+        return False, "; ".join(falhas)
     return True, (f"captura ha {n - 1 - captura} vela(s), cruzamento ha {n - 1 - cruz}, "
-                  f"MACD virado, volume {volume:.1f}x, {esticado:.1f} ATR da EMA21")
+                  f"MACD confirmado, volume {volume:.1f}x, {esticado:.1f} ATR da EMA21")
+
+
+def exigencias(ok, texto, bos_ok, contexto_ok, veto):
+    """Junta a sequencia com BOS/CHoCH, contexto H1/H4 e BTC."""
+    extras = []
+    if not bos_ok:
+        extras.append("sem BOS/CHoCH nas velas reais")
+    if not contexto_ok:
+        extras.append("contexto H1/H4 desfavoravel")
+    if veto:
+        extras.append(veto)
+    if not extras:
+        return ok, texto
+    return False, "; ".join(([] if ok else [texto]) + extras)
 
 
 def contra_tendencia(df, direcao):

@@ -48,16 +48,15 @@ RR_MAX_ACEITAVEL   = 3.0   # K12 OPERÁVEL: RR_MAX (RFC correcao-rr-operavel)
 RR_MIN_BOM         = 2.2
 RR_MIN_PREMIUM     = 2.2
 
-RISCO_MAX_ABSOLUTO = 3.0   # % da banca, nunca ultrapassar (Secao 9)
-RISCO_PREMIUM      = 3.0
-RISCO_BOM          = 1.5
-RISCO_ACEITAVEL    = 0.75
+RISCO_MAX_ABSOLUTO = 0.75   # % da banca, nunca ultrapassar (Secao 9)
+RISCO_PREMIUM      = 0.75
+RISCO_BOM          = 0.50
+RISCO_ACEITAVEL    = 0.50
 
 # Secao 10 (RFC_K12_RESTAURACAO_EMISSAO 01/10) — maximo de operacoes ABERTAS
 # por direcao. Antes era literal `1` dentro de _exposicao_ok(). Com 1 LONG
 # legitimo (#47) e 1 SHORT legitimo (#48) abertos, o cap de 1 zerava a
 # emissao mesmo para candidatos que passavam todos os gates de qualidade.
-# Risco por operacao NAO muda: RISCO_MAX_ABSOLUTO segue 3.0.
 # MODO AVALIACAO (config.K12_EXPOSICAO_LIVRE_AVALIACAO, 05/10/2026): com a
 # flag True o cap deixa de ser APLICADO em avaliar(), mas a constante e o
 # _exposicao_ok() continuam intactos — False restaura o limite de 2/direcao.

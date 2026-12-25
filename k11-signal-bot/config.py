@@ -13,7 +13,7 @@ ALLOWED_CHAT_IDS = [int(x.strip()) for x in _raw.split(",") if x.strip()] if _ra
 
 EXCHANGE = "mexc"
 BANCA    = float(os.getenv("BANCA", "90.0"))
-RISCO_PCT = float(os.getenv("RISCO_PCT", "3.0"))
+RISCO_PCT = min(float(os.getenv("RISCO_PCT", "0.5")), 0.75)
 
 ALAVANCAGEM_POR_REGIME = {
     "Bull Trend": 25, "Bear Trend": 25,
@@ -132,9 +132,8 @@ UNIVERSO_BLOQUEAR_STOCK = os.getenv("UNIVERSO_BLOQUEAR_STOCK", "True").strip().l
 # Reversão: LONG_GATE_ATIVO=false no .env (local e VPS).
 LONG_GATE_ATIVO = os.getenv("LONG_GATE_ATIVO", "False").strip().lower() in ("1", "true", "yes", "on")
 
-# Gatilho Senior (25/12). False = so marca o cartao, nada e bloqueado.
-# True = so emite o que cumpre a sequencia completa.
-GATILHO_SENIOR_EXIGIR = os.getenv("GATILHO_SENIOR_EXIGIR", "False").strip().lower() in ("1", "true", "yes", "on")
+# Gatilho Senior (25/12). True = so emite o que cumpre a sequencia completa.
+GATILHO_SENIOR_EXIGIR = os.getenv("GATILHO_SENIOR_EXIGIR", "True").strip().lower() in ("1", "true", "yes", "on")
 
 # Nao vende subindo nem compra caindo. Reversao: BLOQUEAR_CONTRA_TENDENCIA=false.
 BLOQUEAR_CONTRA_TENDENCIA = os.getenv("BLOQUEAR_CONTRA_TENDENCIA", "True").strip().lower() in ("1", "true", "yes", "on")

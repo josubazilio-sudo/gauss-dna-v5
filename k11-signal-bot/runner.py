@@ -7,6 +7,7 @@ from formatter import formatar_cartao, formatar_cartao_operavel
 from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO
 from tradingview_webhook import enviar_multiplos_tradingview
 from final_emission_gate import bloquear_emissao
+from trade_tracker import SinalDuplicado
 import pipeline_funnel as _funnel
 
 logging.basicConfig(format="%(asctime)s - %(levelname)s - %(message)s", level=logging.INFO)
@@ -886,6 +887,9 @@ async def main():
         # no cartão + motivo real no log. `registrar()` é idempotente por
         # sinal_uid (mesmo candle nunca vira duas linhas).
         trade_id, estado_txt, reg_erro = _registrar_e_estado(sinal, registrar)
+        if isinstance(reg_erro, SinalDuplicado):
+            logger.info(f"K12: {sinal['symbol']} duplicado — {reg_erro}")
+            continue
         if reg_erro is not None:
             logger.warning(f"Tracker: registo de {sinal['symbol']} falhou — {reg_erro}")
         else:
@@ -1015,6 +1019,9 @@ async def main():
                             "risco_pct_perfil", avaliacao_apex["risco_pct_final"]
                         )
                         apex_sinal["risco_escopo"] = "EFETIVO"
+                        apex_sinal["risco_pct_aplicado"] = avaliacao_apex["risco_pct_final"]
+                        apex_sinal["risco_usdt"] = avaliacao_apex["risco_usdt_final"]
+                        apex_sinal["posicao"] = avaliacao_apex["posicao_final"]
                 except Exception as e:
                     logger.warning(
                         f"MODO_OPERAVEL(APEX): erro na avaliação ({e}) — sinal bloqueado por segurança"
@@ -1041,7 +1048,10 @@ async def main():
                     trade_id_apex, estado_apex, reg_erro_apex = _registrar_e_estado(
                         apex_sinal, registrar
                     )
-                    if reg_erro_apex is not None:
+                    if isinstance(reg_erro_apex, SinalDuplicado):
+                        logger.info(f"K12 APEX: duplicado — {reg_erro_apex}")
+                        raise reg_erro_apex
+                    elif reg_erro_apex is not None:
                         logger.warning(
                             f"Tracker(APEX): registo de {apex_sinal['symbol']} falhou — {reg_erro_apex}"
                         )

@@ -1,5 +1,9 @@
 # Changelog
 
+## [K12 SENIOR v1] - nao liberado
+- Sequencia senior obrigatoria, risco maximo 0.75%, um trade por ativo, bloqueio contra tendencia.
+- Detalhes em `RFC_K12_APROVACAO_OPERACIONAL.md`.
+
 ## [K12] - 2026-12-25
 ### Fixed
 - k12.yml baixa o master atual, evitando sinais repetidos apos reinicio.
