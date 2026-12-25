@@ -1396,5 +1396,18 @@
     "score": 99,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 90,
+    "timeframe": "30m",
+    "ts": 1798191180.2481406,
+    "trade_id": 103,
+    "symbol": "LIGHT",
+    "direcao": "SHORT",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
