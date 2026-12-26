@@ -27,7 +27,7 @@ def test_sequencia_completa_nos_dois_lados():
 
 
 def test_recusas():
-    casos = {"low": (36, 100.0, "captura"), "volume": (36, 10.0, "volume"),
+    casos = {"volume": (36, 10.0, "volume"),
              "macd_hist": (39, -2.0, "MACD"), "close": (39, 105.0, "esticado")}
     for col, (i, v, motivo) in casos.items():
         df = serie(); df.loc[i, col] = v
@@ -64,3 +64,24 @@ def test_obrigatorio_por_padrao(monkeypatch):
     import importlib, config
     monkeypatch.delenv("GATILHO_SENIOR_EXIGIR", raising=False)
     assert importlib.reload(config).GATILHO_SENIOR_EXIGIR
+
+
+def test_continuacao_por_cruzamento_sem_captura():
+    for d, col in (("LONG", "low"), ("SHORT", "high")):
+        df = serie(d); df.loc[36, col] = df.loc[35, col]; df.loc[39, "volume"] = 20.0; df["ema50"] = 99.0 if d == "LONG" else 101.0
+        ok, texto = g.avaliar(df, d)
+        assert ok and "continuacao: cruzamento" in texto, texto
+
+
+def test_continuacao_por_repique_na_ema50():
+    n = 40
+    df = pd.DataFrame({"low": [98.0]*n, "high": [99.0]*n, "close": [98.0]*n, "volume": [10.0]*n,
+                       "ema10": [98.6]*n, "ema21": [99.0]*n, "ema50": [100.0]*n,
+                       "macd_hist": [-0.5]*n, "atr": [2.0]*n})
+    df.loc[37, ["high", "volume"]] = [100.2, 20.0]
+    df.loc[39, ["ema10", "macd_hist"]] = [98.4, -0.8]
+    ok, texto = g.avaliar(df, "SHORT")
+    assert ok and "repique" in texto, texto
+    df.loc[37, "high"] = 99.0
+    ok, texto = g.avaliar(df, "SHORT")
+    assert not ok and "sem cruzamento nem repique" in texto, texto

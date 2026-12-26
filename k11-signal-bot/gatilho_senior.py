@@ -1,4 +1,4 @@
-"""Gatilho Senior: reversao com captura de liquidez, na ordem em que acontece.
+"""Gatilho Senior: reversao com captura de liquidez OU continuacao de movimento.
 
 Compra (venda = espelho), so com velas FECHADAS:
   1. captura de liquidez nas ultimas JANELA velas
@@ -9,6 +9,9 @@ Compra (venda = espelho), so com velas FECHADAS:
   6. EMA10 e EMA21 se afastando
   7. pelo menos ESPACO_ATR livre ate a proxima resistencia/suporte
   8. BTC H4 nao pode estar contra
+
+Continuacao (sem captura): cruzamento EMA10 x EMA21 ou repique rejeitado na
+EMA50 nas ultimas JANELA velas, seguido dos itens 3 a 8.
 """
 import json
 import os
@@ -38,17 +41,47 @@ def _proximo_nivel(df, s, preco):
     return float(frente.min()) * s if len(frente) else None
 
 
-def avaliar(df, direcao):
-    """df: velas fechadas com ema10/21/50, macd_hist, atr. Retorna (ok, texto)."""
-    if direcao not in ("LONG", "SHORT"):
-        return False, "sem direcao"
-    n = len(df)
-    if n < FUNDO_LOOKBACK + JANELA:
-        return False, "historico insuficiente"
-    s = 1 if direcao == "LONG" else -1
-    close, hist = df["close"], df["macd_hist"]
-    ext = df["low"] if s == 1 else df["high"]
+def _confirmar(df, s, gatilho):
+    """Condicoes comuns aos dois tipos. Retorna (falha, volume, esticado)."""
+    dif = (df["ema10"] - df["ema21"]) * s
+    hist, preco, atr = df["macd_hist"], float(df["close"].iloc[-1]), float(df["atr"].iloc[-1])
+    esticado = s * (preco - float(df["ema21"].iloc[-1])) / atr
+    volume = max(_rvol(df, i) for i in gatilho)
+    nivel = _proximo_nivel(df, s, preco)
+    falha = None
+    if not dif.iloc[-1] > dif.iloc[-2]:
+        falha = "medias nao estao se afastando"
+    elif not s * float(hist.iloc[-1]) > s * float(hist.iloc[-2]):
+        falha = "MACD nao virou"
+    elif not s * (preco - float(df["ema50"].iloc[-1])) > 0:
+        falha = "preco do lado errado da EMA50"
+    elif esticado > ESTICADO_ATR:
+        falha = f"preco esticado ({esticado:.1f} ATR da EMA21)"
+    elif nivel is not None and s * (nivel - preco) < ESPACO_ATR * atr:
+        falha = f"{'resistencia' if s == 1 else 'suporte'} muito perto ({nivel:.6g})"
+    elif volume < RVOL_MIN:
+        falha = f"sem volume ({volume:.2f})"
+    return falha, volume, esticado
 
+
+def _cruzamento(dif, desde):
+    return next((i for i in range(len(dif) - 1, desde - 1, -1)
+                 if dif.iloc[i] > 0 and dif.iloc[i - 1] <= 0), None)
+
+
+def _rejeicao_ema50(df, s, desde):
+    """Vela que foi ate a EMA50 vindo do lado certo e fechou de volta nele."""
+    ext = df["low"] if s == 1 else df["high"]
+    lado = (df["close"] - df["ema50"]) * s
+    return next((i for i in range(len(df) - 1, desde - 1, -1)
+                 if s * (float(ext.iloc[i]) - float(df["ema50"].iloc[i])) <= 0
+                 and lado.iloc[i] > 0 and lado.iloc[i - 1] > 0), None)
+
+
+def _reversao(df, s):
+    n = len(df)
+    close = df["close"]
+    ext = df["low"] if s == 1 else df["high"]
     captura = None
     for i in range(n - 1, n - 1 - JANELA, -1):
         ant = ext.iloc[i - FUNDO_LOOKBACK:i]
@@ -65,28 +98,51 @@ def avaliar(df, direcao):
     dif = (df["ema10"] - df["ema21"]) * s
     if not dif.iloc[-1] > 0:
         return False, "EMA10 ainda nao cruzou a 21"
-    cruz = next((i for i in range(n - 1, captura - 1, -1)
-                 if dif.iloc[i] > 0 and dif.iloc[i - 1] <= 0), None)
+    cruz = _cruzamento(dif, captura)
     if cruz is None:
         return False, "cruzamento anterior a captura (atrasado)"
-    if not dif.iloc[-1] > dif.iloc[-2]:
-        return False, "medias nao estao se afastando"
-    if not (s * float(hist.iloc[-1]) > s * float(hist.iloc[-2])):
-        return False, "MACD nao virou"
-    preco = float(close.iloc[-1])
-    if not s * (preco - float(df["ema50"].iloc[-1])) > 0:
-        return False, "preco do lado errado da EMA50"
-    esticado = s * (preco - float(df["ema21"].iloc[-1])) / float(df["atr"].iloc[-1])
-    if esticado > ESTICADO_ATR:
-        return False, f"preco esticado ({esticado:.1f} ATR da EMA21)"
-    nivel = _proximo_nivel(df, s, preco)
-    if nivel is not None and s * (nivel - preco) < ESPACO_ATR * float(df["atr"].iloc[-1]):
-        return False, f"{'resistencia' if s == 1 else 'suporte'} muito perto ({nivel:.6g})"
-    volume = max(_rvol(df, captura), _rvol(df, cruz))
-    if volume < RVOL_MIN:
-        return False, f"sem volume ({volume:.2f})"
+    falha, volume, esticado = _confirmar(df, s, (captura, cruz))
+    if falha:
+        return False, falha
     return True, (f"captura ha {n - 1 - captura} vela(s), cruzamento ha {n - 1 - cruz}, "
                   f"MACD virado, volume {volume:.1f}x, {esticado:.1f} ATR da EMA21")
+
+
+def _continuacao(df, s):
+    n = len(df)
+    dif = (df["ema10"] - df["ema21"]) * s
+    if not dif.iloc[-1] > 0:
+        return False, "EMA10 do lado errado da 21"
+    cruz = _cruzamento(dif, n - JANELA)
+    rej = _rejeicao_ema50(df, s, n - JANELA)
+    achados = [i for i in (cruz, rej) if i is not None]
+    if not achados:
+        return False, "sem cruzamento nem repique recente"
+    inicio = max(achados)
+    falha, volume, esticado = _confirmar(df, s, (inicio, n - 1))
+    if falha:
+        return False, falha
+    tipo = "repique na EMA50" if inicio == rej else "cruzamento"
+    return True, (f"continuacao: {tipo} ha {n - 1 - inicio} vela(s), "
+                  f"volume {volume:.1f}x, {esticado:.1f} ATR da EMA21")
+
+
+def avaliar(df, direcao):
+    """df: velas fechadas com ema10/21/50, macd_hist, atr. Retorna (ok, texto)."""
+    if direcao not in ("LONG", "SHORT"):
+        return False, "sem direcao"
+    n = len(df)
+    if n < FUNDO_LOOKBACK + JANELA:
+        return False, "historico insuficiente"
+    s = 1 if direcao == "LONG" else -1
+
+    ok, texto = _reversao(df, s)
+    if ok:
+        return ok, texto
+    ok_cont, texto_cont = _continuacao(df, s)
+    if ok_cont:
+        return ok_cont, texto_cont
+    return False, f"{texto} | continuacao: {texto_cont}"
 
 
 def veto_btc(df, direcao):

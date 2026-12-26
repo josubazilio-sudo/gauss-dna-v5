@@ -249,6 +249,7 @@ def registrar(sinal: dict) -> int:
         "symbol":       sinal.get("symbol","").replace("/USDT:USDT",""),
         "direcao":      sinal.get("direcao",""),
         "timeframe":    sinal.get("timeframe",""),
+        "gatilho_texto": sinal.get("gatilho_texto"),
         "score":        sinal.get("score", 0),
         "entry_quality":sinal.get("entry_quality", 0),
         "eq_ema21":     eq_det.get("ema21", 0),
