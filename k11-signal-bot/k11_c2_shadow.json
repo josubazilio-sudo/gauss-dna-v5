@@ -1707,5 +1707,18 @@
     "score": 75,
     "entry_quality": 100,
     "risco_pct": 0.5
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 92,
+    "timeframe": "30m",
+    "ts": 1798275813.5407448,
+    "trade_id": 125,
+    "symbol": "ACU",
+    "direcao": "SHORT",
+    "score": 100,
+    "entry_quality": 80,
+    "risco_pct": 0.75
   }
 ]
