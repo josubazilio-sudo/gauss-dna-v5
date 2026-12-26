@@ -92,7 +92,8 @@ jobs:
               k11-signal-bot/k11_long_gate_log.json \
               k11-signal-bot/gatilho_senior_log.ndjson \
               k11-signal-bot/k11_trades_v2.json \
-              k11-signal-bot/short_early_state.json; do
+              k11-signal-bot/short_early_state.json \
+              k11-signal-bot/k11_funil.ndjson; do
               if [ -f "$f" ]; then git add "$f"; fi
             done
             if git diff --cached --quiet; then

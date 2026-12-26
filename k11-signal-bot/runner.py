@@ -438,6 +438,7 @@ async def main():
         # Final Selector reduzir/reordenar. O APEX e uma lente independente,
         # nao depende da selecao do Final Selector (RFC APEX v1, shadow mode).
         aprovados_engine_full = list(aprovados)
+        fs_rejeitados = []
 
         # FINAL SELECTOR — ATIVO
         try:
@@ -734,6 +735,11 @@ async def main():
         except Exception as e:
             logger.warning(f"Diag automático: {e}")
 
+        try:
+            import funil_ciclo
+            funil_ciclo.gravar(todos_resultados, fs_rejeitados, 0)
+        except Exception as e:
+            logger.warning(f"FUNIL_CICLO: {e}")
         _rodar_short_shadow(wl)
         return
 
@@ -847,11 +853,13 @@ async def main():
 
         # Anti-repetição 2h (operacional — trade real ja emitido)
         if _avaliar_cache(chave, cache) == "OPERACIONAL_BLOQUEADO":
+            sinal["repetido"] = "enviado nas ultimas 2h"
             continue
 
         # Anti-correlação — não enviar LONG e SHORT do mesmo ativo no mesmo dia
         if sym_base in dia_data["ativos"]:
             logger.info(f"K12: {sym_base} já operado hoje — pulando correlação")
+            sinal["repetido"] = "ativo ja operado hoje"
             continue
 
         # ── SIGNAL VALIDATOR — RFC Sync ─────────────────────────────────
@@ -878,6 +886,7 @@ async def main():
             avaliacao = modo_operavel.avaliar(sinal, contexto_mercado=contexto_mercado)
             if not avaliacao["operar"]:
                 motivos_txt = "; ".join(avaliacao["motivos_bloqueio"])
+                sinal["modo_motivos"] = avaliacao["motivos_bloqueio"]
                 if avaliacao.get("apenas_exposicao"):
                     logger.info(
                         f"MODO_OPERAVEL: {sinal['symbol']} {sinal['direcao']} "
@@ -1132,6 +1141,11 @@ async def main():
     # imediatamente apos cada envio (ver comentario acima da funcao).
 
     logger.info(f"K12: {enviados} sinais enviados")
+    try:
+        import funil_ciclo
+        funil_ciclo.gravar(todos_resultados, fs_rejeitados, enviados)
+    except Exception as e:
+        logger.warning(f"FUNIL_CICLO: {e}")
     try:
         logger.info(f"K12 PIPELINE FUNNEL: {_funnel.resumo_texto()}")
     except Exception as e:
