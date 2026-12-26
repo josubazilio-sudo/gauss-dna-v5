@@ -310,8 +310,6 @@ def avaliar(sinal: dict, contexto_mercado: dict = None) -> dict:
         motivos.append(f"Entry Quality {eq} < {EQ_MIN_ACEITAVEL}")
     if not bos_ok:
         motivos.append("SEM_BOS_CHOCH: BOS/CHoCH obrigatório ausente")
-    if not liq_ok:
-        motivos.append("LIQUIDEZ NÃO CONFIRMADA: Liquidity Sweep obrigatório ausente")
     if not zona_ok:
         motivos.append("ZONA INSTITUCIONAL NÃO CONFIRMADA: Order Block/FVG obrigatório ausente")
     if esticada:
@@ -342,7 +340,7 @@ def avaliar(sinal: dict, contexto_mercado: dict = None) -> dict:
         motivos.append(f"risco calculado {risco_pct:.1f}% > {RISCO_MAX_ABSOLUTO}% da banca")
 
     # ── REGRA ESPECIAL REVERSAO (Secao 4) — redundante com hard blocks ──
-    # BOS + liquidez + zona já são exigidos acima para todos os sinais.
+    # BOS + zona sao exigidos acima; captura so na excecao contra-tendencia.
 
     estrutura_info = {
         "bos_choch": bos_ok,

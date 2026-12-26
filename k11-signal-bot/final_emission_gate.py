@@ -180,12 +180,11 @@ def validar_emissao(sinal: dict) -> tuple:
         motivos.append("SEM_BOS_CHOCH: BOS/CHoCH obrigatório ausente")
 
     audit = sinal.get("audit_10of10") or {}
+    # diagnostico apenas: a captura deixou de ser obrigatoria (RFC 26/12)
     sweep_ok = bool(sinal.get("sweep_ok")) or audit.get("Liquidity Sweep") == "PASS"
     zona_ok = bool(sinal.get("tem_zona_institucional")) or (
         audit.get("Order Block") == "PASS" or audit.get("FVG") == "PASS"
     )
-    if not sweep_ok:
-        motivos.append("SEM_LIQUIDEZ: liquidez (Liquidity Sweep) obrigatória ausente")
     if not zona_ok:
         motivos.append("SEM_ZONA: zona institucional (Order Block/FVG) obrigatória ausente")
 
