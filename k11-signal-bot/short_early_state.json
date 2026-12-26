@@ -288,25 +288,25 @@
       "direcao": "SHORT",
       "early": true,
       "sinais": [
-        "perda_ema_curta",
-        "macd_virando_bear",
+        "perda_estrutura",
+        "pressao_vendedora",
         "macd_hist_deteriorando",
         "rvol_expansao",
-        "liquidez_proxima"
+        "impulso_bearish"
       ],
       "n_sinais": 5,
-      "preco_atual": 0.02403,
-      "swing_low": 0.02393,
-      "dist_estrutura_pct": 0.4161,
-      "rvol": 1.715,
-      "macd_hist": -5e-06,
-      "macd_signal": -0.000115,
-      "macd": "neutro/bull",
-      "ema10": 0.02412211422925931,
-      "ema": "perdida",
-      "atr": 0.00012009852124912355,
+      "preco_atual": 0.02477,
+      "swing_low": 0.02397,
+      "dist_estrutura_pct": 3.2297,
+      "rvol": 2.587,
+      "macd_hist": 5.7e-05,
+      "macd_signal": 7.9e-05,
+      "macd": "bearish",
+      "ema10": 0.0246814003764085,
+      "ema": "segura",
+      "atr": 0.0001847622246521215,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T08:04:18.556278+00:00"
+      "ts": "2026-12-26T15:18:03.151258+00:00"
     },
     "SILVER/USDT:USDT|30m": {
       "symbol": "SILVER/USDT:USDT",
@@ -1348,6 +1348,31 @@
       "atr": 1.2857430219617263,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T15:12:02.749590+00:00"
+    },
+    "CAP/USDT:USDT|30m": {
+      "symbol": "CAP/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.10796,
+      "swing_low": 0.10401,
+      "dist_estrutura_pct": 3.6588,
+      "rvol": 1.301,
+      "macd_hist": -2.3e-05,
+      "macd_signal": 0.000674,
+      "macd": "bearish",
+      "ema10": 0.10767337778269992,
+      "ema": "segura",
+      "atr": 0.0012559309145658126,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T15:18:04.515871+00:00"
     }
   }
 }
