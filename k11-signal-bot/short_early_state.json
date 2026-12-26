@@ -565,32 +565,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T09:15:13.348620+00:00"
     },
-    "PIXEL/USDT:USDT|30m": {
-      "symbol": "PIXEL/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 0.002455,
-      "swing_low": 0.002438,
-      "dist_estrutura_pct": 0.6925,
-      "rvol": 0.919,
-      "macd_hist": -4e-06,
-      "macd_signal": 1.4e-05,
-      "macd": "bearish",
-      "ema10": 0.0024699360943048173,
-      "ema": "perdida",
-      "atr": 3.21165173894899e-05,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T09:38:57.263000+00:00"
-    },
     "EIGEN/USDT:USDT|30m": {
       "symbol": "EIGEN/USDT:USDT",
       "timeframe": "30m",
