@@ -1294,8 +1294,35 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T17:18:21.087503+00:00"
     },
-    "PYTH/USDT:USDT|30m": {
-      "symbol": "PYTH/USDT:USDT",
+    "MAGIC/USDT:USDT|30m": {
+      "symbol": "MAGIC/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 0.07883,
+      "swing_low": 0.07904,
+      "dist_estrutura_pct": -0.2664,
+      "rvol": 1.217,
+      "macd_hist": -0.000254,
+      "macd_signal": 0.000236,
+      "macd": "bearish",
+      "ema10": 0.07963125945970728,
+      "ema": "perdida",
+      "atr": 0.0008129735525516742,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T17:24:02.550494+00:00"
+    },
+    "JTO/USDT:USDT|30m": {
+      "symbol": "JTO/USDT:USDT",
       "timeframe": "30m",
       "direcao": "SHORT",
       "early": true,
@@ -1306,18 +1333,18 @@
         "liquidez_proxima"
       ],
       "n_sinais": 4,
-      "preco_atual": 0.04054,
-      "swing_low": 0.04045,
-      "dist_estrutura_pct": 0.222,
-      "rvol": 1.233,
-      "macd_hist": -8e-06,
-      "macd_signal": -0.000116,
+      "preco_atual": 0.1687,
+      "swing_low": 0.168,
+      "dist_estrutura_pct": 0.4149,
+      "rvol": 0.713,
+      "macd_hist": -5e-06,
+      "macd_signal": -0.00052,
       "macd": "neutro/bull",
-      "ema10": 0.04067899756312261,
+      "ema10": 0.16972478421501974,
       "ema": "perdida",
-      "atr": 0.0001856442192255266,
+      "atr": 0.00108850438625914,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T17:18:32.268911+00:00"
+      "ts": "2026-12-26T17:24:03.076722+00:00"
     }
   }
 }
