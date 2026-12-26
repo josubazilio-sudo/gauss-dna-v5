@@ -67,9 +67,9 @@ def test_perfil_ligado_bloqueia_timeframe_ausente():
     assert not perfil_permite_sinal(_sinal("LONG", ""), True)[0]
 
 
-def test_flag_default_ligada_no_config():
+def test_flag_default_desligada_no_config():
     from config import K12_SOMENTE_LONG_30M
-    assert K12_SOMENTE_LONG_30M is True
+    assert K12_SOMENTE_LONG_30M is False
 
 
 def test_filtrar_perfil_separa_por_direcao_tf_e_apex():

@@ -159,7 +159,7 @@ K12_LONG_CONTRATENDENCIA_ESTRUTURA = os.getenv(
 #   False = comportamento anterior (LONG + SHORT, 30m + 1h, APEX).
 # Reversao: K12_SOMENTE_LONG_30M=false no .env/workflow (sem mudar codigo).
 K12_SOMENTE_LONG_30M = os.getenv(
-    "K12_SOMENTE_LONG_30M", "True"
+    "K12_SOMENTE_LONG_30M", "False"
 ).strip().lower() in ("1", "true", "yes", "on")
 
 # ==== GESTÃO DE POSIÇÃO (2026-08-10) — Trailing pós-BE + Alerta Estrutural ====
