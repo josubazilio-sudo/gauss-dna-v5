@@ -1720,5 +1720,20 @@
     "score": 100,
     "entry_quality": 80,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 58 < 75"
+    ],
+    "quality_final": 58,
+    "timeframe": "30m",
+    "ts": 1798277583.5444312,
+    "trade_id": 126,
+    "symbol": "DOS",
+    "direcao": "LONG",
+    "score": 83,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
