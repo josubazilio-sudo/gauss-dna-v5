@@ -1677,6 +1677,31 @@
       "atr": 1.2506033730624269e-07,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T16:33:13.889778+00:00"
+    },
+    "SPX/USDT:USDT|30m": {
+      "symbol": "SPX/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "rvol_expansao",
+        "impulso_bearish"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.2659,
+      "swing_low": 0.2629,
+      "dist_estrutura_pct": 1.1282,
+      "rvol": 4.416,
+      "macd_hist": 0.000365,
+      "macd_signal": -0.000614,
+      "macd": "neutro/bull",
+      "ema10": 0.2653100552145803,
+      "ema": "segura",
+      "atr": 0.0019979328247396117,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T16:50:03.847915+00:00"
     }
   }
 }

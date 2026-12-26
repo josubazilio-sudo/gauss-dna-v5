@@ -8678,7 +8678,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 42.54,
+    "tempo_ate_mfe_h": 42.63,
     "tempo_ate_mae_h": 13.31
   },
   {
@@ -9388,7 +9388,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 23.53,
-    "tempo_ate_mae_h": 37.63
+    "tempo_ate_mae_h": 37.73
   },
   {
     "id": 93,
@@ -11663,7 +11663,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 5.36,
-    "tempo_ate_mae_h": 19.08
+    "tempo_ate_mae_h": 19.17
   },
   {
     "id": 116,
@@ -13168,39 +13168,39 @@
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
     "max_r_adverso": -0.3,
-    "resultado": "ABERTO",
+    "resultado": "BE",
     "be_tocado": true,
-    "r_obtido": null,
+    "r_obtido": 0.6,
     "pnl_usdt": 0.9,
-    "taxas_usdt": 0.015827,
+    "taxas_usdt": 0.024591,
     "pnl_liq_usdt": 0.88,
     "r_liquido": 0.5868,
-    "duracao_h": null,
+    "duracao_h": 6.12,
     "stop_trailing": 0.18049,
     "alerta_estrutural_enviado": false,
     "max_r_favoravel": 2.15,
     "r_be_momento": 1.63,
     "r_tp1": 2.0,
-    "r_devolvido": null,
+    "r_devolvido": 1.55,
     "tp1_atingido": true,
     "parcial_tp1_r": 0.6,
     "parcial_tp1_pnl_usdt": 0.9,
     "parcial_tp1_ts": 1798300846.5119984,
     "volume_realizado_pct": 30,
-    "r_runner": null,
+    "r_runner": 0,
     "entrada_ts": 1798281532.5891354,
     "avaliacao_desde_ts": 1798297200.0,
-    "fechado_ts": null,
+    "fechado_ts": 1798303563.3847048,
     "tempo_ate_tp1_h": 5.364978573256069,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 5.36,
     "tempo_ate_mae_h": 0.43,
     "perfil_real": null,
     "taxa_pct_saida": null,
-    "r_realizado": 0.6,
-    "estado_posicao": "PARCIAL",
-    "fechamento_integral": false,
-    "volume_aberto_pct": 70
+    "r_realizado": 0.6001,
+    "estado_posicao": "FECHADA",
+    "fechamento_integral": true,
+    "volume_aberto_pct": 0
   },
   {
     "id": 131,
