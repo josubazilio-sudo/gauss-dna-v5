@@ -1765,5 +1765,48 @@
     "score": 87,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 85,
+    "timeframe": "30m",
+    "ts": 1798281529.647553,
+    "trade_id": 129,
+    "symbol": "LAB",
+    "direcao": "LONG",
+    "score": 100,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 78,
+    "timeframe": "1h",
+    "ts": 1798281532.5998688,
+    "trade_id": 130,
+    "symbol": "INIT",
+    "direcao": "SHORT",
+    "score": 93,
+    "entry_quality": 80,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 90,
+    "timeframe": "1h",
+    "ts": 1798281535.9973512,
+    "trade_id": 131,
+    "symbol": "RIVER",
+    "direcao": "LONG",
+    "score": 90,
+    "entry_quality": 75,
+    "risco_pct": 3.0
   }
 ]
