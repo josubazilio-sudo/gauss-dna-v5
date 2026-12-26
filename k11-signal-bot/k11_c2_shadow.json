@@ -1618,5 +1618,36 @@
     "score": 87,
     "entry_quality": 90,
     "risco_pct": 0.5
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 51 < 75",
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 51,
+    "timeframe": "1h",
+    "ts": 1798258825.9728258,
+    "trade_id": 119,
+    "symbol": "TAC",
+    "direcao": "SHORT",
+    "score": 76,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "TF_SUSPEITO: timeframe 1h (sinal negativo treino+teste)"
+    ],
+    "quality_final": 77,
+    "timeframe": "1h",
+    "ts": 1798258828.7624204,
+    "trade_id": 120,
+    "symbol": "CHIP",
+    "direcao": "LONG",
+    "score": 87,
+    "entry_quality": 75,
+    "risco_pct": 3.0
   }
 ]
