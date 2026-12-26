@@ -1603,5 +1603,20 @@
     "score": 90,
     "entry_quality": 75,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 64 < 75"
+    ],
+    "quality_final": 64,
+    "timeframe": "30m",
+    "ts": 1798256109.4609065,
+    "trade_id": 118,
+    "symbol": "LIGHT",
+    "direcao": "LONG",
+    "score": 87,
+    "entry_quality": 90,
+    "risco_pct": 0.5
   }
 ]
