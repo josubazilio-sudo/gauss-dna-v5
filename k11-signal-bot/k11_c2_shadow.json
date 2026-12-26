@@ -1649,5 +1649,20 @@
     "score": 87,
     "entry_quality": 75,
     "risco_pct": 3.0
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 64 < 75"
+    ],
+    "quality_final": 64,
+    "timeframe": "30m",
+    "ts": 1798265191.909298,
+    "trade_id": 121,
+    "symbol": "DOGS",
+    "direcao": "LONG",
+    "score": 87,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
