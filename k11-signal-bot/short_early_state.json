@@ -1116,32 +1116,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T00:52:26.692441+00:00"
     },
-    "RIVER/USDT:USDT|30m": {
-      "symbol": "RIVER/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "pressao_vendedora",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "impulso_bearish"
-      ],
-      "n_sinais": 5,
-      "preco_atual": 1.274,
-      "swing_low": 1.2337,
-      "dist_estrutura_pct": 3.1633,
-      "rvol": 0.257,
-      "macd_hist": -0.000911,
-      "macd_signal": 0.005373,
-      "macd": "bearish",
-      "ema10": 1.27867373194417,
-      "ema": "perdida",
-      "atr": 0.016916964363650585,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T01:03:32.708062+00:00"
-    },
     "CC/USDT:USDT|30m": {
       "symbol": "CC/USDT:USDT",
       "timeframe": "30m",
