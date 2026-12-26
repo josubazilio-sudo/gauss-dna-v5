@@ -1482,6 +1482,31 @@
       "atr": 0.007754200055676391,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T12:50:26.376873+00:00"
+    },
+    "MONAD/USDT:USDT|30m": {
+      "symbol": "MONAD/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.008719,
+      "swing_low": 0.008682,
+      "dist_estrutura_pct": 0.4244,
+      "rvol": 0.458,
+      "macd_hist": 3e-06,
+      "macd_signal": -2.9e-05,
+      "macd": "neutro/bull",
+      "ema10": 0.008756207842461582,
+      "ema": "perdida",
+      "atr": 8.138277129619186e-05,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T12:56:28.208202+00:00"
     }
   }
 }
