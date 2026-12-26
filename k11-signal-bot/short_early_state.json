@@ -1206,6 +1206,31 @@
       "atr": 0.012347920957107798,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T07:23:00.346806+00:00"
+    },
+    "FIGHT/USDT:USDT|30m": {
+      "symbol": "FIGHT/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "rvol_expansao"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.022959,
+      "swing_low": 0.022102,
+      "dist_estrutura_pct": 3.7327,
+      "rvol": 2.177,
+      "macd_hist": 5.8e-05,
+      "macd_signal": 9.5e-05,
+      "macd": "bearish",
+      "ema10": 0.02302662672554584,
+      "ema": "perdida",
+      "atr": 0.00045503542352217535,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T07:28:47.094585+00:00"
     }
   }
 }
