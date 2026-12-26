@@ -10,7 +10,7 @@ Compra (venda = espelho), so com velas FECHADAS:
   7. pelo menos ESPACO_ATR livre ate a proxima resistencia/suporte
   8. BTC H4 nao pode estar contra
 
-Continuacao (sem captura): cruzamento EMA10 x EMA21 ou repique rejeitado na
+Continuacao (sem captura, desligada por padrao: GATILHO_CONTINUACAO): cruzamento EMA10 x EMA21 ou repique rejeitado na
 EMA50 nas ultimas JANELA velas, seguido dos itens 3 a 8.
 """
 import json
@@ -23,6 +23,8 @@ RVOL_MIN = 1.2
 ESTICADO_ATR = 1.0
 ESPACO_ATR = 1.0
 NIVEL_LOOKBACK = 100
+MAX_VELAS_SEGUIDAS = 4
+CONTINUACAO = os.getenv("GATILHO_CONTINUACAO", "False").strip().lower() in ("1", "true", "yes", "on")
 PIVO = 2
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gatilho_senior_log.ndjson")
 
@@ -30,6 +32,21 @@ LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gatilho_senior_l
 def _rvol(df, i):
     media = float(df["volume"].iloc[max(0, i - 20):i].mean())
     return float(df["volume"].iloc[i]) / media if media > 0 else 0.0
+
+
+def houve_captura(extremo, fechamento, nivel, direcao):
+    """Definicao unica: o pavio atravessa o nivel e a vela fecha de volta."""
+    s = 1 if direcao == "LONG" else -1
+    return s * (extremo - nivel) < 0 and s * (fechamento - nivel) > 0
+
+
+def _velas_seguidas(df, s):
+    total = 0
+    for i in range(len(df) - 1, -1, -1):
+        if not s * (float(df["close"].iloc[i]) - float(df["open"].iloc[i])) > 0:
+            break
+        total += 1
+    return total
 
 
 def _proximo_nivel(df, s, preco):
@@ -45,19 +62,25 @@ def _confirmar(df, s, gatilho):
     """Condicoes comuns aos dois tipos. Retorna (falha, volume, esticado)."""
     dif = (df["ema10"] - df["ema21"]) * s
     hist, preco, atr = df["macd_hist"], float(df["close"].iloc[-1]), float(df["atr"].iloc[-1])
-    esticado = s * (preco - float(df["ema21"].iloc[-1])) / atr
+    esticado = abs(preco - float(df["ema21"].iloc[-1])) / atr
     volume = max(_rvol(df, i) for i in gatilho)
     nivel = _proximo_nivel(df, s, preco)
     falha = None
     if not dif.iloc[-1] > dif.iloc[-2]:
         falha = "medias nao estao se afastando"
+    elif not s * float(hist.iloc[-1]) > 0:
+        falha = "MACD do lado contrario"
     elif not s * float(hist.iloc[-1]) > s * float(hist.iloc[-2]):
         falha = "MACD nao virou"
     elif not s * (preco - float(df["ema50"].iloc[-1])) > 0:
         falha = "preco do lado errado da EMA50"
     elif esticado > ESTICADO_ATR:
         falha = f"preco esticado ({esticado:.1f} ATR da EMA21)"
-    elif nivel is not None and s * (nivel - preco) < ESPACO_ATR * atr:
+    elif _velas_seguidas(df, s) > MAX_VELAS_SEGUIDAS:
+        falha = "movimento ja consumido (velas seguidas)"
+    elif nivel is None:
+        falha = "sem pivo confirmado a frente"
+    elif s * (nivel - preco) < ESPACO_ATR * atr:
         falha = f"{'resistencia' if s == 1 else 'suporte'} muito perto ({nivel:.6g})"
     elif volume < RVOL_MIN:
         falha = f"sem volume ({volume:.2f})"
@@ -86,7 +109,7 @@ def _reversao(df, s):
     for i in range(n - 1, n - 1 - JANELA, -1):
         ant = ext.iloc[i - FUNDO_LOOKBACK:i]
         nivel = float(ant.min() if s == 1 else ant.max())
-        if s * (float(ext.iloc[i]) - nivel) < 0 and s * (float(close.iloc[i]) - nivel) > 0:
+        if houve_captura(float(ext.iloc[i]), float(close.iloc[i]), nivel, "LONG" if s == 1 else "SHORT"):
             captura = i
             break
     if captura is None:
@@ -98,9 +121,9 @@ def _reversao(df, s):
     dif = (df["ema10"] - df["ema21"]) * s
     if not dif.iloc[-1] > 0:
         return False, "EMA10 ainda nao cruzou a 21"
-    cruz = _cruzamento(dif, captura)
+    cruz = _cruzamento(dif, captura + 1)
     if cruz is None:
-        return False, "cruzamento anterior a captura (atrasado)"
+        return False, "cruzamento nao e posterior a captura"
     falha, volume, esticado = _confirmar(df, s, (captura, cruz))
     if falha:
         return False, falha
@@ -137,7 +160,7 @@ def avaliar(df, direcao):
     s = 1 if direcao == "LONG" else -1
 
     ok, texto = _reversao(df, s)
-    if ok:
+    if ok or not CONTINUACAO:
         return ok, texto
     ok_cont, texto_cont = _continuacao(df, s)
     if ok_cont:
@@ -148,12 +171,19 @@ def avaliar(df, direcao):
 def veto_btc(df, direcao):
     """df: BTC H4 fechado. Retorna texto do veto ou None."""
     r, ant = df.iloc[-1], df.iloc[-2]
-    subindo = r["macd_hist"] > ant["macd_hist"]
-    if direcao == "SHORT" and subindo and r["close"] > r["ema21"]:
-        return "BTC H4 virando para cima"
-    if direcao == "LONG" and not subindo and r["macd_hist"] < 0 and r["close"] < r["ema50"]:
-        return "BTC H4 em queda forte"
+    s = 1 if direcao == "LONG" else -1
+    piorando = s * (r["macd_hist"] - ant["macd_hist"]) < 0
+    if piorando and s * (r["close"] - r["ema21"]) < 0:
+        return f"BTC H4 contra o {direcao}"
     return None
+
+
+def checar_btc(obter_df, direcao):
+    """Veto do BTC H4; sem conseguir validar, tambem bloqueia."""
+    try:
+        return veto_btc(obter_df(), direcao)
+    except Exception:
+        return "BTC H4 nao verificado"
 
 
 def registrar(sinal):

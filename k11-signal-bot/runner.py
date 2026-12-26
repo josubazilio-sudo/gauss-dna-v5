@@ -4,7 +4,7 @@ K12 Runner — SMC Engine
 import asyncio, logging, os, httpx, traceback, json, time as t
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from formatter import formatar_cartao, formatar_cartao_operavel
-from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO, K12_SOMENTE_LONG_30M
+from config import BOT_TOKEN, ALLOWED_CHAT_IDS, BOT_DIR, TMP_DIR, SHORT_EARLY_ENVIO_ATIVO, K12_SOMENTE_LONG_30M, GATILHO_SENIOR_EXIGIR
 from tradingview_webhook import enviar_multiplos_tradingview
 from final_emission_gate import bloquear_emissao, perfil_permite_sinal
 import pipeline_funnel as _funnel
@@ -518,6 +518,7 @@ async def main():
 
     for _txt_early in _alertas_early_para_envio(
         alertas_early, SHORT_EARLY_ENVIO_ATIVO and not K12_SOMENTE_LONG_30M
+        and not GATILHO_SENIOR_EXIGIR
     ):
         try:
             await enviar(_txt_early)

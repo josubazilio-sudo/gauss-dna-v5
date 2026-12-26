@@ -209,6 +209,26 @@ _AUDIT_KIND = {
 }
 
 
+from gatilho_senior import houve_captura
+
+
+def _captura_liquidez(minima, maxima, fechamento, fundo, topo, direcao) -> bool:
+    """Captura real, pela definicao unica do gatilho."""
+    if direcao == "LONG":
+        return houve_captura(minima, fechamento, fundo, direcao)
+    return houve_captura(maxima, fechamento, topo, direcao)
+
+
+def _rompeu(fechamento, topo, fundo, direcao) -> bool:
+    """Rompimento a favor da direcao (nunca o do lado contrario)."""
+    return fechamento > topo if direcao == "LONG" else fechamento < fundo
+
+
+def _bos_recente_valido(idade, idade_contraria, limite=6) -> bool:
+    """BOS recente so vale sem rompimento contrario mais novo que ele."""
+    return idade <= limite and idade < idade_contraria
+
+
 class K10Engine:
     def __init__(self):
         self.exchange = ccxt.mexc({
@@ -285,6 +305,10 @@ class K10Engine:
         df["vwap"]   = (v*(h+l+c)/3).cumsum()/v.cumsum()
         return df
 
+
+    def _velas_fechadas(self, df_raw):
+        """Velas reais sem a ultima, que ainda esta aberta."""
+        return self._calc(df_raw.copy()).iloc[:-1]
 
     def _calc_ha(self, df):
         """Converte candles OHLCV para Heikin Ashi e recalcula indicadores."""
@@ -539,7 +563,7 @@ class K10Engine:
             # M1: preco REAL da ultima vela FECHADA. `c` (HA) segue como
             # referencia de indicadores; geometria e entrada usam `c_real`.
             c_real = float(df_raw["close"].iloc[-2])
-            df   = self._calc_ha(df_raw)  # Heikin Ashi no TF principal
+            df   = self._calc(df_raw.copy())  # velas reais
             df4h = self._calc(self._fetch(symbol, ctx, limit=100))
         except Exception as e:
             self._count_rejection("fetch_ohlcv_erro")
@@ -665,18 +689,17 @@ class K10Engine:
         _lookback_pre = dfc.iloc[-_lb_hi:-_lb_lo]
         _swing_high_pre = float(_lookback_pre["high"].max())
         _swing_low_pre  = float(_lookback_pre["low"].min())
-        sweep_pre = False
-        for _i in range(-_sw_hi, -_sw_lo):
-            _v = dfc.iloc[_i]
-            _hv, _lv, _cv = float(_v["high"]), float(_v["low"]), float(_v["close"])
-            if _lv < _swing_low_pre*1.001 and _cv > _swing_low_pre:
-                sweep_pre = True
-            if _hv > _swing_high_pre*0.999 and _cv < _swing_high_pre:
-                sweep_pre = True
         _highs_pre = float(dfc["high"].iloc[-_bos_hi_pre:-_bos_lo_pre].max())
         _lows_pre  = float(dfc["low"].iloc[-_bos_hi_pre:-_bos_lo_pre].min())
-        bos_pre = (c > _highs_pre) or (c < _lows_pre)
-        estrutura_pre = sweep_pre or bos_pre
+        # Estrutura por direcao: rompimento de baixa nao sustenta LONG.
+        estrutura_pre = {
+            _d: _rompeu(c, _highs_pre, _lows_pre, _d) or any(
+                _captura_liquidez(
+                    float(dfc["low"].iloc[_i]), float(dfc["high"].iloc[_i]),
+                    float(dfc["close"].iloc[_i]), _swing_low_pre, _swing_high_pre, _d)
+                for _i in range(-_sw_hi, -_sw_lo))
+            for _d in ("LONG", "SHORT")
+        }
 
         # BLOQUEIO 1: ADX baixo — stage operacional ADX>=18 (HARD)
         _adx_motivo = _gate_adx(adx)
@@ -688,7 +711,7 @@ class K10Engine:
         # ainda nao bloqueia via return — so penaliza (motivo hard remain
         # via estrutura obrigatoria no HARD GATE 3).
         if rsi < 25:
-            if estrutura_pre:
+            if estrutura_pre["LONG"]:
                 _sempre_soft(f"RSI {rsi:.0f} sobrevendido (aceito: estrutura previa)", 15)
             else:
                 _sempre_soft(f"RSI {rsi:.0f} sobrevendido sem estrutura", 15)
@@ -771,10 +794,12 @@ class K10Engine:
             # BOS recente (idade<=6) também é estrutura prévia — alinha com
             # o gate de estrutura principal e reduz regime_ma200 falsos.
             try:
-                _bos_recente_ma200 = self._bos_idade(df, direcao) <= 6
+                _contraria = "SHORT" if direcao == "LONG" else "LONG"
+                _bos_recente_ma200 = _bos_recente_valido(
+                    self._bos_idade(df, direcao), self._bos_idade(df, _contraria))
             except Exception:
                 _bos_recente_ma200 = False
-            tem_estrutura_pre = sweep_pre or bos_pre or _bos_recente_ma200
+            tem_estrutura_pre = estrutura_pre[direcao] or _bos_recente_ma200
             if tem_estrutura_pre:
                 _sempre_soft("[REGIME] MA200 contra direção (aceito: estrutura confirmada)", 15)
             else:
@@ -821,10 +846,10 @@ class K10Engine:
         for i in range(-sw_hi, -sw_lo):
             vela = dfc.iloc[i]
             hv=float(vela["high"]); lv=float(vela["low"]); cv=float(vela["close"])
-            if direcao=="LONG" and lv < swing_low*1.001 and cv > swing_low:
+            if direcao=="LONG" and _captura_liquidez(lv, hv, cv, swing_low, swing_high, direcao):
                 sweep_ok=True
                 sweep_extremo = lv if sweep_extremo == 0.0 else min(sweep_extremo, lv)
-            if direcao=="SHORT" and hv > swing_high*0.999 and cv < swing_high:
+            if direcao=="SHORT" and _captura_liquidez(lv, hv, cv, swing_low, swing_high, direcao):
                 sweep_ok=True
                 sweep_extremo = hv if sweep_extremo == 0.0 else max(sweep_extremo, hv)
 
@@ -835,7 +860,9 @@ class K10Engine:
         # já ocorreu e permanece válido — exigir breakout NA vela atual matava
         # ~80% dos candidatos (stage_diag E5=64/80) e zerava a emissão.
         bos_idade_calc = self._bos_idade(df, direcao)
-        if not bos_ok and bos_idade_calc <= 6:
+        if not bos_ok and _bos_recente_valido(
+                bos_idade_calc,
+                self._bos_idade(df, "SHORT" if direcao == "LONG" else "LONG")):
             bos_ok = True
             confirmacoes.append(f"✅ BOS recente ({bos_idade_calc} velas)"); score += 15
         tend_forte = (e10>e21>e50 and macd_h>0 and adx>22 and direcao=="LONG") or \
@@ -1152,9 +1179,9 @@ class K10Engine:
 
         tem_liq = sweep_ok or bos_ok
         if direcao=="LONG":
-            regime_label = "Reversão ↗" if tem_liq else "Tendência Alta ↑" if e10>e21>e50 else "Reversão ↗"
+            regime_label = "Reversão ↗" if sweep_ok else "Tendência Alta ↑" if e10>e21>e50 else "Rompimento ↗"
         else:
-            regime_label = "Reversão ↘" if tem_liq else "Tendência Baixa ↓" if e10<e21<e50 else "Reversão ↘"
+            regime_label = "Reversão ↘" if sweep_ok else "Tendência Baixa ↓" if e10<e21<e50 else "Rompimento ↘"
 
 
         # ----- AUDITORIA GATE 10/10 -----
@@ -1372,14 +1399,13 @@ class K10Engine:
         try:
             import gatilho_senior
             # velas reais: o Heikin Ashi distorce o pavio da captura
-            reais = self._calc(df_raw.copy()).iloc[:-1]
+            reais = self._velas_fechadas(df_raw)
             ok, texto = gatilho_senior.avaliar(reais, direcao)
             if ok:
-                try:
-                    btc = self._calc(self._fetch("BTC/USDT:USDT", "4h", limit=100)).iloc[:-1]
-                    veto = gatilho_senior.veto_btc(btc, direcao)
-                except Exception:
-                    veto, texto = None, texto + " (BTC nao verificado)"
+                veto = gatilho_senior.checar_btc(
+                    lambda: self._velas_fechadas(
+                        self._fetch("BTC/USDT:USDT", "4h", limit=100)),
+                    direcao)
                 if veto:
                     ok, texto = False, veto
             sinal["gatilho_ok"], sinal["gatilho_texto"] = ok, texto
