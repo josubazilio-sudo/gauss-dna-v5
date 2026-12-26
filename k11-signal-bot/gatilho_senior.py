@@ -6,7 +6,9 @@ Compra (venda = espelho), so com velas FECHADAS:
   3. histograma do MACD a favor
   4. fechamento do lado certo da EMA50
   5. preco sem esticar da EMA21, volume na captura ou no cruzamento
-  6. BTC H4 nao pode estar contra
+  6. EMA10 e EMA21 se afastando
+  7. pelo menos ESPACO_ATR livre ate a proxima resistencia/suporte
+  8. BTC H4 nao pode estar contra
 """
 import json
 import os
@@ -16,12 +18,24 @@ JANELA = 6
 FUNDO_LOOKBACK = 20
 RVOL_MIN = 1.2
 ESTICADO_ATR = 1.0
+ESPACO_ATR = 1.0
+NIVEL_LOOKBACK = 100
+PIVO = 2
 LOG = os.path.join(os.path.dirname(os.path.abspath(__file__)), "gatilho_senior_log.ndjson")
 
 
 def _rvol(df, i):
     media = float(df["volume"].iloc[max(0, i - 20):i].mean())
     return float(df["volume"].iloc[i]) / media if media > 0 else 0.0
+
+
+def _proximo_nivel(df, s, preco):
+    """Pivo confirmado mais proximo a frente do preco (resistencia se s=1)."""
+    serie = (df["high"] if s == 1 else df["low"]).iloc[-NIVEL_LOOKBACK:] * s
+    janela = 2 * PIVO + 1
+    pivos = serie[serie == serie.rolling(janela, center=True).max()]
+    frente = pivos[pivos > preco * s]
+    return float(frente.min()) * s if len(frente) else None
 
 
 def avaliar(df, direcao):
@@ -55,6 +69,8 @@ def avaliar(df, direcao):
                  if dif.iloc[i] > 0 and dif.iloc[i - 1] <= 0), None)
     if cruz is None:
         return False, "cruzamento anterior a captura (atrasado)"
+    if not dif.iloc[-1] > dif.iloc[-2]:
+        return False, "medias nao estao se afastando"
     if not (s * float(hist.iloc[-1]) > s * float(hist.iloc[-2])):
         return False, "MACD nao virou"
     preco = float(close.iloc[-1])
@@ -63,6 +79,9 @@ def avaliar(df, direcao):
     esticado = s * (preco - float(df["ema21"].iloc[-1])) / float(df["atr"].iloc[-1])
     if esticado > ESTICADO_ATR:
         return False, f"preco esticado ({esticado:.1f} ATR da EMA21)"
+    nivel = _proximo_nivel(df, s, preco)
+    if nivel is not None and s * (nivel - preco) < ESPACO_ATR * float(df["atr"].iloc[-1]):
+        return False, f"{'resistencia' if s == 1 else 'suporte'} muito perto ({nivel:.6g})"
     volume = max(_rvol(df, captura), _rvol(df, cruz))
     if volume < RVOL_MIN:
         return False, f"sem volume ({volume:.2f})"

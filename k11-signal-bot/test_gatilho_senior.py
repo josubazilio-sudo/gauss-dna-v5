@@ -4,11 +4,12 @@ import gatilho_senior as g
 
 def serie(direcao="LONG"):
     n = 40
-    df = pd.DataFrame({"low": [100.0]*n, "high": [102.0]*n, "close": [101.0]*n, "volume": [10.0]*n,
+    df = pd.DataFrame({"low": [100.0]*n, "high": [101.0]*n, "close": [101.0]*n, "volume": [10.0]*n,
                        "ema10": [99.0]*n, "ema21": [100.0]*n, "ema50": [100.5]*n,
                        "macd_hist": [-1.0]*n, "atr": [2.0]*n})
     df.loc[36, ["low", "close", "volume"]] = [98.0, 100.5, 20.0]
     df.loc[38:, "ema10"] = 100.4
+    df.loc[39, "ema10"] = 100.6
     df.loc[39, "macd_hist"] = 0.5
     if direcao == "SHORT":  # espelho em torno de 100
         low, high = df["low"].copy(), df["high"].copy()
@@ -44,3 +45,22 @@ def test_gate_bloqueia_sem_gatilho(monkeypatch):
     assert not f.bloquear_emissao({"direcao": "SHORT", "gatilho_ok": True}, "t")
     monkeypatch.setattr(config, "GATILHO_SENIOR_EXIGIR", False)
     assert not f.bloquear_emissao({"direcao": "SHORT", "gatilho_ok": False}, "t")
+
+
+def test_medias_precisam_se_afastar():
+    df = serie(); df.loc[39, "ema10"] = 100.4
+    ok, texto = g.avaliar(df, "LONG")
+    assert not ok and "afastando" in texto, texto
+
+
+def test_resistencia_ou_suporte_muito_perto():
+    for d, col, v, nome in (("LONG", "high", 102.0, "resistencia"), ("SHORT", "low", 98.0, "suporte")):
+        df = serie(d); df.loc[10, col] = v
+        ok, texto = g.avaliar(df, d)
+        assert not ok and nome in texto, texto
+
+
+def test_obrigatorio_por_padrao(monkeypatch):
+    import importlib, config
+    monkeypatch.delenv("GATILHO_SENIOR_EXIGIR", raising=False)
+    assert importlib.reload(config).GATILHO_SENIOR_EXIGIR
