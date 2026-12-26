@@ -4005,7 +4005,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 86.17,
+    "tempo_ate_mfe_h": 86.27,
     "tempo_ate_mae_h": 17.92
   },
   {
@@ -12150,39 +12150,39 @@
     "salvo_por_stop2": false,
     "mfe_apos_stop1": null,
     "max_r_adverso": -0.58,
-    "resultado": "ABERTO",
+    "resultado": "TP2",
     "be_tocado": false,
-    "r_obtido": null,
-    "pnl_usdt": 3.42,
-    "taxas_usdt": 0.244644,
-    "pnl_liq_usdt": 3.18,
-    "r_liquido": 0.53,
-    "duracao_h": null,
+    "r_obtido": 2.355,
+    "pnl_usdt": 14.13,
+    "taxas_usdt": 0.380808,
+    "pnl_liq_usdt": 13.75,
+    "r_liquido": 2.2917,
+    "duracao_h": 8.04,
     "stop_trailing": null,
     "alerta_estrutural_enviado": false,
     "max_r_favoravel": 1.55,
     "r_be_momento": null,
     "r_tp1": 1.9,
-    "r_devolvido": null,
+    "r_devolvido": -0.8,
     "tp1_atingido": true,
     "parcial_tp1_r": 0.57,
     "parcial_tp1_pnl_usdt": 3.42,
     "parcial_tp1_ts": 1798287041.3414292,
     "volume_realizado_pct": 30,
-    "r_runner": null,
+    "r_runner": 2.55,
     "entrada_ts": 1798258828.752435,
     "avaliacao_desde_ts": 1798282800.0,
-    "fechado_ts": null,
+    "fechado_ts": 1798287761.4051473,
     "tempo_ate_tp1_h": 7.836830276515749,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 7.74,
     "tempo_ate_mae_h": 1.7,
     "perfil_real": null,
     "taxa_pct_saida": null,
-    "r_realizado": 0.57,
-    "estado_posicao": "PARCIAL",
-    "fechamento_integral": false,
-    "volume_aberto_pct": 70
+    "r_realizado": 2.355,
+    "estado_posicao": "FECHADA",
+    "fechamento_integral": true,
+    "volume_aberto_pct": 0
   },
   {
     "id": 121,
@@ -12787,7 +12787,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.43,
-    "tempo_ate_mae_h": 2.73
+    "tempo_ate_mae_h": 2.83
   },
   {
     "id": 127,
@@ -12987,7 +12987,7 @@
     "fechado_ts": null,
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
-    "tempo_ate_mfe_h": 1.74,
+    "tempo_ate_mfe_h": 1.84,
     "tempo_ate_mae_h": 0.53
   },
   {
@@ -13085,7 +13085,7 @@
     "tempo_ate_tp1_h": null,
     "tempo_ate_stop_h": null,
     "tempo_ate_mfe_h": 1.34,
-    "tempo_ate_mae_h": 1.64
+    "tempo_ate_mae_h": 1.74
   },
   {
     "id": 130,
