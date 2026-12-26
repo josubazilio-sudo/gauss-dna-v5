@@ -1582,33 +1582,6 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T03:18:07.711843+00:00"
     },
-    "XLM/USDT:USDT|30m": {
-      "symbol": "XLM/USDT:USDT",
-      "timeframe": "30m",
-      "direcao": "SHORT",
-      "early": true,
-      "sinais": [
-        "perda_estrutura",
-        "perda_ema_curta",
-        "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "rvol_expansao",
-        "liquidez_proxima"
-      ],
-      "n_sinais": 6,
-      "preco_atual": 0.11711,
-      "swing_low": 0.1174,
-      "dist_estrutura_pct": -0.2476,
-      "rvol": 2.665,
-      "macd_hist": -7e-05,
-      "macd_signal": -0.000174,
-      "macd": "neutro/bull",
-      "ema10": 0.11803497773388624,
-      "ema": "perdida",
-      "atr": 0.0006996859840770669,
-      "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T03:40:41.006627+00:00"
-    },
     "4/USDT:USDT|30m": {
       "symbol": "4/USDT:USDT",
       "timeframe": "30m",
