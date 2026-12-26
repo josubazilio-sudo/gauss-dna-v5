@@ -60,10 +60,10 @@ def test_resistencia_ou_suporte_muito_perto():
         assert not ok and nome in texto, texto
 
 
-def test_obrigatorio_por_padrao(monkeypatch):
+def test_opcional_por_padrao(monkeypatch):
     import importlib, config
     monkeypatch.delenv("GATILHO_SENIOR_EXIGIR", raising=False)
-    assert importlib.reload(config).GATILHO_SENIOR_EXIGIR
+    assert not importlib.reload(config).GATILHO_SENIOR_EXIGIR
 
 
 def test_continuacao_por_cruzamento_sem_captura():
