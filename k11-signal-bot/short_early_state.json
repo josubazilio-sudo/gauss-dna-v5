@@ -2218,31 +2218,34 @@
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T03:18:07.711843+00:00"
     },
-    "BNB/USDT:USDT|30m": {
-      "symbol": "BNB/USDT:USDT",
+    "O/USDT:USDT|30m": {
+      "symbol": "O/USDT:USDT",
       "timeframe": "30m",
       "direcao": "SHORT",
       "early": true,
       "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
         "perda_ema_curta",
         "macd_virando_bear",
         "macd_hist_deteriorando",
         "rvol_expansao",
+        "impulso_bearish",
         "liquidez_proxima"
       ],
-      "n_sinais": 5,
-      "preco_atual": 464.47,
-      "swing_low": 463.91,
-      "dist_estrutura_pct": 0.1206,
-      "rvol": 2.511,
-      "macd_hist": -0.249729,
-      "macd_signal": -0.12417,
-      "macd": "bearish",
-      "ema10": 466.27361864365355,
+      "n_sinais": 8,
+      "preco_atual": 0.1857,
+      "swing_low": 0.1888,
+      "dist_estrutura_pct": -1.6694,
+      "rvol": 0.897,
+      "macd_hist": -0.00029,
+      "macd_signal": -0.001858,
+      "macd": "neutro/bull",
+      "ema10": 0.1895429266275437,
       "ema": "perdida",
-      "atr": 1.9866691188658008,
+      "atr": 0.0031421161494190877,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T03:23:33.655244+00:00"
+      "ts": "2026-12-26T03:29:16.601227+00:00"
     }
   }
 }
