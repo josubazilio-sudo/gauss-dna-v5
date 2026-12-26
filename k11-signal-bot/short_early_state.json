@@ -1323,6 +1323,31 @@
       "atr": 0.0002162033140579963,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T15:06:13.332265+00:00"
+    },
+    "BNB/USDT:USDT|30m": {
+      "symbol": "BNB/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 465.92,
+      "swing_low": 461.76,
+      "dist_estrutura_pct": 0.8929,
+      "rvol": 0.274,
+      "macd_hist": 0.21597,
+      "macd_signal": 0.167132,
+      "macd": "neutro/bull",
+      "ema10": 466.02681007492447,
+      "ema": "perdida",
+      "atr": 1.2857430219617263,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T15:12:02.749590+00:00"
     }
   }
 }
