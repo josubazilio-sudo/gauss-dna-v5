@@ -1185,6 +1185,31 @@
       "atr": 5.731700863679604e-06,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T10:20:55.279334+00:00"
+    },
+    "ICP/USDT:USDT|30m": {
+      "symbol": "ICP/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 1.415,
+      "swing_low": 1.419,
+      "dist_estrutura_pct": -0.2827,
+      "rvol": 0.851,
+      "macd_hist": -0.001878,
+      "macd_signal": -0.009589,
+      "macd": "neutro/bull",
+      "ema10": 1.424472186924254,
+      "ema": "perdida",
+      "atr": 0.008877469895136802,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T10:26:43.706113+00:00"
     }
   }
 }
