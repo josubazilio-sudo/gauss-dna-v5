@@ -1443,6 +1443,31 @@
       "atr": 0.00019853107301832224,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T00:18:49.578167+00:00"
+    },
+    "AVAX/USDT:USDT|30m": {
+      "symbol": "AVAX/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 5.906,
+      "swing_low": 5.879,
+      "dist_estrutura_pct": 0.4572,
+      "rvol": 0.114,
+      "macd_hist": 0.003993,
+      "macd_signal": -0.015755,
+      "macd": "neutro/bull",
+      "ema10": 5.911629187134448,
+      "ema": "perdida",
+      "atr": 0.029647543700610783,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T00:24:24.565078+00:00"
     }
   }
 }
