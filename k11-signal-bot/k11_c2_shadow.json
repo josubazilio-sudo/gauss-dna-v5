@@ -1677,5 +1677,35 @@
     "score": 99,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 63 < 75"
+    ],
+    "quality_final": 63,
+    "timeframe": "30m",
+    "ts": 1798274044.1735563,
+    "trade_id": 123,
+    "symbol": "MOVR",
+    "direcao": "SHORT",
+    "score": 88,
+    "entry_quality": 100,
+    "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 50 < 75"
+    ],
+    "quality_final": 50,
+    "timeframe": "30m",
+    "ts": 1798274046.9834614,
+    "trade_id": 124,
+    "symbol": "M",
+    "direcao": "LONG",
+    "score": 75,
+    "entry_quality": 100,
+    "risco_pct": 0.5
   }
 ]
