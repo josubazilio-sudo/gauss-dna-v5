@@ -1664,5 +1664,18 @@
     "score": 87,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": false,
+    "motivos": [],
+    "quality_final": 91,
+    "timeframe": "30m",
+    "ts": 1798268726.739126,
+    "trade_id": 122,
+    "symbol": "WCT",
+    "direcao": "LONG",
+    "score": 99,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
