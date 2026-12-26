@@ -1279,6 +1279,34 @@
       "atr": 0.0004072956140208975,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T11:39:09.094828+00:00"
+    },
+    "GALA/USDT:USDT|30m": {
+      "symbol": "GALA/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 7,
+      "preco_atual": 0.000869,
+      "swing_low": 0.000874,
+      "dist_estrutura_pct": -0.5754,
+      "rvol": 0.551,
+      "macd_hist": -1e-06,
+      "macd_signal": -6e-06,
+      "macd": "neutro/bull",
+      "ema10": 0.0008759109810582866,
+      "ema": "perdida",
+      "atr": 5.625052651145675e-06,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T11:45:08.444458+00:00"
     }
   }
 }
