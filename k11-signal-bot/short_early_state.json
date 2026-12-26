@@ -1215,6 +1215,31 @@
       "atr": 0.0008556214066140081,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T05:42:45.216014+00:00"
+    },
+    "CAP/USDT:USDT|30m": {
+      "symbol": "CAP/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando"
+      ],
+      "n_sinais": 4,
+      "preco_atual": 0.10674,
+      "swing_low": 0.10466,
+      "dist_estrutura_pct": 1.9487,
+      "rvol": 0.426,
+      "macd_hist": -0.000239,
+      "macd_signal": 0.001455,
+      "macd": "bearish",
+      "ema10": 0.10679733423223733,
+      "ema": "perdida",
+      "atr": 0.0013711416326227686,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T05:54:34.201717+00:00"
     }
   }
 }
