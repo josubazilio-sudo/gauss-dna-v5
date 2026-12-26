@@ -1307,6 +1307,33 @@
       "atr": 5.625052651145675e-06,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T11:45:08.444458+00:00"
+    },
+    "PONS/USDT:USDT|30m": {
+      "symbol": "PONS/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 6,
+      "preco_atual": 0.1259,
+      "swing_low": 0.1314,
+      "dist_estrutura_pct": -4.3685,
+      "rvol": 0.438,
+      "macd_hist": -0.000585,
+      "macd_signal": -0.002125,
+      "macd": "neutro/bull",
+      "ema10": 0.1289679386245281,
+      "ema": "perdida",
+      "atr": 0.0017705946510311085,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T11:51:01.373070+00:00"
     }
   }
 }
