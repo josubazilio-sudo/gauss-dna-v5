@@ -238,24 +238,22 @@
       "sinais": [
         "perda_estrutura",
         "pressao_vendedora",
-        "perda_ema_curta",
         "macd_virando_bear",
-        "macd_hist_deteriorando",
-        "impulso_bearish"
+        "macd_hist_deteriorando"
       ],
-      "n_sinais": 6,
-      "preco_atual": 0.028171,
-      "swing_low": 0.026748,
-      "dist_estrutura_pct": 5.0513,
-      "rvol": 0.736,
-      "macd_hist": -7e-05,
-      "macd_signal": 0.000777,
+      "n_sinais": 4,
+      "preco_atual": 0.031113,
+      "swing_low": 0.027825,
+      "dist_estrutura_pct": 10.5679,
+      "rvol": 0.924,
+      "macd_hist": -3.9e-05,
+      "macd_signal": 0.001018,
       "macd": "bearish",
-      "ema10": 0.02858925659728363,
-      "ema": "perdida",
-      "atr": 0.0007115619980476507,
+      "ema10": 0.03109321926484535,
+      "ema": "segura",
+      "atr": 0.0006539387204703771,
       "status": "EARLY_DETECTED",
-      "ts": "2026-12-26T04:26:11.163776+00:00"
+      "ts": "2026-12-26T11:26:21.039921+00:00"
     },
     "ETH/USDT:USDT|30m": {
       "symbol": "ETH/USDT:USDT",
@@ -1124,6 +1122,34 @@
       "atr": 0.0010139470866419938,
       "status": "EARLY_DETECTED",
       "ts": "2026-12-26T11:20:27.723798+00:00"
+    },
+    "TRX/USDT:USDT|30m": {
+      "symbol": "TRX/USDT:USDT",
+      "timeframe": "30m",
+      "direcao": "SHORT",
+      "early": true,
+      "sinais": [
+        "perda_estrutura",
+        "pressao_vendedora",
+        "perda_ema_curta",
+        "macd_virando_bear",
+        "macd_hist_deteriorando",
+        "impulso_bearish",
+        "liquidez_proxima"
+      ],
+      "n_sinais": 7,
+      "preco_atual": 0.28579,
+      "swing_low": 0.28553,
+      "dist_estrutura_pct": 0.091,
+      "rvol": 0.361,
+      "macd_hist": -7e-06,
+      "macd_signal": -3.3e-05,
+      "macd": "neutro/bull",
+      "ema10": 0.28601077298790784,
+      "ema": "perdida",
+      "atr": 0.00033493011014988096,
+      "status": "EARLY_DETECTED",
+      "ts": "2026-12-26T11:26:23.623471+00:00"
     }
   }
 }
