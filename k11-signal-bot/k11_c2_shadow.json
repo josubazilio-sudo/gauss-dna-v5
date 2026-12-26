@@ -1735,5 +1735,20 @@
     "score": 83,
     "entry_quality": 100,
     "risco_pct": 0.75
+  },
+  {
+    "would_block": true,
+    "motivos": [
+      "QUALITY_ABAIXO_MIN: quality_final 72 < 75"
+    ],
+    "quality_final": 72,
+    "timeframe": "30m",
+    "ts": 1798279751.6121671,
+    "trade_id": 127,
+    "symbol": "CYS",
+    "direcao": "LONG",
+    "score": 95,
+    "entry_quality": 100,
+    "risco_pct": 0.75
   }
 ]
